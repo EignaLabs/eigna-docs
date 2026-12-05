@@ -1,0 +1,12 @@
+{
+  "name": "eigna-docs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "scripts": {
+    "build:figures": "node figures/build-all.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:links": "pnpm dlx mint broken-links"
+  }
+}

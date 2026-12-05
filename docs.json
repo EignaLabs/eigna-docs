@@ -1,0 +1,100 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Eigna",
+  "description": "Public developer and enterprise documentation for Eigna private models, Eigna Bots, ACP sessions, external plugins, and post-quantum client-held vaults.",
+  "colors": {
+    "primary": "#0D0E10",
+    "light": "#9DB6CC",
+    "dark": "#161920"
+  },
+  "background": {
+    "color": {
+      "light": "#F7F8FA",
+      "dark": "#0B0C10"
+    }
+  },
+  "appearance": {
+    "default": "dark"
+  },
+  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
+    "href": "https://docs.eigna.ai"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Website",
+        "href": "https://eigna.ai"
+      },
+      {
+        "label": "Gateway Status",
+        "href": "https://api.eigna.ai"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Open Eigna",
+      "href": "https://app.eigna.ai"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Architecture",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "architecture/overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Security & Protocol",
+        "groups": [
+          {
+            "group": "Cryptography & Custody",
+            "pages": [
+              "security/post-quantum",
+              "security/zero-knowledge-vault",
+              "security/privacy-firewall"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Gateway API",
+            "pages": [
+              "api-reference/quickstart"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Plugins & ACP",
+        "groups": [
+          {
+            "group": "Agent Protocol & Extensions",
+            "pages": [
+              "architecture/acp",
+              "architecture/plugins-mcp"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "website": "https://eigna.ai"
+    }
+  }
+}

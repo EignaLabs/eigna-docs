@@ -1,0 +1,94 @@
+---
+title: ACP Client Authority
+description: How Eigna Bots governs Bots and external coding harnesses over the Agent Client Protocol (ACP).
+---
+
+**Eigna Bots** uses the **Agent Client Protocol (ACP)** over JSON-RPC 2.0 as the uniform boundary between the trusted client workspace and any autonomous **Bot** or external coding harness.
+
+In this architecture, **Eigna Bots is always the client authority**. Agents and external harnesses propose actions; the client validates policy, enforces the privacy firewall, renders live progress, and approves or denies every privileged step.
+
+## Session Lifecycle
+
+```text
+Eigna Bots (Trusted Client)                   Bot / External Harness (ACP Agent)
+        │                                                       │
+        │ ─── 1. initialize (client caps & protocol ver) ─────▶ │
+        │ ◀── 2. initialize result (agent caps & auth modes) ── │
+        │                                                       │
+        │ ─── 3. session/new (cwd, scoped #plugins) ──────────▶ │
+        │ ◀── 4. session/new result (sessionId) ─────────────── │
+        │                                                       │
+        │ ─── 5. session/prompt (inspected/masked context) ───▶ │
+        │ ◀── 6. session/update (streaming thoughts/diffs) ──── │
+        │ ◀── 7. session/request_permission (tool/exec gate) ── │
+        │ ─── 8. permission decision (allow / deny) ──────────▶ │
+        │ ◀── 9. session/prompt result (stopReason) ─────────── │
+```
+
+## Core ACP Methods
+
+| Method | Direction | Purpose |
+| - | - | - |
+| `initialize` | Client to Agent | Negotiates ACP protocol version, filesystem and terminal capabilities, and supported authentication modes. |
+| `session/new` | Client to Agent | Opens a fresh isolated session bound to an explicit working directory (`cwd`) and an allowlisted list of MCP `#plugins`. |
+| `session/prompt` | Client to Agent | Delivers the user turn (text, structured blocks, or masked context when targeting an external harness). |
+| `session/update` | Agent to Client | Streams structured agent output, tool call state transitions, plan updates, and file diffs to the Eigna Bots UI. |
+| `session/request_permission` | Agent to Client | Pauses execution and asks Eigna Bots to approve or refuse a sensitive write, command, or external action. |
+| `session/cancel` | Client to Agent | Immediately aborts an in-flight turn and tears down active subprocesses cleanly. |
+
+## Example: Initializing a Scoped ACP Session
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": 1,
+    "clientInfo": {
+      "name": "eigna-bots",
+      "version": "1.0.0"
+    },
+    "clientCapabilities": {
+      "fs": {
+        "readTextFile": true,
+        "writeTextFile": true
+      },
+      "terminal": true
+    }
+  }
+}
+```
+
+Creating a workspace-bound session with an explicit `#plugin` allowlist:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "session/new",
+  "params": {
+    "cwd": "/workspace/acme-payments",
+    "mcpServers": [
+      {
+        "name": "issue-tracker",
+        "uri": "eigna://plugin/issue-tracker"
+      }
+    ]
+  }
+}
+```
+
+## Permission Prompts and Fail-Closed Execution
+
+When a Bot or external harness requests a privileged operation, **Eigna Bots** intercepts `session/request_permission` before any side effect occurs:
+
+1. **Workspace Containment Check**: Requested file paths are canonicalized and verified against the session `cwd`. Path traversal outside the active workspace fails closed.
+2. **Forbidden-Action Policy**: Operations prohibited by organization policy (such as credential exfiltration, unapproved shell sinks, or restricted directory access) are blocked automatically before prompting.
+3. **Interactive Approval**: Approved categories present a clear, inspectable diff or command summary in **Eigna Bots** with single-use allow, session allow, or deny options.
+4. **Audit Record**: Every granted or denied permission decision is logged locally with timestamp, session ID, and target scope.
+
+## Bots vs. External Harnesses
+
+- **Eigna Bots**: Always-on organizational agents operating over `eigna://` with post-quantum encrypted transport and organization-scoped private models.
+- **External Harnesses**: Third-party coding or workflow harnesses bridged into **Eigna Bots** via ACP. Every prompt crossing to an external harness passes through the [External Harness Privacy Firewall](/security/privacy-firewall) first.

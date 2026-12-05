@@ -1,0 +1,81 @@
+---
+title: Zero-Knowledge Client Vaults
+description: Self-custody wallet-model encryption (/v1/vault/public-key, /v1/vault/records) with mandatory WebAuthn Passkey reveal.
+---
+
+import { FigurePqVault } from "/snippets/FigurePqVault.jsx";
+
+Eigna treats organizational texts, uploaded documents, thread archives, and media attachments with a **self-custody wallet model**. Your client device generates and holds the decryption keys; Eigna's remote vault stores only authenticated ciphertext plates (`eigna-envelope-v1`).
+
+<FigurePqVault />
+
+## Why Eigna Cannot Read Stored Client Content
+
+1. **Client-Side Key Generation**: Vault identities (`X25519 + ML-KEM-1024` and `Ed25519 + ML-DSA-87`) are created inside the client boundary and never transmitted in plaintext.
+2. **Encrypt Before Upload**: Before any text note, file, or image leaves the browser or **Eigna Bots** desktop workspace, the client seals it locally with `AES-256-GCM` under a hybrid post-quantum ephemeral key encapsulated to the organization's registered vault public key.
+3. **Opaque Server Persistence**: Eigna's vault service persists only the sealed envelope bytes, routing metadata (vault ID, record ID, version counter), and the public identity fingerprint needed to verify signatures.
+4. **Decrypt Locally Only**: When authorized users retrieve a record, the encrypted plate downloads to the client and decrypts in local memory only after Passkey verification succeeds.
+
+## Mandatory Passkey Secret Reveal
+
+Viewing, exporting, or rotating a vault secret or `eigna_pq1_...` credential always requires live user presence verified through **WebAuthn Passkeys** (Touch ID, Face ID, platform biometrics, or hardware security keys):
+
+- **No Silent Key Export**: Browser storage or background scripts cannot extract raw private keys without a fresh WebAuthn assertion.
+- **Short-Lived Unlock Window**: Decrypted key material lives inside zeroized memory buffers for the active operation and is wiped immediately when locked or idle.
+- **Auditable Key Registration**: Updating or rotating a vault public key emits a signed revision record linked to the verifying administrator's Passkey assertion.
+
+## Public Vault Endpoints
+
+### `GET /v1/vault/public-key`
+
+Returns the active public-only vault key bundle (`PqApiKeyPublic` / `EignaPublicIdentity`) registered for your organization so clients and **Bots** can seal outbound records without needing access to any private key.
+
+```json
+{
+  "vault_id": "vlt-org-primary",
+  "suite": "eigna-v1",
+  "key_id": "8f3c2a19d4e701ab",
+  "fingerprint": "8f3c2a19d4e701ab4c5f9b81e2d34a70c9e8b7a6543210fedcba9876543210ab",
+  "public_identity": {
+    "x25519_pk": "<base64>",
+    "mlkem1024_pk": "<base64>",
+    "ed25519_pk": "<base64>",
+    "mldsa87_pk": "<base64>"
+  }
+}
+```
+
+### `PUT /v1/vault/public-key`
+
+Registers or rotates the organization's public-only vault identity after Passkey verification. The server rejects any payload containing private key fields and verifies that `fingerprint` and `key_id` match the submitted four-key `public_identity`.
+
+### `POST /v1/vault/records` and `GET /v1/vault/records/{record_id}`
+
+Stores and retrieves opaque `eigna-envelope-v1` ciphertext plates bound to `eigna://vault/<vault_id>`.
+
+```json
+{
+  "record_id": "rec_01j9vault001",
+  "vault_uri": "eigna://vault/vlt-org-primary",
+  "content_type": "application/vnd.eigna.envelope+json",
+  "envelope": {
+    "version": 1,
+    "suite": "eigna-v1",
+    "uri": "eigna://vault/vlt-org-primary",
+    "sender_fingerprint": "8f3c2a19d4e701ab...",
+    "kem_ciphertext": "<base64>",
+    "nonce": "<base64>",
+    "ciphertext": "<base64>",
+    "signature": "<base64>"
+  }
+}
+```
+
+## Custody Summary
+
+| Asset | Stored on Client | Stored on Eigna Server | Server Can Decrypt? |
+| - | - | - | - |
+| Private `eigna_pq1_...` key | Yes (behind WebAuthn Passkey) | Never | No |
+| Public identity (`PqApiKeyPublic`) | Yes | Yes (for verification only) | No |
+| Vault texts, files, images | Plaintext only after local Passkey decrypt | Sealed `AES-256-GCM` ciphertext plates only | No |
+| Request PoP signatures | Generated per request | Verified & nonce-cached against replay | N/A |

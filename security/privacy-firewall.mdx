@@ -1,0 +1,48 @@
+---
+title: External Harness Privacy Firewall
+description: Deterministic [EIGNA_..._N] context masking and fail-closed forbidden-action blocking before any prompt leaves for an external harness.
+---
+
+import { FigurePrivacyFirewall } from "/snippets/FigurePrivacyFirewall.jsx";
+
+Teams using **Eigna Bots** can route work either directly to their private **Eigna Model Engine** over `eigna://` or to external coding and workflow harnesses bridged via **ACP**. Whenever a turn leaves the private `eigna://` boundary for an external harness, **Eigna Bots** enforces a deterministic, client-side **Privacy Firewall** before a single byte is dispatched.
+
+<FigurePrivacyFirewall />
+
+## Two Isolated Dispatch Tracks
+
+### 1. Direct `eigna://` Private Track (Shutter Bypassed)
+
+Calls addressed to your organization's private models (`eigna://org/<org_id>/model/<slug>`) or Eigna base models travel inside end-to-end post-quantum encryption. Because the prompt never leaves Eigna's encrypted organizational boundary, full rich context flows straight through without external masking overhead.
+
+### 2. External Harness Track (Redaction + Fail-Closed Latch)
+
+When a session targets an external harness over ACP, every outbound prompt, snippet, and tool result passes through two sequential mechanical checks:
+
+1. **Deterministic Context Masking (`[EIGNA_..._N]`)**: Sensitive patterns—credentials, API keys, private emails, customer identifiers, internal hostnames, contract numbers, and organization-defined secret classes—are replaced locally with reversible placeholder tokens such as `[EIGNA_SECRET_1]`, `[EIGNA_EMAIL_2]`, or `[EIGNA_ACCOUNT_3]`.
+2. **Fail-Closed Forbidden-Action Latch**: If the outbound payload or proposed tool action violates a hard organization policy (for example, attempting to exfiltrate vault material, read restricted secret paths, or execute a prohibited shell command), the firewall snaps shut immediately and blocks dispatch with zero bytes sent.
+
+## How Reversible Masking Works
+
+The masking table lives strictly in ephemeral local session memory inside **Eigna Bots**:
+
+| Stage | Visible to Local Workspace | Sent to External Harness |
+| - | - | - |
+| Outbound prompt | `Rotate key eigna_pq1_9a7f... for billing@acme.test` | `Rotate key [EIGNA_SECRET_1] for [EIGNA_EMAIL_1]` |
+| External harness response | Rehydrated locally when safe: `Updated billing@acme.test` | `Updated [EIGNA_EMAIL_1]` |
+| Forbidden action attempt | Blocked with explicit policy reason in UI | **0 bytes dispatched** |
+
+Because placeholders are deterministic per session (`_1`, `_2`, `_N`), external coding harnesses retain structural coherence across multi-turn refactors while never observing raw secrets or regulated customer identifiers.
+
+## Fail-Closed Policy Classes
+
+| Policy Rule | Trigger Condition | Enforcement Action |
+| - | - | - |
+| Secret & Key Protection | `eigna_pq1_...` strings, private PEM blocks, tokens, high-entropy credentials | Masked to `[EIGNA_SECRET_N]` or hard-blocked per policy |
+| Regulated Entity Masking | Organization-defined PII, patient IDs, account numbers, internal domains | Masked to typed `[EIGNA_<TYPE>_N]` tokens locally |
+| Restricted File & Path Access | Attempts to read outside session `cwd` or restricted secret directories | Hard block before ACP dispatch (`0 bytes sent`) |
+| Unapproved Shell / Network Sinks | Exfiltration commands or disallowed remote targets proposed via ACP | Hard block; surfaced in Eigna Bots audit log |
+
+## Inspectability Without Friction
+
+Every masked turn displays a compact shield indicator in **Eigna Bots** showing exactly how many tokens were redacted and which policy rules fired, so engineers can audit external harness traffic at a glance without slowing down their workflow.
