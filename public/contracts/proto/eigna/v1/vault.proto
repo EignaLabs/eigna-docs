@@ -1,0 +1,295 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+
+// Post-quantum hybrid public identity bundle registered in the Zero-Knowledge Vault.
+message VaultPublicIdentity {
+  // Cryptographic suite identifier (eigna-pq-v1).
+  string suite = 1 [json_name = "suite"];
+  // Base64-encoded X25519 public key.
+  string x25519_pk = 2 [json_name = "x25519_pk"];
+  // Base64-encoded ML-KEM-1024 public encapsulation key.
+  string mlkem1024_pk = 3 [json_name = "mlkem1024_pk"];
+  // Base64-encoded Ed25519 verification key.
+  string ed25519_pk = 4 [json_name = "ed25519_pk"];
+  // Base64-encoded ML-DSA-87 verification key.
+  string mldsa87_pk = 5 [json_name = "mldsa87_pk"];
+}
+
+// Client-encrypted zero-knowledge envelope persisted without server decryption keys.
+message VaultEnvelope {
+  // Envelope schema identifier (eigna-envelope-v1).
+  string schema = 1 [json_name = "schema"];
+  // Cryptographic suite identifier.
+  string suite = 2 [json_name = "suite"];
+  // Hybrid key encapsulation mechanism identifier.
+  string kem = 3 [json_name = "kem"];
+  // Authenticated encryption algorithm identifier.
+  string aead = 4 [json_name = "aead"];
+  // Composite signature algorithm identifier.
+  string sig = 5 [json_name = "sig"];
+  // Canonical eigna:// vault URI bound into authenticated data.
+  string uri = 6 [json_name = "uri"];
+  // Base64-encoded additional authenticated data.
+  string aad = 7 [json_name = "aad"];
+  // Base64-encoded ephemeral X25519 public key.
+  string ephemeral_x25519_pk = 8 [json_name = "ephemeral_x25519_pk"];
+  // Base64-encoded ML-KEM-1024 ciphertext.
+  string mlkem_ct = 9 [json_name = "mlkem_ct"];
+  // Base64-encoded AEAD nonce.
+  string nonce = 10 [json_name = "nonce"];
+  // Base64-encoded opaque ciphertext bytes.
+  string ciphertext = 11 [json_name = "ciphertext"];
+  // Base64-encoded Ed25519 signature over the envelope transcript.
+  string ed25519_sig = 12 [json_name = "ed25519_sig"];
+  // Base64-encoded ML-DSA-87 signature over the envelope transcript.
+  string mldsa_sig = 13 [json_name = "mldsa_sig"];
+  // Lowercase hex SHA-256 fingerprint of the sender public identity.
+  string sender_fingerprint = 14 [json_name = "sender_fingerprint"];
+}
+
+// Metadata summary for a stored zero-knowledge vault record.
+message VaultRecordSummary {
+  // Member-scoped vault record identifier.
+  string record_id = 1 [json_name = "record_id"];
+  // Logical record category such as chat_note or key_backup.
+  string kind = 2 [json_name = "kind"];
+  // Canonical eigna://vault/... URI.
+  string uri = 3 [json_name = "uri"];
+  // Owner public identity SHA-256 fingerprint.
+  string owner_fingerprint = 4 [json_name = "owner_fingerprint"];
+  // Lowercase hex SHA-256 digest of the stored ciphertext.
+  string ciphertext_sha256 = 5 [json_name = "ciphertext_sha256"];
+  // RFC-3339 creation timestamp.
+  string created_at = 6 [json_name = "created_at"];
+  // RFC-3339 last update timestamp.
+  string updated_at = 7 [json_name = "updated_at"];
+}
+
+// Full zero-knowledge vault record including its encrypted envelope.
+message VaultRecord {
+  // Member-scoped vault record identifier.
+  string record_id = 1 [json_name = "record_id"];
+  // Logical record category.
+  string kind = 2 [json_name = "kind"];
+  // Canonical eigna://vault/... URI.
+  string uri = 3 [json_name = "uri"];
+  // Owner public identity SHA-256 fingerprint.
+  string owner_fingerprint = 4 [json_name = "owner_fingerprint"];
+  // Lowercase hex SHA-256 digest of the stored ciphertext.
+  string ciphertext_sha256 = 5 [json_name = "ciphertext_sha256"];
+  // Client-encrypted post-quantum envelope.
+  VaultEnvelope envelope = 6 [json_name = "envelope"];
+  // RFC-3339 creation timestamp.
+  string created_at = 7 [json_name = "created_at"];
+  // RFC-3339 last update timestamp.
+  string updated_at = 8 [json_name = "updated_at"];
+}
+
+// Request for GET /v1/vault/public-key.
+message GetVaultPublicKeyRequest {}
+
+// Registered public identity record returned by GET /v1/vault/public-key.
+message GetVaultPublicKeyResponse {
+  // Cryptographic suite identifier.
+  string suite = 1 [json_name = "suite"];
+  // Lowercase hex SHA-256 fingerprint of the public identity.
+  string fingerprint = 2 [json_name = "fingerprint"];
+  // Public-only hybrid key bundle.
+  VaultPublicIdentity public_identity = 3 [json_name = "public_identity"];
+  // RFC-3339 last update timestamp.
+  string updated_at = 4 [json_name = "updated_at"];
+}
+
+// Request body for PUT /v1/vault/public-key.
+message PutVaultPublicKeyRequest {
+  // Public-only hybrid key bundle; private key fields fail closed with 400.
+  VaultPublicIdentity public_identity = 1 [json_name = "public_identity"];
+}
+
+// Stored public identity record returned by PUT /v1/vault/public-key.
+message PutVaultPublicKeyResponse {
+  // Cryptographic suite identifier.
+  string suite = 1 [json_name = "suite"];
+  // Lowercase hex SHA-256 fingerprint of the public identity.
+  string fingerprint = 2 [json_name = "fingerprint"];
+  // Stored public-only hybrid key bundle.
+  VaultPublicIdentity public_identity = 3 [json_name = "public_identity"];
+  // RFC-3339 update timestamp.
+  string updated_at = 4 [json_name = "updated_at"];
+}
+
+// Query parameters for GET /v1/vault/records.
+message ListVaultRecordsRequest {
+  // Optional record kind filter.
+  optional string kind = 1 [json_name = "kind"];
+  // Optional page size between 1 and 100 (defaults to 50).
+  optional int64 limit = 2 [json_name = "limit"];
+}
+
+// Response body for GET /v1/vault/records.
+message ListVaultRecordsResponse {
+  // Object discriminator: list.
+  string object = 1 [json_name = "object"];
+  // Metadata summaries for encrypted vault records owned by the authenticated member.
+  repeated VaultRecordSummary data = 2 [json_name = "data"];
+}
+
+// Request parameters for GET /v1/vault/records/{record_id}.
+message GetVaultRecordRequest {
+  // Vault record identifier path parameter.
+  string record_id = 1 [json_name = "record_id"];
+}
+
+// Response body for GET /v1/vault/records/{record_id}.
+message GetVaultRecordResponse {
+  // Member-scoped vault record identifier.
+  string record_id = 1 [json_name = "record_id"];
+  // Logical record category.
+  string kind = 2 [json_name = "kind"];
+  // Canonical eigna://vault/... URI.
+  string uri = 3 [json_name = "uri"];
+  // Owner public identity fingerprint.
+  string owner_fingerprint = 4 [json_name = "owner_fingerprint"];
+  // Lowercase hex SHA-256 digest of the stored ciphertext.
+  string ciphertext_sha256 = 5 [json_name = "ciphertext_sha256"];
+  // Client-encrypted post-quantum envelope.
+  VaultEnvelope envelope = 6 [json_name = "envelope"];
+  // RFC-3339 creation timestamp.
+  string created_at = 7 [json_name = "created_at"];
+  // RFC-3339 last update timestamp.
+  string updated_at = 8 [json_name = "updated_at"];
+}
+
+// Request parameters and body for PUT /v1/vault/records/{record_id}.
+message PutVaultRecordRequest {
+  // Vault record identifier path parameter.
+  string record_id = 1 [json_name = "record_id"];
+  // Logical record category (lowercase letters, digits, underscores, or hyphens).
+  string kind = 2 [json_name = "kind"];
+  // Client-encrypted eigna-envelope-v1 payload; plaintext fields fail closed.
+  VaultEnvelope envelope = 3 [json_name = "envelope"];
+}
+
+// Response summary returned by PUT /v1/vault/records/{record_id}.
+message PutVaultRecordResponse {
+  // Stored vault record identifier.
+  string record_id = 1 [json_name = "record_id"];
+  // Stored record category.
+  string kind = 2 [json_name = "kind"];
+  // Canonical eigna://vault/... URI.
+  string uri = 3 [json_name = "uri"];
+  // Verified owner public identity fingerprint.
+  string owner_fingerprint = 4 [json_name = "owner_fingerprint"];
+  // Lowercase hex SHA-256 digest of the stored ciphertext.
+  string ciphertext_sha256 = 5 [json_name = "ciphertext_sha256"];
+  // RFC-3339 creation timestamp.
+  string created_at = 6 [json_name = "created_at"];
+  // RFC-3339 last update timestamp.
+  string updated_at = 7 [json_name = "updated_at"];
+}
+
+// Request parameters for DELETE /v1/vault/records/{record_id}.
+message DeleteVaultRecordRequest {
+  // Vault record identifier path parameter.
+  string record_id = 1 [json_name = "record_id"];
+}
+
+// Response body for DELETE /v1/vault/records/{record_id}.
+message DeleteVaultRecordResponse {
+  // True when the vault record was deleted.
+  bool deleted = 1 [json_name = "deleted"];
+  // Deleted vault record identifier.
+  string record_id = 2 [json_name = "record_id"];
+}
+
+// Member-scoped zero-knowledge post-quantum client vault service.
+service VaultService {
+  // Retrieve the authenticated member's registered post-quantum public identity.
+  rpc GetVaultPublicKey(GetVaultPublicKeyRequest) returns (GetVaultPublicKeyResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/vault/public-key"
+      operation_id: "getVaultPublicKey"
+      summary: "Get vault public key"
+      description: "Returns the authenticated member's registered post-quantum public identity bundle."
+      tag: "Zero-Knowledge Vault"
+      auth: "session"
+      success_status: 200
+    };
+  }
+
+  // Register or rotate the authenticated member's public-only hybrid identity bundle.
+  rpc PutVaultPublicKey(PutVaultPublicKeyRequest) returns (PutVaultPublicKeyResponse) {
+    option (http) = {
+      method: "PUT"
+      path: "/v1/vault/public-key"
+      operation_id: "putVaultPublicKey"
+      summary: "Put vault public key"
+      description: "Registers or updates a public-only hybrid identity bundle. Rejects secret key fields fail-closed."
+      tag: "Zero-Knowledge Vault"
+      auth: "session"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // List encrypted vault record summaries owned by the authenticated member.
+  rpc ListVaultRecords(ListVaultRecordsRequest) returns (ListVaultRecordsResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/vault/records"
+      operation_id: "listVaultRecords"
+      summary: "List vault records"
+      description: "Lists metadata summaries for zero-knowledge vault records scoped strictly to (org_id, user_id)."
+      tag: "Zero-Knowledge Vault"
+      auth: "session"
+      success_status: 200
+    };
+  }
+
+  // Retrieve a single encrypted vault record including its ciphertext envelope.
+  rpc GetVaultRecord(GetVaultRecordRequest) returns (GetVaultRecordResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/vault/records/{record_id}"
+      operation_id: "getVaultRecord"
+      summary: "Get vault record"
+      description: "Fetches a member-owned zero-knowledge vault record and its signed post-quantum ciphertext envelope."
+      tag: "Zero-Knowledge Vault"
+      auth: "session"
+      success_status: 200
+    };
+  }
+
+  // Store or update a signed zero-knowledge ciphertext record.
+  rpc PutVaultRecord(PutVaultRecordRequest) returns (PutVaultRecordResponse) {
+    option (http) = {
+      method: "PUT"
+      path: "/v1/vault/records/{record_id}"
+      operation_id: "putVaultRecord"
+      summary: "Put vault record"
+      description: "Verifies composite post-quantum signatures and stores an encrypted eigna-envelope-v1 record without ever holding decryption keys."
+      tag: "Zero-Knowledge Vault"
+      auth: "session"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Permanently delete a member-owned vault record.
+  rpc DeleteVaultRecord(DeleteVaultRecordRequest) returns (DeleteVaultRecordResponse) {
+    option (http) = {
+      method: "DELETE"
+      path: "/v1/vault/records/{record_id}"
+      operation_id: "deleteVaultRecord"
+      summary: "Delete vault record"
+      description: "Deletes an encrypted vault record belonging strictly to the authenticated member."
+      tag: "Zero-Knowledge Vault"
+      auth: "session"
+      success_status: 200
+    };
+  }
+}

@@ -1,0 +1,1142 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Eigna Realtime WebSocket API",
+    "version": "1.0.0",
+    "description": "Organization-scoped realtime event stream over wss://api.eigna.ai/v1/ws. Sequence numbers are process-local and strictly increasing. Prompts, credentials, endpoints, and infrastructure vendor details are never emitted."
+  },
+  "defaultContentType": "application/json",
+  "servers": {
+    "production": {
+      "host": "api.eigna.ai",
+      "pathname": "/v1/ws",
+      "protocol": "wss",
+      "description": "Authenticated organization WebSocket event stream"
+    }
+  },
+  "channels": {
+    "organization.events": {
+      "address": "/v1/ws",
+      "description": "Ordered organization-scoped event envelope on /v1/ws",
+      "messages": {
+        "EventEnvelope": {
+          "$ref": "#/components/messages/EventEnvelope"
+        }
+      }
+    },
+    "organization.events.device_relay_ready": {
+      "address": "/v1/ws",
+      "description": "Zero-knowledge device relay mailbox notification",
+      "messages": {
+        "DeviceRelayReadyEvent": {
+          "$ref": "#/components/messages/DeviceRelayReadyEvent"
+        }
+      }
+    },
+    "organization.events.gpu_machine_refused": {
+      "address": "/v1/ws",
+      "description": "Dedicated GPU machine admission refusal event",
+      "messages": {
+        "GpuMachineRefusedEvent": {
+          "$ref": "#/components/messages/GpuMachineRefusedEvent"
+        }
+      }
+    },
+    "organization.events.gpu_machine_start": {
+      "address": "/v1/ws",
+      "description": "Dedicated GPU machine start lifecycle event",
+      "messages": {
+        "GpuMachineStartEvent": {
+          "$ref": "#/components/messages/GpuMachineStartEvent"
+        }
+      }
+    },
+    "organization.events.gpu_machine_stop": {
+      "address": "/v1/ws",
+      "description": "Dedicated GPU machine stop lifecycle event",
+      "messages": {
+        "GpuMachineStopEvent": {
+          "$ref": "#/components/messages/GpuMachineStopEvent"
+        }
+      }
+    },
+    "organization.events.gpu_machine_switch": {
+      "address": "/v1/ws",
+      "description": "Dedicated GPU machine weight switch lifecycle event",
+      "messages": {
+        "GpuMachineSwitchEvent": {
+          "$ref": "#/components/messages/GpuMachineSwitchEvent"
+        }
+      }
+    },
+    "organization.events.inference_progress": {
+      "address": "/v1/ws",
+      "description": "Inference request progress transition",
+      "messages": {
+        "InferenceProgressEvent": {
+          "$ref": "#/components/messages/InferenceProgressEvent"
+        }
+      }
+    },
+    "organization.events.model_load": {
+      "address": "/v1/ws",
+      "description": "Model weight load status update",
+      "messages": {
+        "ModelLoadEvent": {
+          "$ref": "#/components/messages/ModelLoadEvent"
+        }
+      }
+    },
+    "organization.events.queue": {
+      "address": "/v1/ws",
+      "description": "Organization inference queue depth snapshot",
+      "messages": {
+        "QueueEvent": {
+          "$ref": "#/components/messages/QueueEvent"
+        }
+      }
+    },
+    "organization.events.token": {
+      "address": "/v1/ws",
+      "description": "Incremental inference token emission",
+      "messages": {
+        "TokenEvent": {
+          "$ref": "#/components/messages/TokenEvent"
+        }
+      }
+    },
+    "organization.events.training_run": {
+      "address": "/v1/ws",
+      "description": "Training run status and fractional progress",
+      "messages": {
+        "TrainingRunEvent": {
+          "$ref": "#/components/messages/TrainingRunEvent"
+        }
+      }
+    },
+    "session.control.error": {
+      "address": "/v1/ws",
+      "description": "Structured WebSocket session error frame",
+      "messages": {
+        "RealtimeError": {
+          "$ref": "#/components/messages/RealtimeError"
+        }
+      }
+    },
+    "session.control.heartbeat": {
+      "address": "/v1/ws",
+      "description": "Realtime session liveness heartbeat frame",
+      "messages": {
+        "RealtimeHeartbeat": {
+          "$ref": "#/components/messages/RealtimeHeartbeat"
+        }
+      }
+    },
+    "session.control.subscribe": {
+      "address": "/v1/ws",
+      "description": "Client subscription filter frame",
+      "messages": {
+        "RealtimeSubscribeRequest": {
+          "$ref": "#/components/messages/RealtimeSubscribeRequest"
+        }
+      }
+    },
+    "session.control.subscribe_ack": {
+      "address": "/v1/ws",
+      "description": "Server subscription acknowledgment frame",
+      "messages": {
+        "RealtimeSubscribeAck": {
+          "$ref": "#/components/messages/RealtimeSubscribeAck"
+        }
+      }
+    }
+  },
+  "operations": {
+    "receive_organization_events": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events"
+      },
+      "summary": "Ordered organization-scoped event envelope on /v1/ws",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events/messages/EventEnvelope"
+        }
+      ]
+    },
+    "receive_organization_events_device_relay_ready": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events.device_relay_ready"
+      },
+      "summary": "Zero-knowledge device relay mailbox notification",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events.device_relay_ready/messages/DeviceRelayReadyEvent"
+        }
+      ]
+    },
+    "receive_organization_events_gpu_machine_refused": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events.gpu_machine_refused"
+      },
+      "summary": "Dedicated GPU machine admission refusal event",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events.gpu_machine_refused/messages/GpuMachineRefusedEvent"
+        }
+      ]
+    },
+    "receive_organization_events_gpu_machine_start": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events.gpu_machine_start"
+      },
+      "summary": "Dedicated GPU machine start lifecycle event",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events.gpu_machine_start/messages/GpuMachineStartEvent"
+        }
+      ]
+    },
+    "receive_organization_events_gpu_machine_stop": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events.gpu_machine_stop"
+      },
+      "summary": "Dedicated GPU machine stop lifecycle event",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events.gpu_machine_stop/messages/GpuMachineStopEvent"
+        }
+      ]
+    },
+    "receive_organization_events_gpu_machine_switch": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events.gpu_machine_switch"
+      },
+      "summary": "Dedicated GPU machine weight switch lifecycle event",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events.gpu_machine_switch/messages/GpuMachineSwitchEvent"
+        }
+      ]
+    },
+    "receive_organization_events_inference_progress": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events.inference_progress"
+      },
+      "summary": "Inference request progress transition",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events.inference_progress/messages/InferenceProgressEvent"
+        }
+      ]
+    },
+    "receive_organization_events_model_load": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events.model_load"
+      },
+      "summary": "Model weight load status update",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events.model_load/messages/ModelLoadEvent"
+        }
+      ]
+    },
+    "receive_organization_events_queue": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events.queue"
+      },
+      "summary": "Organization inference queue depth snapshot",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events.queue/messages/QueueEvent"
+        }
+      ]
+    },
+    "receive_organization_events_token": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events.token"
+      },
+      "summary": "Incremental inference token emission",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events.token/messages/TokenEvent"
+        }
+      ]
+    },
+    "receive_organization_events_training_run": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/organization.events.training_run"
+      },
+      "summary": "Training run status and fractional progress",
+      "messages": [
+        {
+          "$ref": "#/channels/organization.events.training_run/messages/TrainingRunEvent"
+        }
+      ]
+    },
+    "receive_session_control_error": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/session.control.error"
+      },
+      "summary": "Structured WebSocket session error frame",
+      "messages": [
+        {
+          "$ref": "#/channels/session.control.error/messages/RealtimeError"
+        }
+      ]
+    },
+    "receive_session_control_heartbeat": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/session.control.heartbeat"
+      },
+      "summary": "Realtime session liveness heartbeat frame",
+      "messages": [
+        {
+          "$ref": "#/channels/session.control.heartbeat/messages/RealtimeHeartbeat"
+        }
+      ]
+    },
+    "receive_session_control_subscribe_ack": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/session.control.subscribe_ack"
+      },
+      "summary": "Server subscription acknowledgment frame",
+      "messages": [
+        {
+          "$ref": "#/channels/session.control.subscribe_ack/messages/RealtimeSubscribeAck"
+        }
+      ]
+    },
+    "send_session_control_subscribe": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/session.control.subscribe"
+      },
+      "summary": "Client subscription filter frame",
+      "messages": [
+        {
+          "$ref": "#/channels/session.control.subscribe/messages/RealtimeSubscribeRequest"
+        }
+      ]
+    }
+  },
+  "components": {
+    "messages": {
+      "DeviceRelayReadyEvent": {
+        "name": "DeviceRelayReadyEvent",
+        "title": "DeviceRelayReadyEvent",
+        "summary": "Zero-knowledge device relay mailbox notification",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DeviceRelayReadyEvent"
+        }
+      },
+      "EventEnvelope": {
+        "name": "EventEnvelope",
+        "title": "EventEnvelope",
+        "summary": "Ordered organization-scoped event envelope on /v1/ws",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/EventEnvelope"
+        }
+      },
+      "GpuMachineRefusedEvent": {
+        "name": "GpuMachineRefusedEvent",
+        "title": "GpuMachineRefusedEvent",
+        "summary": "Dedicated GPU machine admission refusal event",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/GpuMachineRefusedEvent"
+        }
+      },
+      "GpuMachineStartEvent": {
+        "name": "GpuMachineStartEvent",
+        "title": "GpuMachineStartEvent",
+        "summary": "Dedicated GPU machine start lifecycle event",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/GpuMachineStartEvent"
+        }
+      },
+      "GpuMachineStopEvent": {
+        "name": "GpuMachineStopEvent",
+        "title": "GpuMachineStopEvent",
+        "summary": "Dedicated GPU machine stop lifecycle event",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/GpuMachineStopEvent"
+        }
+      },
+      "GpuMachineSwitchEvent": {
+        "name": "GpuMachineSwitchEvent",
+        "title": "GpuMachineSwitchEvent",
+        "summary": "Dedicated GPU machine weight switch lifecycle event",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/GpuMachineSwitchEvent"
+        }
+      },
+      "InferenceProgressEvent": {
+        "name": "InferenceProgressEvent",
+        "title": "InferenceProgressEvent",
+        "summary": "Inference request progress transition",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/InferenceProgressEvent"
+        }
+      },
+      "ModelLoadEvent": {
+        "name": "ModelLoadEvent",
+        "title": "ModelLoadEvent",
+        "summary": "Model weight load status update",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/ModelLoadEvent"
+        }
+      },
+      "QueueEvent": {
+        "name": "QueueEvent",
+        "title": "QueueEvent",
+        "summary": "Organization inference queue depth snapshot",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/QueueEvent"
+        }
+      },
+      "RealtimeError": {
+        "name": "RealtimeError",
+        "title": "RealtimeError",
+        "summary": "Structured WebSocket session error frame",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/RealtimeError"
+        }
+      },
+      "RealtimeHeartbeat": {
+        "name": "RealtimeHeartbeat",
+        "title": "RealtimeHeartbeat",
+        "summary": "Realtime session liveness heartbeat frame",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/RealtimeHeartbeat"
+        }
+      },
+      "RealtimeSubscribeAck": {
+        "name": "RealtimeSubscribeAck",
+        "title": "RealtimeSubscribeAck",
+        "summary": "Server subscription acknowledgment frame",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/RealtimeSubscribeAck"
+        }
+      },
+      "RealtimeSubscribeRequest": {
+        "name": "RealtimeSubscribeRequest",
+        "title": "RealtimeSubscribeRequest",
+        "summary": "Client subscription filter frame",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/RealtimeSubscribeRequest"
+        }
+      },
+      "TokenEvent": {
+        "name": "TokenEvent",
+        "title": "TokenEvent",
+        "summary": "Incremental inference token emission",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/TokenEvent"
+        }
+      },
+      "TrainingRunEvent": {
+        "name": "TrainingRunEvent",
+        "title": "TrainingRunEvent",
+        "summary": "Training run status and fractional progress",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/TrainingRunEvent"
+        }
+      }
+    },
+    "schemas": {
+      "DeviceRelayReadyEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"device.relay.ready\"."
+          },
+          "device_id": {
+            "type": "string",
+            "description": "Target recipient device identifier."
+          },
+          "envelope_id": {
+            "type": "string",
+            "description": "Enqueued relay envelope identifier."
+          },
+          "from_device_id": {
+            "type": "string",
+            "description": "Sender device identifier."
+          },
+          "bot_id": {
+            "type": "string",
+            "description": "Target Bot identifier."
+          },
+          "pending_count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Count of undelivered envelopes awaiting poll on the recipient device."
+          },
+          "occurred_epoch": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Server event timestamp in Unix seconds."
+          }
+        },
+        "required": [
+          "type",
+          "device_id",
+          "envelope_id",
+          "from_device_id",
+          "bot_id",
+          "pending_count",
+          "occurred_epoch"
+        ],
+        "description": "Notification emitted when a zero-knowledge relay ciphertext envelope awaits a device."
+      },
+      "EventEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "org_id": {
+            "type": "string",
+            "description": "Verified owning organization identifier; cross-organization events are never delivered."
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Process-local strictly increasing positive sequence number (not a durable replay cursor)."
+          },
+          "event": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TokenEvent"
+              },
+              {
+                "$ref": "#/components/schemas/InferenceProgressEvent"
+              },
+              {
+                "$ref": "#/components/schemas/QueueEvent"
+              },
+              {
+                "$ref": "#/components/schemas/ModelLoadEvent"
+              },
+              {
+                "$ref": "#/components/schemas/TrainingRunEvent"
+              },
+              {
+                "$ref": "#/components/schemas/GpuMachineStartEvent"
+              },
+              {
+                "$ref": "#/components/schemas/GpuMachineStopEvent"
+              },
+              {
+                "$ref": "#/components/schemas/GpuMachineSwitchEvent"
+              },
+              {
+                "$ref": "#/components/schemas/GpuMachineRefusedEvent"
+              },
+              {
+                "$ref": "#/components/schemas/DeviceRelayReadyEvent"
+              }
+            ],
+            "description": "Discriminated union for event."
+          }
+        },
+        "required": [
+          "org_id",
+          "sequence",
+          "event"
+        ],
+        "description": "Canonical organization-scoped WebSocket event envelope emitted on GET /v1/ws."
+      },
+      "GpuMachineRefusedEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"gpu.machine.refused\"."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GpuMachineRefusedStatus"
+              }
+            ],
+            "description": "Refusal status (refused)."
+          },
+          "actor_id": {
+            "type": "string",
+            "description": "Opaque verified actor or \"system\"."
+          },
+          "occurred_epoch": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Server event timestamp in Unix seconds."
+          },
+          "machine_id": {
+            "type": "string",
+            "description": "Opaque scheduler machine identifier when admitted, omitted before admission."
+          },
+          "action_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Scheduler action identifier when admitted, omitted before admission."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Content-free public refusal reason code such as gpu_daily_spend_cap."
+          },
+          "cost_estimate_microusd": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Estimated cost in millionths of one USD when known."
+          }
+        },
+        "required": [
+          "type",
+          "status",
+          "actor_id",
+          "occurred_epoch",
+          "reason"
+        ],
+        "description": "Tenant-scoped GPU admission refusal event published over /v1/ws."
+      },
+      "GpuMachineRefusedStatus": {
+        "type": "string",
+        "enum": [
+          "refused"
+        ],
+        "description": "Refusal status for a gpu.machine.refused event."
+      },
+      "GpuMachineStartEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"gpu.machine.start\"."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GpuMachineStartStatus"
+              }
+            ],
+            "description": "Start lifecycle state: requested, starting, ready, or failed."
+          },
+          "actor_id": {
+            "type": "string",
+            "description": "Opaque verified actor or \"system\" for autonomous actions."
+          },
+          "occurred_epoch": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Server event timestamp in Unix seconds."
+          },
+          "machine_id": {
+            "type": "string",
+            "description": "Opaque scheduler machine identifier when admitted."
+          },
+          "action_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Scheduler action identifier when admitted."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Content-free public reason code such as model_demand."
+          },
+          "cost_estimate_microusd": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Estimated cost in millionths of one USD when known."
+          }
+        },
+        "required": [
+          "type",
+          "status",
+          "actor_id",
+          "occurred_epoch",
+          "reason"
+        ],
+        "description": "Tenant-scoped dedicated GPU start lifecycle event published over /v1/ws."
+      },
+      "GpuMachineStartStatus": {
+        "type": "string",
+        "enum": [
+          "requested",
+          "starting",
+          "ready",
+          "failed"
+        ],
+        "description": "Lifecycle state for a gpu.machine.start event."
+      },
+      "GpuMachineStopEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"gpu.machine.stop\"."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GpuMachineStopStatus"
+              }
+            ],
+            "description": "Stop lifecycle state: requested, stopping, stopped, or failed."
+          },
+          "actor_id": {
+            "type": "string",
+            "description": "Opaque verified actor or \"system\"."
+          },
+          "occurred_epoch": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Server event timestamp in Unix seconds."
+          },
+          "machine_id": {
+            "type": "string",
+            "description": "Opaque scheduler machine identifier when admitted."
+          },
+          "action_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Scheduler action identifier when admitted."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Content-free public reason code such as idle_timeout."
+          },
+          "cost_estimate_microusd": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Estimated cost in millionths of one USD when known."
+          }
+        },
+        "required": [
+          "type",
+          "status",
+          "actor_id",
+          "occurred_epoch",
+          "reason"
+        ],
+        "description": "Tenant-scoped dedicated GPU stop lifecycle event published over /v1/ws."
+      },
+      "GpuMachineStopStatus": {
+        "type": "string",
+        "enum": [
+          "requested",
+          "stopping",
+          "stopped",
+          "failed"
+        ],
+        "description": "Lifecycle state for a gpu.machine.stop event."
+      },
+      "GpuMachineSwitchEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"gpu.machine.switch\"."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GpuMachineSwitchStatus"
+              }
+            ],
+            "description": "Switch lifecycle state: requested, switching, ready, or failed."
+          },
+          "actor_id": {
+            "type": "string",
+            "description": "Opaque verified actor or \"system\"."
+          },
+          "occurred_epoch": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Server event timestamp in Unix seconds."
+          },
+          "machine_id": {
+            "type": "string",
+            "description": "Opaque scheduler machine identifier when admitted."
+          },
+          "action_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Scheduler action identifier when admitted."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Content-free public reason code such as model_demand."
+          },
+          "cost_estimate_microusd": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Estimated cost in millionths of one USD when known."
+          }
+        },
+        "required": [
+          "type",
+          "status",
+          "actor_id",
+          "occurred_epoch",
+          "reason"
+        ],
+        "description": "Tenant-scoped dedicated GPU model switch lifecycle event published over /v1/ws."
+      },
+      "GpuMachineSwitchStatus": {
+        "type": "string",
+        "enum": [
+          "requested",
+          "switching",
+          "ready",
+          "failed"
+        ],
+        "description": "Lifecycle state for a gpu.machine.switch event."
+      },
+      "InferenceProgressEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"inference.progress\"."
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Gateway inference request identifier."
+          },
+          "completed_tokens": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Cumulative completed output tokens."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InferenceProgressStatus"
+              }
+            ],
+            "description": "Current execution state."
+          }
+        },
+        "required": [
+          "type",
+          "request_id",
+          "completed_tokens",
+          "status"
+        ],
+        "description": "Inference execution progress event published over /v1/ws."
+      },
+      "InferenceProgressStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed"
+        ],
+        "description": "Execution status for an inference.progress event."
+      },
+      "ModelLoadEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"model.load\"."
+          },
+          "model": {
+            "type": "string",
+            "description": "Public Eigna model identifier."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelLoadStatus"
+              }
+            ],
+            "description": "Model load status: loading, ready, or failed."
+          }
+        },
+        "required": [
+          "type",
+          "model",
+          "status"
+        ],
+        "description": "Model weight load lifecycle event published over /v1/ws."
+      },
+      "ModelLoadStatus": {
+        "type": "string",
+        "enum": [
+          "loading",
+          "ready",
+          "failed"
+        ],
+        "description": "Serving load state for a model load event."
+      },
+      "QueueEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"queue\"."
+          },
+          "pending": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Count of pending queued requests."
+          },
+          "running": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Count of actively executing requests."
+          }
+        },
+        "required": [
+          "type",
+          "pending",
+          "running"
+        ],
+        "description": "Serving queue depth telemetry published over /v1/ws."
+      },
+      "RealtimeError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"session.error\"."
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code such as lagged, invalid_frame, or unauthorized."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable diagnostic summary without internal infrastructure identifiers."
+          },
+          "fatal": {
+            "type": "boolean",
+            "description": "True when the gateway will close the WebSocket session after emitting this frame."
+          }
+        },
+        "required": [
+          "type",
+          "code",
+          "message",
+          "fatal"
+        ],
+        "description": "Structured protocol error frame emitted before closing a lagged or invalid realtime session."
+      },
+      "RealtimeHeartbeat": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"session.heartbeat\"."
+          },
+          "server_epoch": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Current server timestamp in Unix seconds."
+          },
+          "interval_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Configured server heartbeat interval in seconds (15)."
+          }
+        },
+        "required": [
+          "type",
+          "server_epoch",
+          "interval_seconds"
+        ],
+        "description": "Server liveness heartbeat frame paired with WebSocket ping/pong frames every 15 seconds."
+      },
+      "RealtimeSubscribeAck": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"session.subscribed\"."
+          },
+          "org_id": {
+            "type": "string",
+            "description": "Verified organization identifier bound to the WebSocket session."
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Active subscribed channel names."
+          },
+          "current_sequence": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Current process-local sequence number at admission time."
+          }
+        },
+        "required": [
+          "type",
+          "org_id",
+          "current_sequence"
+        ],
+        "description": "Server acknowledgment emitted after admitting a realtime subscription filter."
+      },
+      "RealtimeSubscribeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"session.subscribe\"."
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Requested event channel names to receive."
+          },
+          "last_sequence": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Optional last observed process-local sequence number."
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "description": "Client control frame sent on /v1/ws to filter subscribed event channels."
+      },
+      "TokenEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"token\"."
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Gateway inference request identifier."
+          },
+          "model": {
+            "type": "string",
+            "description": "Public Eigna model identifier."
+          },
+          "delta": {
+            "type": "string",
+            "description": "Emitted text delta."
+          }
+        },
+        "required": [
+          "type",
+          "request_id",
+          "model",
+          "delta"
+        ],
+        "description": "Incremental token emission event published over /v1/ws."
+      },
+      "TrainingRunEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Wire discriminator: \"training.run\"."
+          },
+          "run_id": {
+            "type": "string",
+            "description": "Unique training run identifier."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrainingRunStatus"
+              }
+            ],
+            "description": "Current run status."
+          },
+          "progress": {
+            "type": "number",
+            "description": "Fractional completion progress between 0.0 and 1.0."
+          }
+        },
+        "required": [
+          "type",
+          "run_id",
+          "status",
+          "progress"
+        ],
+        "description": "Organization training run progress event published over /v1/ws."
+      },
+      "TrainingRunStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed"
+        ],
+        "description": "Lifecycle status for a training.run event."
+      }
+    }
+  }
+}

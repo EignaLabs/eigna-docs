@@ -1,0 +1,430 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+
+// Execution status for an inference.progress event.
+enum InferenceProgressStatus {
+  // Unspecified inference progress status.
+  INFERENCE_PROGRESS_STATUS_UNSPECIFIED = 0;
+  // Request is queued awaiting serving capacity.
+  INFERENCE_PROGRESS_STATUS_QUEUED = 1;
+  // Request is actively generating tokens.
+  INFERENCE_PROGRESS_STATUS_RUNNING = 2;
+  // Request finished cleanly.
+  INFERENCE_PROGRESS_STATUS_COMPLETED = 3;
+  // Request terminated with a serving error.
+  INFERENCE_PROGRESS_STATUS_FAILED = 4;
+}
+
+// Serving load state for a model load event.
+enum ModelLoadStatus {
+  // Unspecified model load status.
+  MODEL_LOAD_STATUS_UNSPECIFIED = 0;
+  // Model weights are currently loading onto dedicated compute.
+  MODEL_LOAD_STATUS_LOADING = 1;
+  // Model weights are loaded and ready for inference.
+  MODEL_LOAD_STATUS_READY = 2;
+  // Model failed to load.
+  MODEL_LOAD_STATUS_FAILED = 3;
+}
+
+// Lifecycle status for a training.run event.
+enum TrainingRunStatus {
+  // Unspecified training run status.
+  TRAINING_RUN_STATUS_UNSPECIFIED = 0;
+  // Training run is queued.
+  TRAINING_RUN_STATUS_QUEUED = 1;
+  // Training run is executing.
+  TRAINING_RUN_STATUS_RUNNING = 2;
+  // Training run completed cleanly.
+  TRAINING_RUN_STATUS_COMPLETED = 3;
+  // Training run failed.
+  TRAINING_RUN_STATUS_FAILED = 4;
+}
+
+// Lifecycle state for a gpu.machine.start event.
+enum GpuMachineStartStatus {
+  // Unspecified start status.
+  GPU_MACHINE_START_STATUS_UNSPECIFIED = 0;
+  // Machine start requested.
+  GPU_MACHINE_START_STATUS_REQUESTED = 1;
+  // Machine is starting.
+  GPU_MACHINE_START_STATUS_STARTING = 2;
+  // Machine is ready to serve.
+  GPU_MACHINE_START_STATUS_READY = 3;
+  // Machine failed to start.
+  GPU_MACHINE_START_STATUS_FAILED = 4;
+}
+
+// Lifecycle state for a gpu.machine.stop event.
+enum GpuMachineStopStatus {
+  // Unspecified stop status.
+  GPU_MACHINE_STOP_STATUS_UNSPECIFIED = 0;
+  // Machine stop requested.
+  GPU_MACHINE_STOP_STATUS_REQUESTED = 1;
+  // Machine is draining and stopping.
+  GPU_MACHINE_STOP_STATUS_STOPPING = 2;
+  // Machine stopped cleanly.
+  GPU_MACHINE_STOP_STATUS_STOPPED = 3;
+  // Machine stop failed.
+  GPU_MACHINE_STOP_STATUS_FAILED = 4;
+}
+
+// Lifecycle state for a gpu.machine.switch event.
+enum GpuMachineSwitchStatus {
+  // Unspecified switch status.
+  GPU_MACHINE_SWITCH_STATUS_UNSPECIFIED = 0;
+  // Machine switch requested.
+  GPU_MACHINE_SWITCH_STATUS_REQUESTED = 1;
+  // Machine is switching active model weights.
+  GPU_MACHINE_SWITCH_STATUS_SWITCHING = 2;
+  // Machine switch completed and is ready.
+  GPU_MACHINE_SWITCH_STATUS_READY = 3;
+  // Machine switch failed.
+  GPU_MACHINE_SWITCH_STATUS_FAILED = 4;
+}
+
+// Refusal status for a gpu.machine.refused event.
+enum GpuMachineRefusedStatus {
+  // Unspecified refusal status.
+  GPU_MACHINE_REFUSED_STATUS_UNSPECIFIED = 0;
+  // Machine lifecycle action was refused by policy or spend cap.
+  GPU_MACHINE_REFUSED_STATUS_REFUSED = 1;
+}
+
+// Incremental token emission event published over /v1/ws.
+message TokenEvent {
+  option (ws_channel) = {
+    channel: "organization.events.token"
+    direction: "subscribe"
+    summary: "Incremental inference token emission"
+    event_type: "token"
+  };
+
+  // Wire discriminator: "token".
+  string type = 1 [json_name = "type"];
+  // Gateway inference request identifier.
+  string request_id = 2 [json_name = "request_id"];
+  // Public Eigna model identifier.
+  string model = 3 [json_name = "model"];
+  // Emitted text delta.
+  string delta = 4 [json_name = "delta"];
+}
+
+// Inference execution progress event published over /v1/ws.
+message InferenceProgressEvent {
+  option (ws_channel) = {
+    channel: "organization.events.inference_progress"
+    direction: "subscribe"
+    summary: "Inference request progress transition"
+    event_type: "inference.progress"
+  };
+
+  // Wire discriminator: "inference.progress".
+  string type = 1 [json_name = "type"];
+  // Gateway inference request identifier.
+  string request_id = 2 [json_name = "request_id"];
+  // Cumulative completed output tokens.
+  uint64 completed_tokens = 3 [json_name = "completed_tokens"];
+  // Current execution state.
+  InferenceProgressStatus status = 4 [json_name = "status"];
+}
+
+// Serving queue depth telemetry published over /v1/ws.
+message QueueEvent {
+  option (ws_channel) = {
+    channel: "organization.events.queue"
+    direction: "subscribe"
+    summary: "Organization inference queue depth snapshot"
+    event_type: "queue"
+  };
+
+  // Wire discriminator: "queue".
+  string type = 1 [json_name = "type"];
+  // Count of pending queued requests.
+  uint64 pending = 2 [json_name = "pending"];
+  // Count of actively executing requests.
+  uint64 running = 3 [json_name = "running"];
+}
+
+// Model weight load lifecycle event published over /v1/ws.
+message ModelLoadEvent {
+  option (ws_channel) = {
+    channel: "organization.events.model_load"
+    direction: "subscribe"
+    summary: "Model weight load status update"
+    event_type: "model.load"
+  };
+
+  // Wire discriminator: "model.load".
+  string type = 1 [json_name = "type"];
+  // Public Eigna model identifier.
+  string model = 2 [json_name = "model"];
+  // Model load status: loading, ready, or failed.
+  ModelLoadStatus status = 3 [json_name = "status"];
+}
+
+// Organization training run progress event published over /v1/ws.
+message TrainingRunEvent {
+  option (ws_channel) = {
+    channel: "organization.events.training_run"
+    direction: "subscribe"
+    summary: "Training run status and fractional progress"
+    event_type: "training.run"
+  };
+
+  // Wire discriminator: "training.run".
+  string type = 1 [json_name = "type"];
+  // Unique training run identifier.
+  string run_id = 2 [json_name = "run_id"];
+  // Current run status.
+  TrainingRunStatus status = 3 [json_name = "status"];
+  // Fractional completion progress between 0.0 and 1.0.
+  double progress = 4 [json_name = "progress"];
+}
+
+// Tenant-scoped dedicated GPU start lifecycle event published over /v1/ws.
+message GpuMachineStartEvent {
+  option (ws_channel) = {
+    channel: "organization.events.gpu_machine_start"
+    direction: "subscribe"
+    summary: "Dedicated GPU machine start lifecycle event"
+    event_type: "gpu.machine.start"
+  };
+
+  // Wire discriminator: "gpu.machine.start".
+  string type = 1 [json_name = "type"];
+  // Start lifecycle state: requested, starting, ready, or failed.
+  GpuMachineStartStatus status = 2 [json_name = "status"];
+  // Opaque verified actor or "system" for autonomous actions.
+  string actor_id = 3 [json_name = "actor_id"];
+  // Server event timestamp in Unix seconds.
+  uint64 occurred_epoch = 4 [json_name = "occurred_epoch"];
+  // Opaque scheduler machine identifier when admitted.
+  optional string machine_id = 5 [json_name = "machine_id"];
+  // Scheduler action identifier when admitted.
+  optional uint64 action_id = 6 [json_name = "action_id"];
+  // Content-free public reason code such as model_demand.
+  string reason = 7 [json_name = "reason"];
+  // Estimated cost in millionths of one USD when known.
+  optional uint64 cost_estimate_microusd = 8 [json_name = "cost_estimate_microusd"];
+}
+
+// Tenant-scoped dedicated GPU stop lifecycle event published over /v1/ws.
+message GpuMachineStopEvent {
+  option (ws_channel) = {
+    channel: "organization.events.gpu_machine_stop"
+    direction: "subscribe"
+    summary: "Dedicated GPU machine stop lifecycle event"
+    event_type: "gpu.machine.stop"
+  };
+
+  // Wire discriminator: "gpu.machine.stop".
+  string type = 1 [json_name = "type"];
+  // Stop lifecycle state: requested, stopping, stopped, or failed.
+  GpuMachineStopStatus status = 2 [json_name = "status"];
+  // Opaque verified actor or "system".
+  string actor_id = 3 [json_name = "actor_id"];
+  // Server event timestamp in Unix seconds.
+  uint64 occurred_epoch = 4 [json_name = "occurred_epoch"];
+  // Opaque scheduler machine identifier when admitted.
+  optional string machine_id = 5 [json_name = "machine_id"];
+  // Scheduler action identifier when admitted.
+  optional uint64 action_id = 6 [json_name = "action_id"];
+  // Content-free public reason code such as idle_timeout.
+  string reason = 7 [json_name = "reason"];
+  // Estimated cost in millionths of one USD when known.
+  optional uint64 cost_estimate_microusd = 8 [json_name = "cost_estimate_microusd"];
+}
+
+// Tenant-scoped dedicated GPU model switch lifecycle event published over /v1/ws.
+message GpuMachineSwitchEvent {
+  option (ws_channel) = {
+    channel: "organization.events.gpu_machine_switch"
+    direction: "subscribe"
+    summary: "Dedicated GPU machine weight switch lifecycle event"
+    event_type: "gpu.machine.switch"
+  };
+
+  // Wire discriminator: "gpu.machine.switch".
+  string type = 1 [json_name = "type"];
+  // Switch lifecycle state: requested, switching, ready, or failed.
+  GpuMachineSwitchStatus status = 2 [json_name = "status"];
+  // Opaque verified actor or "system".
+  string actor_id = 3 [json_name = "actor_id"];
+  // Server event timestamp in Unix seconds.
+  uint64 occurred_epoch = 4 [json_name = "occurred_epoch"];
+  // Opaque scheduler machine identifier when admitted.
+  optional string machine_id = 5 [json_name = "machine_id"];
+  // Scheduler action identifier when admitted.
+  optional uint64 action_id = 6 [json_name = "action_id"];
+  // Content-free public reason code such as model_demand.
+  string reason = 7 [json_name = "reason"];
+  // Estimated cost in millionths of one USD when known.
+  optional uint64 cost_estimate_microusd = 8 [json_name = "cost_estimate_microusd"];
+}
+
+// Tenant-scoped GPU admission refusal event published over /v1/ws.
+message GpuMachineRefusedEvent {
+  option (ws_channel) = {
+    channel: "organization.events.gpu_machine_refused"
+    direction: "subscribe"
+    summary: "Dedicated GPU machine admission refusal event"
+    event_type: "gpu.machine.refused"
+  };
+
+  // Wire discriminator: "gpu.machine.refused".
+  string type = 1 [json_name = "type"];
+  // Refusal status (refused).
+  GpuMachineRefusedStatus status = 2 [json_name = "status"];
+  // Opaque verified actor or "system".
+  string actor_id = 3 [json_name = "actor_id"];
+  // Server event timestamp in Unix seconds.
+  uint64 occurred_epoch = 4 [json_name = "occurred_epoch"];
+  // Opaque scheduler machine identifier when admitted, omitted before admission.
+  optional string machine_id = 5 [json_name = "machine_id"];
+  // Scheduler action identifier when admitted, omitted before admission.
+  optional uint64 action_id = 6 [json_name = "action_id"];
+  // Content-free public refusal reason code such as gpu_daily_spend_cap.
+  string reason = 7 [json_name = "reason"];
+  // Estimated cost in millionths of one USD when known.
+  optional uint64 cost_estimate_microusd = 8 [json_name = "cost_estimate_microusd"];
+}
+
+// Notification emitted when a zero-knowledge relay ciphertext envelope awaits a device.
+message DeviceRelayReadyEvent {
+  option (ws_channel) = {
+    channel: "organization.events.device_relay_ready"
+    direction: "subscribe"
+    summary: "Zero-knowledge device relay mailbox notification"
+    event_type: "device.relay.ready"
+  };
+
+  // Wire discriminator: "device.relay.ready".
+  string type = 1 [json_name = "type"];
+  // Target recipient device identifier.
+  string device_id = 2 [json_name = "device_id"];
+  // Enqueued relay envelope identifier.
+  string envelope_id = 3 [json_name = "envelope_id"];
+  // Sender device identifier.
+  string from_device_id = 4 [json_name = "from_device_id"];
+  // Target Bot identifier.
+  string bot_id = 5 [json_name = "bot_id"];
+  // Count of undelivered envelopes awaiting poll on the recipient device.
+  uint64 pending_count = 6 [json_name = "pending_count"];
+  // Server event timestamp in Unix seconds.
+  uint64 occurred_epoch = 7 [json_name = "occurred_epoch"];
+}
+
+// Canonical organization-scoped WebSocket event envelope emitted on GET /v1/ws.
+message EventEnvelope {
+  option (ws_channel) = {
+    channel: "organization.events"
+    direction: "subscribe"
+    summary: "Ordered organization-scoped event envelope on /v1/ws"
+    event_type: "event.envelope"
+  };
+
+  // Verified owning organization identifier; cross-organization events are never delivered.
+  string org_id = 1 [json_name = "org_id"];
+  // Process-local strictly increasing positive sequence number (not a durable replay cursor).
+  uint64 sequence = 2 [json_name = "sequence"];
+
+  // Typed organization event payload.
+  oneof event {
+    // Incremental token emission event.
+    TokenEvent token = 3 [json_name = "token"];
+    // Inference progress state transition.
+    InferenceProgressEvent inference_progress = 4 [json_name = "inference_progress"];
+    // Serving queue depth telemetry.
+    QueueEvent queue = 5 [json_name = "queue"];
+    // Model weight load lifecycle event.
+    ModelLoadEvent model_load = 6 [json_name = "model_load"];
+    // Training run status and progress event.
+    TrainingRunEvent training_run = 7 [json_name = "training_run"];
+    // Dedicated GPU machine start lifecycle event.
+    GpuMachineStartEvent gpu_machine_start = 8 [json_name = "gpu_machine_start"];
+    // Dedicated GPU machine stop lifecycle event.
+    GpuMachineStopEvent gpu_machine_stop = 9 [json_name = "gpu_machine_stop"];
+    // Dedicated GPU machine switch lifecycle event.
+    GpuMachineSwitchEvent gpu_machine_switch = 10 [json_name = "gpu_machine_switch"];
+    // Dedicated GPU machine refusal event.
+    GpuMachineRefusedEvent gpu_machine_refused = 11 [json_name = "gpu_machine_refused"];
+    // Zero-knowledge device relay mailbox readiness event.
+    DeviceRelayReadyEvent device_relay_ready = 12 [json_name = "device_relay_ready"];
+  }
+}
+
+// Client control frame sent on /v1/ws to filter subscribed event channels.
+message RealtimeSubscribeRequest {
+  option (ws_channel) = {
+    channel: "session.control.subscribe"
+    direction: "publish"
+    summary: "Client subscription filter frame"
+    event_type: "session.subscribe"
+  };
+
+  // Wire discriminator: "session.subscribe".
+  string type = 1 [json_name = "type"];
+  // Requested event channel names to receive.
+  repeated string channels = 2 [json_name = "channels"];
+  // Optional last observed process-local sequence number.
+  optional uint64 last_sequence = 3 [json_name = "last_sequence"];
+}
+
+// Server acknowledgment emitted after admitting a realtime subscription filter.
+message RealtimeSubscribeAck {
+  option (ws_channel) = {
+    channel: "session.control.subscribe_ack"
+    direction: "subscribe"
+    summary: "Server subscription acknowledgment frame"
+    event_type: "session.subscribed"
+  };
+
+  // Wire discriminator: "session.subscribed".
+  string type = 1 [json_name = "type"];
+  // Verified organization identifier bound to the WebSocket session.
+  string org_id = 2 [json_name = "org_id"];
+  // Active subscribed channel names.
+  repeated string channels = 3 [json_name = "channels"];
+  // Current process-local sequence number at admission time.
+  uint64 current_sequence = 4 [json_name = "current_sequence"];
+}
+
+// Server liveness heartbeat frame paired with WebSocket ping/pong frames every 15 seconds.
+message RealtimeHeartbeat {
+  option (ws_channel) = {
+    channel: "session.control.heartbeat"
+    direction: "subscribe"
+    summary: "Realtime session liveness heartbeat frame"
+    event_type: "session.heartbeat"
+  };
+
+  // Wire discriminator: "session.heartbeat".
+  string type = 1 [json_name = "type"];
+  // Current server timestamp in Unix seconds.
+  uint64 server_epoch = 2 [json_name = "server_epoch"];
+  // Configured server heartbeat interval in seconds (15).
+  uint64 interval_seconds = 3 [json_name = "interval_seconds"];
+}
+
+// Structured protocol error frame emitted before closing a lagged or invalid realtime session.
+message RealtimeError {
+  option (ws_channel) = {
+    channel: "session.control.error"
+    direction: "subscribe"
+    summary: "Structured WebSocket session error frame"
+    event_type: "session.error"
+  };
+
+  // Wire discriminator: "session.error".
+  string type = 1 [json_name = "type"];
+  // Machine-readable error code such as lagged, invalid_frame, or unauthorized.
+  string code = 2 [json_name = "code"];
+  // Human-readable diagnostic summary without internal infrastructure identifiers.
+  string message = 3 [json_name = "message"];
+  // True when the gateway will close the WebSocket session after emitting this frame.
+  bool fatal = 4 [json_name = "fatal"];
+}

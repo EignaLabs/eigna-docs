@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "google/protobuf/descriptor.proto";
+
+// HTTP binding metadata attached to public RPC methods for deterministic OpenAPI compilation.
+message HttpRule {
+  // HTTP verb: GET, POST, PUT, PATCH, or DELETE.
+  string method = 1 [json_name = "method"];
+  // Public route path on api.eigna.ai using OpenAPI brace syntax for path parameters.
+  string path = 2 [json_name = "path"];
+  // Stable OpenAPI operationId identifier.
+  string operation_id = 3 [json_name = "operation_id"];
+  // Short one-line summary for API reference documentation.
+  string summary = 4 [json_name = "summary"];
+  // Detailed behavioral description for API reference documentation.
+  string description = 5 [json_name = "description"];
+  // OpenAPI tag used to group related operations.
+  string tag = 6 [json_name = "tag"];
+  // Authentication scheme: "bearer_or_pq", "session", or "none".
+  string auth = 7 [json_name = "auth"];
+  // Request payload media type; defaults to "application/json" when omitted.
+  string content_type = 8 [json_name = "content_type"];
+  // True when the endpoint can stream incremental responses such as text/event-stream.
+  bool streaming = 9 [json_name = "streaming"];
+  // Primary HTTP success status code; defaults to 200 when zero.
+  uint32 success_status = 10 [json_name = "success_status"];
+}
+
+// WebSocket channel metadata attached to realtime event and control messages.
+message WsChannelRule {
+  // Logical AsyncAPI channel identifier.
+  string channel = 1 [json_name = "channel"];
+  // Client direction on /v1/ws: "publish" or "subscribe".
+  string direction = 2 [json_name = "direction"];
+  // Human summary describing frames carried on this channel.
+  string summary = 3 [json_name = "summary"];
+  // Wire discriminator value carried in the event type field.
+  string event_type = 4 [json_name = "event_type"];
+}
+
+extend google.protobuf.MethodOptions {
+  HttpRule http = 50001;
+}
+
+extend google.protobuf.MessageOptions {
+  WsChannelRule ws_channel = 50002;
+}

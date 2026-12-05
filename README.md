@@ -1,26 +1,39 @@
-# Eigna Public Documentation (`docs.eigna.ai`)
+# Eigna Public Developer Documentation (`docs.eigna.ai`)
 
-Mintlify documentation repository for Eigna's external architecture, post-quantum protocol (`eigna://`), zero-knowledge client-held vaults, ACP client authority, external `#plugins` over MCP, and public gateway API (`https://api.eigna.ai`).
+Production developer documentation portal for Eigna private models, Eigna Bots, post-quantum transport (`eigna://`), Zero-Knowledge Client Vaults, ACP client authority, external `#plugins` over MCP, REST API, WebSockets (`/v1/ws`), Protobuf contracts, and official SDKs.
+
+Built with React, Vite, Tailwind CSS, and shadcn/ui, synchronized directly from `EignaLabs/eigna-backend` (`api/generated/`).
+
+## Static Contract Publishing
+
+The live gateway (`https://api.eigna.ai`) intentionally disables `/swagger` and `/openapi.json`. All verified OpenAPI, AsyncAPI, and Protobuf artifacts are published statically under `public/contracts/` and served from `https://docs.eigna.ai/contracts/`.
 
 ## Commands
 
 Use `pnpm` only:
 
 ```bash
-# Regenerate all three interactive isometric SVG figures and Mintlify JSX snippets
+# Sync verified contracts from a local backend api/generated export
+BACKEND_CONTRACTS_DIR=/path/to/api/generated pnpm run contracts:sync
+
+# Regenerate deterministic REST, WebSocket, and Protobuf reference JSON
+pnpm run reference:generate
+
+# Regenerate the three interactive isometric SVG figure components
 pnpm run build:figures
 
-# Run unit tests (terminology checks, docs.json validation, MDX link and snippet checks)
-pnpm test
+# Run the full verification gate (typecheck, reference check, unit tests, production build)
+pnpm run verify
 
-# Verify Mintlify links
-pnpm run check:links
+# Start local development server
+pnpm run dev
 ```
 
 ## Layout
 
-- `docs.json`: Mintlify site navigation, *Interference* dark/light theme tokens, and brand lockups.
-- `style.css`: Shared interactive architecture figure tokens tuned for dark (`#0b0c10`) and light (`#f7f8fa`).
-- `figures/`: Isometric architecture diagram generators (`fig1-architecture.mjs`, `fig2-pq-vault.mjs`, `fig3-privacy-firewall.mjs`, `iso-geo.mjs`, `interference-css.mjs`, `build-all.mjs`).
-- `snippets/`: Generated self-contained Mintlify React JSX figure components (`FigureArchitecture.jsx`, `FigurePqVault.jsx`, `FigurePrivacyFirewall.jsx`) with live protocol and payload inspectors.
-- `tests/ip-hygiene.test.mjs`: Automated unit test suite enforcing documentation terminology, link coverage, and site integrity.
+- `public/contracts/`: Verified static OpenAPI 3.1, AsyncAPI 3.0, realtime contract JSON, compiled `eigna-v1.binpb`, `manifest.json`, and `proto/eigna/v1/*.proto` files.
+- `scripts/sync-api-contracts.mjs`: Fail-closed contract sync script enforcing SHA-256 verification against `manifest.json` and strict public boundary rules.
+- `scripts/generate-api-reference.mjs`: Deterministic generator producing `src/generated/{rest,realtime,proto}-reference.json`.
+- `figures/`: Isometric architecture diagram generators producing `src/components/figures/*.tsx` and `src/styles/figures.css`.
+- `src/`: React + Vite + Tailwind CSS + shadcn/ui documentation application.
+- `tests/`: Unit test suites verifying terminology hygiene, SHA-256 contract integrity, and complete API reference coverage.

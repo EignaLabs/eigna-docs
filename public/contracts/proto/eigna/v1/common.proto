@@ -1,0 +1,228 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+// Structured gateway error detail returned inside ErrorResponse.
+message ErrorDetail {
+  // Stable machine-readable error code.
+  string code = 1 [json_name = "code"];
+  // Human-readable diagnostic summary without secrets or infrastructure identifiers.
+  string message = 2 [json_name = "message"];
+  // Error classification such as gateway_error or payment_required.
+  string type = 3 [json_name = "type"];
+  // Consumed transcription seconds when a free-tier quota is exceeded.
+  optional int64 used_seconds = 4 [json_name = "used_seconds"];
+  // Configured monthly free-tier transcription limit in seconds.
+  optional int64 free_tier_limit_seconds = 5 [json_name = "free_tier_limit_seconds"];
+  // Billing month in YYYY-MM format when quota refusal applies.
+  optional string usage_month = 6 [json_name = "usage_month"];
+  // Missing serving prerequisites reported when a model is not ready.
+  repeated string missing = 7 [json_name = "missing"];
+}
+
+// Standard error envelope returned by api.eigna.ai on 4xx and 5xx responses.
+message ErrorResponse {
+  // Structured error detail object.
+  ErrorDetail error = 1 [json_name = "error"];
+}
+
+// Explicit data-sharing disposition attached to every collected item.
+enum SharingDisposition {
+  // Unspecified sharing disposition.
+  SHARING_DISPOSITION_UNSPECIFIED = 0;
+  // Item is cleared for cross-organization model sharing when policy permits.
+  SHARING_DISPOSITION_SHAREABLE = 1;
+  // Item stays strictly private to the owning organization.
+  SHARING_DISPOSITION_NOT_SHAREABLE = 2;
+}
+
+// Mandatory sharing classification carried by collected items and observations.
+message SharingLabel {
+  // Boolean indicator for whether the item is shareable.
+  bool shareable = 1 [json_name = "shareable"];
+  // Canonical disposition value: shareable or not_shareable.
+  SharingDisposition sharing = 2 [json_name = "sharing"];
+  // Non-empty explanation of why the sharing label was assigned.
+  string sharing_reason = 3 [json_name = "sharing_reason"];
+}
+
+// Empty payload placeholder for endpoints that require no fields.
+message Empty {}
+
+// Request for GET /health.
+message HealthCheckRequest {}
+
+// Response for GET /health when the gateway and its stores are ready.
+message HealthCheckResponse {
+  // Health indicator such as ok.
+  string status = 1 [json_name = "status"];
+}
+
+// Capability benchmark entry published for an organization's entitled models.
+message CapabilityEntry {
+  // Capability identifier evaluated by the benchmark.
+  string capability = 1 [json_name = "capability"];
+  // Public Eigna model identifier.
+  string model = 2 [json_name = "model"];
+  // Benchmark category kind.
+  string kind = 3 [json_name = "kind"];
+  // Description of benchmark inputs.
+  string input = 4 [json_name = "input"];
+  // Description of benchmark outputs.
+  string output = 5 [json_name = "output"];
+  // Evaluation suite identifier.
+  string suite_id = 6 [json_name = "suiteId"];
+  // Primary metric name.
+  string metric = 7 [json_name = "metric"];
+  // Measured model score when available.
+  optional double score = 8 [json_name = "score"];
+  // Reference baseline score for comparison.
+  double baseline = 9 [json_name = "baseline"];
+  // Evaluation date in YYYY-MM-DD format.
+  string date = 10 [json_name = "date"];
+  // Estimated cost per evaluation unit in USD.
+  double cost_per_unit = 11 [json_name = "costPerUnit"];
+  // Total evaluation run cost in USD when recorded.
+  optional double run_cost = 12 [json_name = "runCost"];
+  // Public model revision identifier.
+  optional string model_revision = 13 [json_name = "modelRevision"];
+  // SHA-256 digest of evaluated model weights when recorded.
+  optional string weights_sha256 = 14 [json_name = "weightsSha256"];
+  // SHA-256 digest of the evaluation suite.
+  optional string suite_sha256 = 15 [json_name = "suiteSha256"];
+  // Number of evaluation examples.
+  optional uint64 n = 16 [json_name = "n"];
+  // Provenance note for the evaluation run.
+  optional string source = 17 [json_name = "source"];
+  // Entry publication status.
+  optional string status = 18 [json_name = "status"];
+  // Known limitations or caveats for this benchmark entry.
+  repeated string caveats = 19 [json_name = "caveats"];
+  // True when the capability has not yet been evaluated.
+  optional bool not_tested = 20 [json_name = "notTested"];
+}
+
+// Specialist expert configuration exposed in the capability registry.
+message ExpertSummary {
+  // Expert identifier.
+  string id = 1 [json_name = "id"];
+  // Display name of the expert.
+  string name = 2 [json_name = "name"];
+  // Stack role: decision or specialist.
+  optional string role = 3 [json_name = "role"];
+  // Public Eigna model identifiers used by this expert.
+  repeated string models = 4 [json_name = "models"];
+  // Tool identifiers available to this expert.
+  repeated string tools = 5 [json_name = "tools"];
+}
+
+// Supported capability flags for a public model record.
+message ModelCapabilities {
+  // True when chat completions are supported.
+  bool chat = 1 [json_name = "chat"];
+  // True when image generation is supported.
+  bool image = 2 [json_name = "image"];
+  // True when short video generation is supported.
+  bool video = 3 [json_name = "video"];
+  // True when embeddings are supported.
+  bool embedding = 4 [json_name = "embedding"];
+  // True when reranking is supported.
+  bool rerank = 5 [json_name = "rerank"];
+  // True when speech transcription is supported.
+  bool audio_transcription = 6 [json_name = "audio_transcription"];
+}
+
+// Public model record summary included in capability responses.
+message CapabilityModelSummary {
+  // Public Eigna model identifier.
+  string id = 1 [json_name = "id"];
+  // Human-readable Eigna display name.
+  string name = 2 [json_name = "name"];
+  // Vertical domain slug such as coding, legal, finance, or security.
+  string business = 3 [json_name = "business"];
+  // Variant label within the domain.
+  string variant = 4 [json_name = "variant"];
+  // Lifecycle status of the model record.
+  string status = 5 [json_name = "status"];
+  // Serving readiness: ready or not_ready.
+  string readiness = 6 [json_name = "readiness"];
+  // Model kind classification.
+  optional string kind = 7 [json_name = "kind"];
+  // Active model version label such as v1 or v2.
+  optional string version = 8 [json_name = "version"];
+  // Computed eligibility for cross-organization sharing.
+  optional bool can_share = 9 [json_name = "can_share"];
+  // Supported capability flags.
+  optional ModelCapabilities capabilities = 10 [json_name = "capabilities"];
+}
+
+// Request for GET /v1/capabilities.
+message GetCapabilitiesRequest {}
+
+// Organization-scoped capability registry response for GET /v1/capabilities.
+message GetCapabilitiesResponse {
+  // Capability registry revision date in YYYY-MM-DD format.
+  string version = 1 [json_name = "version"];
+  // Benchmark entries for models entitled to the authenticated organization.
+  repeated CapabilityEntry entries = 2 [json_name = "entries"];
+  // Expert definitions available to the authenticated organization.
+  repeated ExpertSummary experts = 3 [json_name = "experts"];
+  // Entitled public model records for the authenticated organization.
+  repeated CapabilityModelSummary models = 4 [json_name = "models"];
+}
+
+// Request for GET /v1/usage.
+message GetUsageRequest {}
+
+// Organization usage totals returned by GET /v1/usage.
+message GetUsageResponse {
+  // Object discriminator: usage.summary.
+  string object = 1 [json_name = "object"];
+  // Total metered inference and media requests.
+  uint64 requests = 2 [json_name = "requests"];
+  // Requests whose token counts could not be finalized.
+  uint64 unknown_requests = 3 [json_name = "unknown_requests"];
+  // Total metered prompt tokens.
+  uint64 prompt_tokens = 4 [json_name = "prompt_tokens"];
+  // Total metered completion tokens.
+  uint64 completion_tokens = 5 [json_name = "completion_tokens"];
+  // Total metered tokens (prompt_tokens + completion_tokens).
+  uint64 total_tokens = 6 [json_name = "total_tokens"];
+  // Metered media generation requests when present.
+  optional uint64 media_requests = 7 [json_name = "media_requests"];
+  // Metered generated images when present.
+  optional uint64 images = 8 [json_name = "images"];
+  // Metered generated video seconds when present.
+  optional uint64 video_seconds = 9 [json_name = "video_seconds"];
+}
+
+// Request for GET /v1/cost.
+message GetCostRequest {}
+
+// Cost summary returned by GET /v1/cost.
+message GetCostResponse {
+  // Object discriminator: cost.summary.
+  string object = 1 [json_name = "object"];
+  // ISO-4217 currency code (USD).
+  string currency = 2 [json_name = "currency"];
+  // Total observed cost in USD when receipts are complete.
+  optional double cost_usd = 3 [json_name = "cost_usd"];
+  // Total billed charge in USD when receipts are complete.
+  optional double charge_usd = 4 [json_name = "charge_usd"];
+  // Accounting completeness status such as incomplete or complete.
+  string status = 5 [json_name = "status"];
+  // Status reason code such as missing_receipts.
+  string reason = 6 [json_name = "reason"];
+  // Total requests included in the summary.
+  uint64 requests = 7 [json_name = "requests"];
+  // Requests lacking authoritative cost receipts.
+  uint64 unknown_cost_requests = 8 [json_name = "unknown_cost_requests"];
+  // Total tokens with verified metering.
+  uint64 known_total_tokens = 9 [json_name = "known_total_tokens"];
+  // Requests lacking verified token totals.
+  uint64 unknown_token_requests = 10 [json_name = "unknown_token_requests"];
+  // Price estimation basis such as list_price_estimate.
+  string price_basis = 11 [json_name = "price_basis"];
+  // Cost allocation basis when assigned.
+  optional string allocation_basis = 12 [json_name = "allocation_basis"];
+}

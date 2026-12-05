@@ -1,0 +1,78 @@
+name: Sync API Contracts
+
+on:
+  repository_dispatch:
+    types: [backend-contracts-changed]
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: "Backend git ref (branch, tag, or commit SHA) to sync api/generated from"
+        required: false
+        default: "main"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-contracts
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync backend contracts and regenerate reference
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout docs repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync contracts from EignaLabs/eigna-backend
+        env:
+          SYNC_READ_TOKEN: ${{ secrets.EIGNA_CONTRACTS_SYNC_TOKEN }}
+          BACKEND_REF: ${{ github.event.client_payload.sha || github.event.inputs.backend_ref || 'main' }}
+        run: |
+          if [ -z "$SYNC_READ_TOKEN" ]; then
+            echo "::error::EIGNA_CONTRACTS_SYNC_TOKEN secret is not configured."
+            exit 1
+          fi
+          pnpm run contracts:sync -- --ref "$BACKEND_REF"
+
+      - name: Regenerate API reference JSON
+        run: pnpm run reference:generate
+
+      - name: Verify build, types, and unit tests
+        run: pnpm run verify
+
+      - name: Open or update pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(contracts): sync public API contracts from eigna-backend"
+          title: "chore(contracts): sync public API contracts from eigna-backend"
+          body: |
+            Automated contract synchronization triggered by `EignaLabs/eigna-backend` (`api/generated/`).
+
+            - Verified SHA-256 digests against `manifest.json`
+            - Validated public API route and channel boundaries
+            - Regenerated `src/generated/{rest,realtime,proto}-reference.json`
+            - Passed `pnpm run verify`
+          branch: automation/sync-contracts
+          delete-branch: true
+          labels: |
+            contracts
+            automated

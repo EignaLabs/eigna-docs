@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@import "@fontsource-variable/onest";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "./styles/figures.css";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+/* Eigna Interference design tokens for docs.eigna.ai.
+   Graphite #0B0C10 dark default, Mist #F7F8FA light toggle, hairline borders, zero decorative noise. */
+@theme {
+  --font-sans: "Onest Variable", "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-canvas: var(--doc-canvas);
+  --color-surface: var(--doc-surface);
+  --color-surface-elevated: var(--doc-surface-elevated);
+  --color-surface-subtle: var(--doc-surface-subtle);
+  --color-ink: var(--doc-ink);
+  --color-ink-secondary: var(--doc-ink-secondary);
+  --color-ink-muted: var(--doc-ink-muted);
+  --color-hairline: var(--doc-hairline);
+  --color-hairline-strong: var(--doc-hairline-strong);
+
+  --color-ice-300: #9db6cc;
+  --color-ice-500: #6b8fae;
+  --color-ice-700: #3e5a73;
+  --color-mineral-300: #93ada4;
+  --color-mineral-700: #3f5a52;
+  --color-sand-300: #b9a68c;
+  --color-oxide-300: #c08e85;
+}
+
+:root,
+:root[data-theme="dark"],
+.dark {
+  --doc-canvas: #0b0c10;
+  --doc-surface: #101218;
+  --doc-surface-elevated: #151821;
+  --doc-surface-subtle: #13161e;
+  --doc-ink: #f4f6f9;
+  --doc-ink-secondary: #a6b0bf;
+  --doc-ink-muted: #6f7a8a;
+  --doc-hairline: rgba(255, 255, 255, 0.085);
+  --doc-hairline-strong: rgba(255, 255, 255, 0.16);
+  --doc-code-bg: #0c0e14;
+  --doc-accent: #9db6cc;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --doc-canvas: #f7f8fa;
+  --doc-surface: #ffffff;
+  --doc-surface-elevated: #ffffff;
+  --doc-surface-subtle: #eff2f6;
+  --doc-ink: #0d0e10;
+  --doc-ink-secondary: #47505e;
+  --doc-ink-muted: #6b7485;
+  --doc-hairline: rgba(13, 14, 16, 0.09);
+  --doc-hairline-strong: rgba(13, 14, 16, 0.17);
+  --doc-code-bg: #f1f4f8;
+  --doc-accent: #3e5a73;
+  color-scheme: light;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--doc-canvas);
+  color: var(--doc-ink);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: var(--doc-canvas);
+  color: var(--doc-ink);
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+/* Override figure sans font to use Eigna Onest seamlessly */
+.ef-root {
+  --ef-sans: var(--font-sans);
+  --ef-mono: var(--font-mono);
+  margin: 24px 0 28px;
+}
+
+/* Native top-layer <dialog> scroll containment and backdrop */
+dialog[open] {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(5, 6, 10, 0.68);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Crisp scrollbars inside code blocks and sidebars */
+.doc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--doc-hairline-strong) transparent;
+}

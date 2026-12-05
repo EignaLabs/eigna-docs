@@ -1,0 +1,258 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+import "eigna/v1/common.proto";
+
+// JSON-RPC 2.0 error object returned inside an MCP response.
+message McpJsonRpcError {
+  // Standard JSON-RPC 2.0 error code such as -32700, -32600, -32601, or -32602.
+  int64 code = 1 [json_name = "code"];
+  // Human-readable error message.
+  string message = 2 [json_name = "message"];
+}
+
+// Request body for stateless Streamable HTTP JSON-RPC 2.0 calls at POST /mcp.
+message CallMcpRequest {
+  // JSON-RPC protocol version, always "2.0".
+  string jsonrpc = 1 [json_name = "jsonrpc"];
+  // Optional JSON-RPC request identifier (omitted for notifications).
+  optional string id = 2 [json_name = "id"];
+  // MCP method name such as initialize, ping, tools/list, or tools/call.
+  string method = 3 [json_name = "method"];
+  // Optional JSON-encoded params object.
+  optional string params_json = 4 [json_name = "params"];
+}
+
+// Response body returned by POST /mcp.
+message CallMcpResponse {
+  // JSON-RPC protocol version, always "2.0".
+  string jsonrpc = 1 [json_name = "jsonrpc"];
+  // Echoed request identifier.
+  optional string id = 2 [json_name = "id"];
+  // JSON-encoded tool or protocol result payload when successful.
+  optional string result_json = 3 [json_name = "result"];
+  // JSON-RPC error object when the call fails.
+  optional McpJsonRpcError error = 4 [json_name = "error"];
+}
+
+// Catalog tab filter accepted by GET /v1/plugins.
+enum PluginTab {
+  // Unspecified tab.
+  PLUGIN_TAB_UNSPECIFIED = 0;
+  // Verified external plugins.
+  PLUGIN_TAB_EXTERNAL = 1;
+  // Company-approved organization plugins.
+  PLUGIN_TAB_COMPANY = 2;
+  // Personal private plugins owned by the authenticated member.
+  PLUGIN_TAB_MINE = 3;
+}
+
+// Server-derived component count within a plugin tree.
+message PluginPartCount {
+  // Component category: factories, loops, graphs, workflows, mcp_servers, or skills.
+  string kind = 1 [json_name = "kind"];
+  // Non-negative count of components in this category.
+  uint32 count = 2 [json_name = "count"];
+}
+
+// Authoritative company plugin usage and quota summary.
+message PluginUsageQuota {
+  // Quota availability state: available or unavailable.
+  string state = 1 [json_name = "state"];
+  // Current count in use when available.
+  optional uint64 used = 2 [json_name = "used"];
+  // Entitled quota limit when available.
+  optional uint64 limit = 3 [json_name = "limit"];
+}
+
+// Read-only plugin metadata entry returned in GET /v1/plugins.
+message PluginSummary {
+  // Plugin identifier.
+  string id = 1 [json_name = "id"];
+  // Owning organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Owner member identifier when personal.
+  optional string owner_id = 3 [json_name = "owner_id"];
+  // Display name of the plugin.
+  string name = 4 [json_name = "name"];
+  // Plugin category: external, company, or personal.
+  string kind = 5 [json_name = "kind"];
+  // Visibility scope: private or company.
+  string visibility = 6 [json_name = "visibility"];
+  // Lifecycle state: available, installed, needs_sign_in, active, error, or withdrawn.
+  string state = 7 [json_name = "state"];
+  // Organization approval state: none, pending, approved, or declined.
+  string approval_state = 8 [json_name = "approval_state"];
+  // Optional verified plugin picture reference.
+  optional string picture_ref = 9 [json_name = "picture_ref"];
+  // Server-derived component counts.
+  repeated PluginPartCount part_counts = 10 [json_name = "part_counts"];
+  // RFC-3339 creation timestamp.
+  string created_at = 11 [json_name = "created_at"];
+  // RFC-3339 last update timestamp.
+  string updated_at = 12 [json_name = "updated_at"];
+  // Optional catalog source listing identifier.
+  optional string source_listing_id = 13 [json_name = "source_listing_id"];
+}
+
+// Query parameters for GET /v1/plugins.
+message ListPluginsRequest {
+  // Required catalog tab: external, company, or mine.
+  PluginTab tab = 1 [json_name = "tab"];
+  // Optional page size between 1 and 100 (defaults to 50).
+  optional uint32 limit = 2 [json_name = "limit"];
+  // Optional canonical decimal server sequence cursor.
+  optional string cursor = 3 [json_name = "cursor"];
+}
+
+// Paginated plugin listing returned by GET /v1/plugins.
+message ListPluginsResponse {
+  // Visible plugins matching the requested tab.
+  repeated PluginSummary items = 1 [json_name = "items"];
+  // Canonical decimal cursor for the next page when more entries exist.
+  optional string next_cursor = 2 [json_name = "next_cursor"];
+  // Read-only company plugin usage summary.
+  PluginUsageQuota company_corpo_usage = 3 [json_name = "company_corpo_usage"];
+}
+
+// Request parameters for GET /v1/plugins/{plugin_id}.
+message GetPluginRequest {
+  // Plugin identifier path parameter.
+  string plugin_id = 1 [json_name = "plugin_id"];
+}
+
+// Full plugin metadata detail returned by GET /v1/plugins/{plugin_id}.
+message GetPluginResponse {
+  // Plugin identifier.
+  string id = 1 [json_name = "id"];
+  // Owning organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Owner member identifier when personal.
+  optional string owner_id = 3 [json_name = "owner_id"];
+  // Display name of the plugin.
+  string name = 4 [json_name = "name"];
+  // Plugin category: external, company, or personal.
+  string kind = 5 [json_name = "kind"];
+  // Visibility scope: private or company.
+  string visibility = 6 [json_name = "visibility"];
+  // Lifecycle state.
+  string state = 7 [json_name = "state"];
+  // Organization approval state.
+  string approval_state = 8 [json_name = "approval_state"];
+  // Optional verified plugin picture reference.
+  optional string picture_ref = 9 [json_name = "picture_ref"];
+  // Server-derived component counts.
+  repeated PluginPartCount part_counts = 10 [json_name = "part_counts"];
+  // RFC-3339 creation timestamp.
+  string created_at = 11 [json_name = "created_at"];
+  // RFC-3339 last update timestamp.
+  string updated_at = 12 [json_name = "updated_at"];
+  // JSON-encoded verified plugin component tree.
+  string tree_json = 13 [json_name = "tree"];
+  // Optional catalog source listing identifier.
+  optional string source_listing_id = 14 [json_name = "source_listing_id"];
+}
+
+// Model Context Protocol server, plugin catalog, and platform health, capability, usage, and cost service.
+service McpService {
+  // Invoke the stateless Eigna MCP server over Streamable HTTP JSON-RPC 2.0.
+  rpc CallMcp(CallMcpRequest) returns (CallMcpResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/mcp"
+      operation_id: "callMcp"
+      summary: "Invoke MCP JSON-RPC endpoint"
+      description: "Executes Model Context Protocol JSON-RPC 2.0 requests (initialize, ping, tools/list, tools/call) authenticated with the organization API key or session."
+      tag: "MCP & Plugins"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // List read-only plugin metadata visible to the authenticated organization member.
+  rpc ListPlugins(ListPluginsRequest) returns (ListPluginsResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/plugins"
+      operation_id: "listPlugins"
+      summary: "List plugins"
+      description: "Lists read-only plugin metadata for the requested catalog tab using canonical server sequence pagination."
+      tag: "MCP & Plugins"
+      auth: "session"
+      success_status: 200
+    };
+  }
+
+  // Retrieve full metadata and verified component tree for a single plugin.
+  rpc GetPlugin(GetPluginRequest) returns (GetPluginResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/plugins/{plugin_id}"
+      operation_id: "getPlugin"
+      summary: "Get plugin detail"
+      description: "Returns detailed plugin metadata and verified component tree for a plugin visible to the authenticated member."
+      tag: "MCP & Plugins"
+      auth: "session"
+      success_status: 200
+    };
+  }
+
+  // Check gateway liveness and store readiness without authentication.
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/health"
+      operation_id: "healthCheck"
+      summary: "Gateway health check"
+      description: "Returns 200 OK when the API gateway and backing dependencies are healthy, or 503 Service Unavailable otherwise."
+      tag: "Platform"
+      auth: "none"
+      success_status: 200
+    };
+  }
+
+  // Retrieve the authenticated organization's entitled model capability registry.
+  rpc GetCapabilities(GetCapabilitiesRequest) returns (GetCapabilitiesResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/capabilities"
+      operation_id: "getCapabilities"
+      summary: "Get organization capabilities"
+      description: "Returns benchmark entries, experts, and entitled models scoped strictly to the authenticated organization."
+      tag: "Platform"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Retrieve aggregate inference and media usage totals for the authenticated organization.
+  rpc GetUsage(GetUsageRequest) returns (GetUsageResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/usage"
+      operation_id: "getUsage"
+      summary: "Get organization usage summary"
+      description: "Returns cumulative metered request and token totals for the authenticated organization."
+      tag: "Platform"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Retrieve the organization cost summary and accounting completeness state.
+  rpc GetCost(GetCostRequest) returns (GetCostResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/cost"
+      operation_id: "getCost"
+      summary: "Get organization cost summary"
+      description: "Returns organization cost totals and receipt completeness status without exposing infrastructure vendor metadata."
+      tag: "Platform"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+}

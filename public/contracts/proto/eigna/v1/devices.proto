@@ -1,0 +1,333 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+
+// Hardware platform classification for a registered Eigna Bots device.
+enum DeviceKind {
+  // Unspecified device kind.
+  DEVICE_KIND_UNSPECIFIED = 0;
+  // macOS desktop or laptop host.
+  DEVICE_KIND_MAC = 1;
+  // Linux workstation or server host.
+  DEVICE_KIND_LINUX = 2;
+  // Windows desktop or workstation host.
+  DEVICE_KIND_WINDOWS = 3;
+  // iOS mobile device.
+  DEVICE_KIND_IOS = 4;
+  // Android mobile device.
+  DEVICE_KIND_ANDROID = 5;
+  // Dedicated Cloud Bot microVM host.
+  DEVICE_KIND_CLOUD_VM = 6;
+}
+
+// Ordered peer-to-peer or fallback transport available for reaching a device.
+enum DeviceTransport {
+  // Unspecified transport.
+  DEVICE_TRANSPORT_UNSPECIFIED = 0;
+  // Direct WireGuard mesh reachability over Tailscale IP.
+  DEVICE_TRANSPORT_TAILSCALE_DIRECT = 1;
+  // Direct local-area network reachability.
+  DEVICE_TRANSPORT_LAN_DIRECT = 2;
+  // Direct QUIC peer-to-peer reachability over Iroh node ID.
+  DEVICE_TRANSPORT_IROH_P2P = 3;
+  // Zero-knowledge post-quantum ciphertext mailbox relay fallback.
+  DEVICE_TRANSPORT_PQ_RELAY = 4;
+}
+
+// Registered organization device presence record.
+message DeviceRecord {
+  // Stable unique device identifier.
+  string device_id = 1 [json_name = "device_id"];
+  // Owning organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Member or API key actor identifier bound to this device.
+  string user_id = 3 [json_name = "user_id"];
+  // Reported device hostname.
+  string hostname = 4 [json_name = "hostname"];
+  // Human-friendly device display name.
+  string display_name = 5 [json_name = "display_name"];
+  // Operating system label.
+  string os = 6 [json_name = "os"];
+  // CPU architecture label such as arm64 or x86_64.
+  string arch = 7 [json_name = "arch"];
+  // Platform classification.
+  DeviceKind device_kind = 8 [json_name = "device_kind"];
+  // Optional Iroh peer node identifier.
+  optional string iroh_node_id = 9 [json_name = "iroh_node_id"];
+  // Optional Tailscale mesh IP address.
+  optional string tailscale_ip = 10 [json_name = "tailscale_ip"];
+  // Optional LAN IP address.
+  optional string lan_ip = 11 [json_name = "lan_ip"];
+  // Post-quantum public key fingerprint used for peer verification.
+  string pq_pubkey_fingerprint = 12 [json_name = "pq_pubkey_fingerprint"];
+  // Bot identifiers hosted on this device.
+  repeated string hosted_bot_ids = 13 [json_name = "hosted_bot_ids"];
+  // True when the device sent a heartbeat within the 90-second liveness window.
+  bool online = 14 [json_name = "online"];
+  // Ordered list of transports supported for reaching this device.
+  repeated DeviceTransport available_transports = 15 [json_name = "available_transports"];
+  // Highest-priority transport currently selected for this device.
+  DeviceTransport preferred_transport = 16 [json_name = "preferred_transport"];
+  // RFC-3339 timestamp of the latest heartbeat.
+  string last_seen_at = 17 [json_name = "last_seen_at"];
+  // RFC-3339 timestamp of initial registration.
+  string created_at = 18 [json_name = "created_at"];
+}
+
+// Zero-knowledge encrypted relay envelope polled from a device mailbox.
+message DeviceRelayEnvelope {
+  // Unique relay envelope identifier.
+  string envelope_id = 1 [json_name = "envelope_id"];
+  // Owning organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Sender device identifier.
+  string from_device_id = 3 [json_name = "from_device_id"];
+  // Recipient device identifier.
+  string to_device_id = 4 [json_name = "to_device_id"];
+  // Target Bot identifier addressed by the envelope.
+  string bot_id = 5 [json_name = "bot_id"];
+  // Base64-encoded post-quantum hybrid ciphertext (up to 256 KiB decoded).
+  string pq_ciphertext_b64 = 6 [json_name = "pq_ciphertext_b64"];
+  // Base64-encoded AEAD nonce (12 to 64 bytes decoded).
+  string pq_nonce_b64 = 7 [json_name = "pq_nonce_b64"];
+  // Base64-encoded sender post-quantum signature (16 to 8192 bytes decoded).
+  string pq_signature_b64 = 8 [json_name = "pq_signature_b64"];
+  // Delivery state; transitions to true when polled by the target device.
+  bool delivered = 9 [json_name = "delivered"];
+  // RFC-3339 enqueue timestamp.
+  string created_at = 10 [json_name = "created_at"];
+  // RFC-3339 expiration timestamp after which undelivered envelopes are purged.
+  string expires_at = 11 [json_name = "expires_at"];
+}
+
+// Request body for POST /v1/devices/heartbeat.
+message HeartbeatDeviceRequest {
+  // Stable device identifier (must not equal "heartbeat").
+  string device_id = 1 [json_name = "device_id"];
+  // Optional user identifier hint when authenticating via org API key.
+  optional string user_id = 2 [json_name = "user_id"];
+  // Device hostname.
+  string hostname = 3 [json_name = "hostname"];
+  // Optional human-friendly display name.
+  optional string display_name = 4 [json_name = "display_name"];
+  // Operating system string.
+  string os = 5 [json_name = "os"];
+  // CPU architecture string.
+  string arch = 6 [json_name = "arch"];
+  // Device platform kind.
+  DeviceKind device_kind = 7 [json_name = "device_kind"];
+  // Optional Iroh peer node identifier.
+  optional string iroh_node_id = 8 [json_name = "iroh_node_id"];
+  // Optional Tailscale mesh IP address.
+  optional string tailscale_ip = 9 [json_name = "tailscale_ip"];
+  // Optional local-area network IP address.
+  optional string lan_ip = 10 [json_name = "lan_ip"];
+  // Post-quantum public key fingerprint.
+  string pq_pubkey_fingerprint = 11 [json_name = "pq_pubkey_fingerprint"];
+  // Identifiers of Bots currently hosted on this device (up to 256).
+  repeated string hosted_bot_ids = 12 [json_name = "hosted_bot_ids"];
+}
+
+// Response body for POST /v1/devices/heartbeat.
+message HeartbeatDeviceResponse {
+  // Stable unique device identifier.
+  string device_id = 1 [json_name = "device_id"];
+  // Verified owning organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Bound member or API key actor identifier.
+  string user_id = 3 [json_name = "user_id"];
+  // Reported hostname.
+  string hostname = 4 [json_name = "hostname"];
+  // Resolved display name.
+  string display_name = 5 [json_name = "display_name"];
+  // Operating system label.
+  string os = 6 [json_name = "os"];
+  // CPU architecture label.
+  string arch = 7 [json_name = "arch"];
+  // Platform kind.
+  DeviceKind device_kind = 8 [json_name = "device_kind"];
+  // Optional Iroh node identifier.
+  optional string iroh_node_id = 9 [json_name = "iroh_node_id"];
+  // Optional Tailscale IP address.
+  optional string tailscale_ip = 10 [json_name = "tailscale_ip"];
+  // Optional LAN IP address.
+  optional string lan_ip = 11 [json_name = "lan_ip"];
+  // Post-quantum public key fingerprint.
+  string pq_pubkey_fingerprint = 12 [json_name = "pq_pubkey_fingerprint"];
+  // Hosted Bot identifiers.
+  repeated string hosted_bot_ids = 13 [json_name = "hosted_bot_ids"];
+  // Online liveness status.
+  bool online = 14 [json_name = "online"];
+  // Ordered available transports.
+  repeated DeviceTransport available_transports = 15 [json_name = "available_transports"];
+  // Preferred transport selected by priority order.
+  DeviceTransport preferred_transport = 16 [json_name = "preferred_transport"];
+  // RFC-3339 latest heartbeat timestamp.
+  string last_seen_at = 17 [json_name = "last_seen_at"];
+  // RFC-3339 initial registration timestamp.
+  string created_at = 18 [json_name = "created_at"];
+}
+
+// Request for GET /v1/devices.
+message ListDevicesRequest {}
+
+// Response body for GET /v1/devices.
+message ListDevicesResponse {
+  // Object discriminator: list.
+  string object = 1 [json_name = "object"];
+  // Verified organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Registered devices belonging strictly to the authenticated organization.
+  repeated DeviceRecord data = 3 [json_name = "data"];
+}
+
+// Request parameters for DELETE /v1/devices/{device_id}.
+message DeleteDeviceRequest {
+  // Device identifier path parameter.
+  string device_id = 1 [json_name = "device_id"];
+}
+
+// Response body for DELETE /v1/devices/{device_id}.
+message DeleteDeviceResponse {
+  // True when the device record was removed.
+  bool deleted = 1 [json_name = "deleted"];
+  // Removed device identifier.
+  string device_id = 2 [json_name = "device_id"];
+}
+
+// Request parameters and zero-knowledge ciphertext body for POST /v1/devices/{device_id}/relay.
+message EnqueueDeviceRelayRequest {
+  // Recipient device identifier path parameter.
+  string device_id = 1 [json_name = "device_id"];
+  // Optional client-generated envelope identifier.
+  optional string envelope_id = 2 [json_name = "envelope_id"];
+  // Sender device identifier.
+  string from_device_id = 3 [json_name = "from_device_id"];
+  // Target Bot identifier.
+  string bot_id = 4 [json_name = "bot_id"];
+  // Base64-encoded post-quantum hybrid ciphertext (up to 256 KiB decoded).
+  string pq_ciphertext_b64 = 5 [json_name = "pq_ciphertext_b64"];
+  // Base64-encoded AEAD nonce (12 to 64 bytes decoded).
+  string pq_nonce_b64 = 6 [json_name = "pq_nonce_b64"];
+  // Base64-encoded sender post-quantum signature (16 to 8192 bytes decoded).
+  string pq_signature_b64 = 7 [json_name = "pq_signature_b64"];
+  // Optional mailbox retention TTL between 10 and 3600 seconds (defaults to 300).
+  optional int64 ttl_seconds = 8 [json_name = "ttl_seconds"];
+}
+
+// Receipt returned by POST /v1/devices/{device_id}/relay.
+message EnqueueDeviceRelayResponse {
+  // Assigned relay envelope identifier.
+  string envelope_id = 1 [json_name = "envelope_id"];
+  // Owning organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Sender device identifier.
+  string from_device_id = 3 [json_name = "from_device_id"];
+  // Recipient device identifier.
+  string to_device_id = 4 [json_name = "to_device_id"];
+  // Target Bot identifier.
+  string bot_id = 5 [json_name = "bot_id"];
+  // Delivery flag (false when first enqueued).
+  bool delivered = 6 [json_name = "delivered"];
+  // RFC-3339 enqueue timestamp.
+  string created_at = 7 [json_name = "created_at"];
+  // RFC-3339 envelope expiry timestamp.
+  string expires_at = 8 [json_name = "expires_at"];
+}
+
+// Request parameters for GET /v1/devices/{device_id}/relay.
+message PollDeviceRelayRequest {
+  // Target device identifier path parameter.
+  string device_id = 1 [json_name = "device_id"];
+  // Optional batch limit between 1 and 100 (defaults to 50).
+  optional int64 limit = 2 [json_name = "limit"];
+}
+
+// Response body for GET /v1/devices/{device_id}/relay.
+message PollDeviceRelayResponse {
+  // Object discriminator: list.
+  string object = 1 [json_name = "object"];
+  // Verified organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Polled recipient device identifier.
+  string device_id = 3 [json_name = "device_id"];
+  // Undelivered zero-knowledge ciphertext envelopes atomically marked delivered.
+  repeated DeviceRelayEnvelope data = 4 [json_name = "data"];
+}
+
+// Multi-device presence registry and zero-knowledge post-quantum relay service.
+service DevicesService {
+  // Register or refresh liveness, transports, and hosted Bots for an organization device.
+  rpc HeartbeatDevice(HeartbeatDeviceRequest) returns (HeartbeatDeviceResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/devices/heartbeat"
+      operation_id: "heartbeatDevice"
+      summary: "Register or refresh device heartbeat"
+      description: "Upserts device reachability metadata, computes preferred peer transport, and marks the device online for 90 seconds."
+      tag: "Devices & Relay"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // List registered devices and live reachability for the authenticated organization.
+  rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/devices"
+      operation_id: "listDevices"
+      summary: "List organization devices"
+      description: "Lists all devices scoped to the authenticated organization along with online liveness and preferred transports."
+      tag: "Devices & Relay"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Remove a registered device belonging to the authenticated organization.
+  rpc DeleteDevice(DeleteDeviceRequest) returns (DeleteDeviceResponse) {
+    option (http) = {
+      method: "DELETE"
+      path: "/v1/devices/{device_id}"
+      operation_id: "deleteDevice"
+      summary: "Delete registered device"
+      description: "Deletes a device presence record belonging to the authenticated organization."
+      tag: "Devices & Relay"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Enqueue a zero-knowledge post-quantum ciphertext envelope for an offline or NAT-bound device.
+  rpc EnqueueDeviceRelay(EnqueueDeviceRelayRequest) returns (EnqueueDeviceRelayResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/devices/{device_id}/relay"
+      operation_id: "enqueueDeviceRelay"
+      summary: "Enqueue zero-knowledge device relay"
+      description: "Stores an opaque post-quantum encrypted relay envelope in the target device mailbox. Rejects unknown or plaintext fields fail-closed."
+      tag: "Devices & Relay"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Poll and atomically consume pending zero-knowledge relay envelopes for a device.
+  rpc PollDeviceRelay(PollDeviceRelayRequest) returns (PollDeviceRelayResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/devices/{device_id}/relay"
+      operation_id: "pollDeviceRelay"
+      summary: "Poll zero-knowledge device relay"
+      description: "Returns undelivered ciphertext envelopes for the target device and atomically marks them delivered."
+      tag: "Devices & Relay"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+}

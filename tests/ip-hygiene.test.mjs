@@ -5,7 +5,7 @@ import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCANNED_EXTENSIONS = new Set([".mdx", ".jsx", ".json", ".svg", ".md", ".css"]);
+const SCANNED_EXTENSIONS = new Set([".mdx", ".md", ".jsx", ".tsx", ".ts", ".js", ".mjs", ".json", ".svg", ".css", ".html"]);
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "tests"]);
 
 function collectFiles(dir, out = []) {
@@ -14,6 +14,7 @@ function collectFiles(dir, out = []) {
     const full = join(dir, entry);
     const st = statSync(full);
     if (st.isDirectory()) {
+      if (relative(ROOT, full) === "figures/dist") continue;
       collectFiles(full, out);
     } else if (SCANNED_EXTENSIONS.has(extname(entry))) {
       out.push(full);
@@ -38,8 +39,8 @@ const PLACEHOLDER_RULES = [
 
 const files = collectFiles(ROOT);
 
-test("Docs coverage: repository contains documentation and figure snippet files", () => {
-  assert.ok(files.length >= 15, `Expected at least 15 scanned files, found ${files.length}`);
+test("Repository coverage: contains React docs source, figures, and static assets", () => {
+  assert.ok(files.length >= 20, `Expected at least 20 scanned files, found ${files.length}`);
 });
 
 test("Terminology hygiene: zero legacy or disallowed product copy", () => {
@@ -61,7 +62,7 @@ test("Content hygiene: zero placeholder or TODO copy in documentation", () => {
   const hits = [];
   for (const file of files) {
     const ext = extname(file);
-    if (ext !== ".mdx" && ext !== ".md") continue;
+    if (ext !== ".md" && ext !== ".mdx" && ext !== ".tsx") continue;
     const rel = relative(ROOT, file);
     const content = readFileSync(file, "utf8");
     for (const rule of PLACEHOLDER_RULES) {
@@ -74,23 +75,14 @@ test("Content hygiene: zero placeholder or TODO copy in documentation", () => {
   assert.deepEqual(hits, [], `Placeholder copy found:\n${hits.join("\n")}`);
 });
 
-test("Prose hygiene: zero double dashes (--) in MDX and Markdown content", () => {
+test("Prose hygiene: zero double dashes (--) in Markdown documentation", () => {
   const hits = [];
   for (const file of files) {
     const ext = extname(file);
-    if (ext !== ".mdx" && ext !== ".md") continue;
+    if (ext !== ".md" && ext !== ".mdx") continue;
     const rel = relative(ROOT, file);
     const lines = readFileSync(file, "utf8").split("\n");
-    let inFrontmatter = false;
     lines.forEach((line, idx) => {
-      if (idx === 0 && line.trim() === "---") {
-        inFrontmatter = true;
-        return;
-      }
-      if (inFrontmatter && line.trim() === "---") {
-        inFrontmatter = false;
-        return;
-      }
       if (line.includes("--")) {
         hits.push(`${rel}:${idx + 1}: contains "--": ${line.trim()}`);
       }
@@ -99,85 +91,45 @@ test("Prose hygiene: zero double dashes (--) in MDX and Markdown content", () =>
   assert.deepEqual(hits, [], `Double-dash violations found:\n${hits.join("\n")}`);
 });
 
-test("docs.json structure, Interference theme tokens, assets, and page coverage", () => {
-  const docsJsonPath = join(ROOT, "docs.json");
-  assert.ok(existsSync(docsJsonPath), "docs.json must exist");
-  const docs = JSON.parse(readFileSync(docsJsonPath, "utf8"));
-
-  assert.equal(docs.name, "Eigna");
-  assert.equal(docs.theme, "mint");
-  assert.equal(docs.background?.color?.dark?.toLowerCase(), "#0b0c10");
-  assert.equal(docs.background?.color?.light?.toLowerCase(), "#f7f8fa");
-
-  for (const asset of [docs.favicon, docs.logo?.light, docs.logo?.dark]) {
-    assert.ok(typeof asset === "string" && asset.startsWith("/"), `Invalid asset path: ${asset}`);
-    assert.ok(existsSync(join(ROOT, asset.slice(1))), `Missing asset file: ${asset}`);
-  }
-
-  const tabs = docs.navigation?.tabs ?? [];
-  const tabNames = tabs.map((t) => t.tab);
-  assert.deepEqual(tabNames, ["Architecture", "Security & Protocol", "API Reference", "Plugins & ACP"]);
-
-  const pages = tabs.flatMap((t) => t.groups.flatMap((g) => g.pages));
-  const expectedPages = [
-    "introduction",
-    "architecture/overview",
-    "security/post-quantum",
-    "security/zero-knowledge-vault",
-    "security/privacy-firewall",
-    "api-reference/quickstart",
-    "architecture/acp",
-    "architecture/plugins-mcp",
-  ];
-  for (const p of expectedPages) {
-    assert.ok(pages.includes(p), `docs.json missing required page: ${p}`);
-  }
-
-  const pageSet = new Set(pages);
-  for (const page of pages) {
-    const mdxPath = join(ROOT, `${page}.mdx`);
-    assert.ok(existsSync(mdxPath), `Page listed in docs.json does not exist: ${page}.mdx`);
-    const text = readFileSync(mdxPath, "utf8");
-    assert.ok(
-      /^---\n[\s\S]*?title:\s*.+\n[\s\S]*?description:\s*.+\n---/m.test(text),
-      `${page}.mdx missing YAML frontmatter title/description`,
-    );
-
-    // Verify all internal markdown/card links point to valid docs.json routes
-    for (const match of text.matchAll(/(?:href="|]\()\/([a-z0-9/-]+)(?:[")])/g)) {
-      const target = match[1];
-      if (target.startsWith("snippets/") || target.startsWith("logo/")) continue;
-      assert.ok(pageSet.has(target), `${page}.mdx links to unknown internal route /${target}`);
-    }
-  }
+test("Zero Mintlify remnants: obsolete docs.json and Mintlify CLI references are removed", () => {
+  assert.equal(existsSync(join(ROOT, "docs.json")), false, "Legacy docs.json must be removed");
+  assert.equal(existsSync(join(ROOT, "snippets")), false, "Legacy snippets/ directory must be removed");
+  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+  const pkgText = JSON.stringify(pkg);
+  assert.equal(/mintlify|mint\s+broken-links/i.test(pkgText), false, "package.json must not reference Mintlify");
 });
 
-test("Interactive Mintlify JSX figures are self-contained, named-exported, theme-synced, and embedded in MDX", () => {
-  const expectedSnippets = [
-    { name: "FigureArchitecture", modes: 3, embeddedIn: ["introduction.mdx", "architecture/overview.mdx"] },
-    { name: "FigurePqVault", modes: 3, embeddedIn: ["security/post-quantum.mdx", "security/zero-knowledge-vault.mdx"] },
-    { name: "FigurePrivacyFirewall", modes: 3, embeddedIn: ["security/privacy-firewall.mdx"] },
-  ];
+test("Deployment config and brand assets are present and valid", () => {
+  for (const asset of ["public/favicon.svg", "public/logo/dark.svg", "public/logo/light.svg"]) {
+    assert.ok(existsSync(join(ROOT, asset)), `Missing required static asset: ${asset}`);
+  }
 
-  for (const spec of expectedSnippets) {
-    const jsxPath = join(ROOT, "snippets", `${spec.name}.jsx`);
-    assert.ok(existsSync(jsxPath), `Missing snippet ${spec.name}.jsx`);
-    const code = readFileSync(jsxPath, "utf8");
-    assert.ok(code.includes(`export const ${spec.name} = () =>`), `${spec.name}.jsx must use named export`);
-    assert.ok(!code.includes("export default"), `${spec.name}.jsx must not use export default (Mintlify constraint)`);
-    assert.ok(!/^\s*import\s+/m.test(code), `${spec.name}.jsx must be self-contained with zero external imports`);
-    assert.ok(code.includes("<svg") && code.includes("viewBox="), `${spec.name}.jsx must render inline vector SVG`);
-    assert.ok(code.includes("MutationObserver"), `${spec.name}.jsx must sync dark and light themes via MutationObserver`);
-    assert.ok(code.includes("ef-inspector") && code.includes("ef-tabs"), `${spec.name}.jsx must include interactive mode tabs and live wire inspector`);
-    assert.ok(!code.includes("dangerouslySetInnerHTML"), `${spec.name}.jsx should emit clean reactive JSX without raw HTML blobs`);
+  const hostingConfigFile = readdirSync(ROOT).find(
+    (name) => name.endsWith(".json") && name !== "package.json" && name !== "tsconfig.json",
+  );
+  assert.ok(hostingConfigFile, "Static Vite hosting configuration JSON must exist at repository root");
+  const deployConfig = JSON.parse(readFileSync(join(ROOT, hostingConfigFile), "utf8"));
+  assert.equal(deployConfig.framework, "vite");
+  assert.equal(deployConfig.installCommand, "pnpm install --frozen-lockfile");
+  assert.equal(deployConfig.buildCommand, "pnpm run build");
+  assert.equal(deployConfig.outputDirectory, "dist");
+  assert.equal(deployConfig.cleanUrls, true);
+  assert.ok(Array.isArray(deployConfig.rewrites) && deployConfig.rewrites.length >= 1, "SPA rewrite required");
+  assert.ok(
+    deployConfig.headers.some((h) => h.source === "/contracts/:path*"),
+    "Cache-Control header for /contracts/:path* required",
+  );
+});
 
-    for (const mdx of spec.embeddedIn) {
-      const mdxText = readFileSync(join(ROOT, mdx), "utf8");
-      assert.ok(
-        mdxText.includes(`import { ${spec.name} } from "/snippets/${spec.name}.jsx"`),
-        `${mdx} must import ${spec.name}`,
-      );
-      assert.ok(mdxText.includes(`<${spec.name} />`), `${mdx} must render <${spec.name} />`);
-    }
+test("Interactive architecture figures are compiled as React TSX components with SVG and theme sync", () => {
+  const expectedFigures = ["FigureArchitecture", "FigurePqVault", "FigurePrivacyFirewall"];
+  for (const name of expectedFigures) {
+    const tsxPath = join(ROOT, "src", "components", "figures", `${name}.tsx`);
+    assert.ok(existsSync(tsxPath), `Missing figure component: ${name}.tsx`);
+    const code = readFileSync(tsxPath, "utf8");
+    assert.ok(code.includes(`export function ${name}()`), `${name}.tsx must export ${name}`);
+    assert.ok(code.includes("<svg") && code.includes("viewBox="), `${name}.tsx must render inline SVG`);
+    assert.ok(code.includes("MutationObserver"), `${name}.tsx must sync dark/light themes`);
+    assert.ok(code.includes("ef-inspector") && code.includes("ef-tabs"), `${name}.tsx must include tabs and inspector`);
   }
 });

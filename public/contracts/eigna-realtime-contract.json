@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0.0",
+  "transport": {
+    "protocol": "wss",
+    "host": "api.eigna.ai",
+    "path": "/v1/ws",
+    "heartbeat_interval_seconds": 15,
+    "idle_timeout_seconds": 45,
+    "max_frame_bytes": 4096,
+    "content_types": [
+      "application/json",
+      "application/x-protobuf"
+    ]
+  },
+  "envelope": {
+    "proto_message": "eigna.v1.EventEnvelope",
+    "schema_ref": "#/components/schemas/EventEnvelope",
+    "fields": [
+      "org_id",
+      "sequence",
+      "event"
+    ]
+  },
+  "channels": [
+    {
+      "channel": "organization.events",
+      "direction": "subscribe",
+      "event_type": "event.envelope",
+      "proto_message": "eigna.v1.EventEnvelope",
+      "schema_ref": "#/components/schemas/EventEnvelope",
+      "summary": "Ordered organization-scoped event envelope on /v1/ws"
+    },
+    {
+      "channel": "organization.events.device_relay_ready",
+      "direction": "subscribe",
+      "event_type": "device.relay.ready",
+      "proto_message": "eigna.v1.DeviceRelayReadyEvent",
+      "schema_ref": "#/components/schemas/DeviceRelayReadyEvent",
+      "summary": "Zero-knowledge device relay mailbox notification"
+    },
+    {
+      "channel": "organization.events.gpu_machine_refused",
+      "direction": "subscribe",
+      "event_type": "gpu.machine.refused",
+      "proto_message": "eigna.v1.GpuMachineRefusedEvent",
+      "schema_ref": "#/components/schemas/GpuMachineRefusedEvent",
+      "summary": "Dedicated GPU machine admission refusal event"
+    },
+    {
+      "channel": "organization.events.gpu_machine_start",
+      "direction": "subscribe",
+      "event_type": "gpu.machine.start",
+      "proto_message": "eigna.v1.GpuMachineStartEvent",
+      "schema_ref": "#/components/schemas/GpuMachineStartEvent",
+      "summary": "Dedicated GPU machine start lifecycle event"
+    },
+    {
+      "channel": "organization.events.gpu_machine_stop",
+      "direction": "subscribe",
+      "event_type": "gpu.machine.stop",
+      "proto_message": "eigna.v1.GpuMachineStopEvent",
+      "schema_ref": "#/components/schemas/GpuMachineStopEvent",
+      "summary": "Dedicated GPU machine stop lifecycle event"
+    },
+    {
+      "channel": "organization.events.gpu_machine_switch",
+      "direction": "subscribe",
+      "event_type": "gpu.machine.switch",
+      "proto_message": "eigna.v1.GpuMachineSwitchEvent",
+      "schema_ref": "#/components/schemas/GpuMachineSwitchEvent",
+      "summary": "Dedicated GPU machine weight switch lifecycle event"
+    },
+    {
+      "channel": "organization.events.inference_progress",
+      "direction": "subscribe",
+      "event_type": "inference.progress",
+      "proto_message": "eigna.v1.InferenceProgressEvent",
+      "schema_ref": "#/components/schemas/InferenceProgressEvent",
+      "summary": "Inference request progress transition"
+    },
+    {
+      "channel": "organization.events.model_load",
+      "direction": "subscribe",
+      "event_type": "model.load",
+      "proto_message": "eigna.v1.ModelLoadEvent",
+      "schema_ref": "#/components/schemas/ModelLoadEvent",
+      "summary": "Model weight load status update"
+    },
+    {
+      "channel": "organization.events.queue",
+      "direction": "subscribe",
+      "event_type": "queue",
+      "proto_message": "eigna.v1.QueueEvent",
+      "schema_ref": "#/components/schemas/QueueEvent",
+      "summary": "Organization inference queue depth snapshot"
+    },
+    {
+      "channel": "organization.events.token",
+      "direction": "subscribe",
+      "event_type": "token",
+      "proto_message": "eigna.v1.TokenEvent",
+      "schema_ref": "#/components/schemas/TokenEvent",
+      "summary": "Incremental inference token emission"
+    },
+    {
+      "channel": "organization.events.training_run",
+      "direction": "subscribe",
+      "event_type": "training.run",
+      "proto_message": "eigna.v1.TrainingRunEvent",
+      "schema_ref": "#/components/schemas/TrainingRunEvent",
+      "summary": "Training run status and fractional progress"
+    },
+    {
+      "channel": "session.control.error",
+      "direction": "subscribe",
+      "event_type": "session.error",
+      "proto_message": "eigna.v1.RealtimeError",
+      "schema_ref": "#/components/schemas/RealtimeError",
+      "summary": "Structured WebSocket session error frame"
+    },
+    {
+      "channel": "session.control.heartbeat",
+      "direction": "subscribe",
+      "event_type": "session.heartbeat",
+      "proto_message": "eigna.v1.RealtimeHeartbeat",
+      "schema_ref": "#/components/schemas/RealtimeHeartbeat",
+      "summary": "Realtime session liveness heartbeat frame"
+    },
+    {
+      "channel": "session.control.subscribe",
+      "direction": "publish",
+      "event_type": "session.subscribe",
+      "proto_message": "eigna.v1.RealtimeSubscribeRequest",
+      "schema_ref": "#/components/schemas/RealtimeSubscribeRequest",
+      "summary": "Client subscription filter frame"
+    },
+    {
+      "channel": "session.control.subscribe_ack",
+      "direction": "subscribe",
+      "event_type": "session.subscribed",
+      "proto_message": "eigna.v1.RealtimeSubscribeAck",
+      "schema_ref": "#/components/schemas/RealtimeSubscribeAck",
+      "summary": "Server subscription acknowledgment frame"
+    }
+  ]
+}

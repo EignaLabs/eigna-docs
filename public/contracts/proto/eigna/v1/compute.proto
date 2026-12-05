@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+
+// Compute isolation model enforced for an organization's GPU machine allocation.
+enum ComputeTenancy {
+  // Unspecified compute tenancy.
+  COMPUTE_TENANCY_UNSPECIFIED = 0;
+  // Single-tenant dedicated machine exclusively owned by one organization (max_orgs_per_machine = 1).
+  COMPUTE_TENANCY_DEDICATED_EXCLUSIVE = 1;
+  // Serverless shared compute requiring explicit serverless_opt_in consent.
+  COMPUTE_TENANCY_SERVERLESS_OPT_IN = 2;
+}
+
+// Ownership and funding transition state of a compute machine.
+enum HandoverState {
+  // Unspecified handover state.
+  HANDOVER_STATE_UNSPECIFIED = 0;
+  // Dedicated machine initially funded by Eigna demo credit for one organization.
+  HANDOVER_STATE_CREDIT_DEMO = 1;
+  // Dedicated machine handed over to client billing upon conversion.
+  HANDOVER_STATE_HANDED_OVER = 2;
+  // Dedicated machine fully owned under client billing.
+  HANDOVER_STATE_CLIENT_OWNED = 3;
+  // Explicitly opted-in serverless shared compute pool.
+  HANDOVER_STATE_SERVERLESS_SHARED = 4;
+}
+
+// Compute machine tenancy record belonging to an organization.
+message ComputeMachine {
+  // Opaque Eigna machine identifier.
+  string machine_id = 1 [json_name = "machine_id"];
+  // Owning organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Enforced tenancy mode: dedicated_exclusive or serverless_opt_in.
+  ComputeTenancy compute_tenancy = 3 [json_name = "compute_tenancy"];
+  // Maximum organizations allowed on the machine (always 1 for dedicated_exclusive).
+  int32 max_orgs_per_machine = 4 [json_name = "max_orgs_per_machine"];
+  // Current ownership handover state.
+  HandoverState handover_state = 5 [json_name = "handover_state"];
+  // Public GPU hardware product label without infrastructure vendor names.
+  string gpu_product = 6 [json_name = "gpu_product"];
+  // Funding source label such as eigna_demo_credit or client_billing.
+  string funding_source = 7 [json_name = "funding_source"];
+  // RFC-3339 timestamp of the last handover transition when handed over.
+  optional string handed_over_at = 8 [json_name = "handed_over_at"];
+  // RFC-3339 registration timestamp.
+  string created_at = 9 [json_name = "created_at"];
+}
+
+// Request for GET /v1/compute/machines.
+message ListMachinesRequest {}
+
+// Response for GET /v1/compute/machines.
+message ListMachinesResponse {
+  // Object discriminator: list.
+  string object = 1 [json_name = "object"];
+  // Verified organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Compute machines allocated to the authenticated organization.
+  repeated ComputeMachine data = 3 [json_name = "data"];
+}
+
+// Request body for POST /v1/compute/machines.
+message RegisterMachineRequest {
+  // Opaque machine identifier unique per dedicated allocation.
+  string machine_id = 1 [json_name = "machine_id"];
+  // Requested tenancy mode: dedicated_exclusive or serverless_opt_in.
+  ComputeTenancy compute_tenancy = 2 [json_name = "compute_tenancy"];
+  // Maximum organizations per machine; must be 1 for dedicated_exclusive.
+  optional int32 max_orgs_per_machine = 3 [json_name = "max_orgs_per_machine"];
+  // Explicit opt-in flag required when compute_tenancy is serverless_opt_in.
+  optional bool serverless_opt_in = 4 [json_name = "serverless_opt_in"];
+  // Optional initial handover state.
+  optional HandoverState handover_state = 5 [json_name = "handover_state"];
+  // Public GPU hardware product name (hardware model only).
+  string gpu_product = 6 [json_name = "gpu_product"];
+  // Funding source label such as eigna_demo_credit or client_billing.
+  string funding_source = 7 [json_name = "funding_source"];
+}
+
+// Response body for POST /v1/compute/machines.
+message RegisterMachineResponse {
+  // Object discriminator: compute.machine.
+  string object = 1 [json_name = "object"];
+  // Registered compute machine record.
+  ComputeMachine machine = 2 [json_name = "machine"];
+}
+
+// Request parameters and body for POST /v1/compute/machines/{machine_id}/handover.
+message HandoverMachineRequest {
+  // Target machine identifier path parameter.
+  string machine_id = 1 [json_name = "machine_id"];
+  // Optional target handover state (handed_over or client_owned).
+  optional HandoverState target_state = 2 [json_name = "target_state"];
+  // Optional updated funding source label.
+  optional string funding_source = 3 [json_name = "funding_source"];
+}
+
+// Response body for POST /v1/compute/machines/{machine_id}/handover.
+message HandoverMachineResponse {
+  // Object discriminator: compute.machine.
+  string object = 1 [json_name = "object"];
+  // Updated compute machine record after handover.
+  ComputeMachine machine = 2 [json_name = "machine"];
+}
+
+// Dedicated single-tenant GPU allocation and credit-to-client handover service.
+service ComputeService {
+  // List compute machines owned by the authenticated organization.
+  rpc ListMachines(ListMachinesRequest) returns (ListMachinesResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/compute/machines"
+      operation_id: "listComputeMachines"
+      summary: "List compute machines"
+      description: "Lists dedicated and opted-in serverless compute allocations belonging strictly to the authenticated organization."
+      tag: "Compute"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Register a dedicated exclusive or explicitly opted-in serverless compute machine.
+  rpc RegisterMachine(RegisterMachineRequest) returns (RegisterMachineResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/compute/machines"
+      operation_id: "registerComputeMachine"
+      summary: "Register compute machine"
+      description: "Allocates a dedicated exclusive machine (max_orgs_per_machine = 1) or explicitly opted-in serverless compute for the authenticated organization."
+      tag: "Compute"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 201
+    };
+  }
+
+  // Transition a dedicated credit-funded machine directly to client ownership.
+  rpc HandoverMachine(HandoverMachineRequest) returns (HandoverMachineResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/compute/machines/{machine_id}/handover"
+      operation_id: "handoverComputeMachine"
+      summary: "Hand over dedicated machine"
+      description: "Transitions a dedicated exclusive machine from credit_demo through handed_over to client_owned without moving tenant weights or data."
+      tag: "Compute"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+}

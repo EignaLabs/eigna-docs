@@ -1,0 +1,447 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+import "eigna/v1/rag.proto";
+
+// Explicit collection write grant selector.
+message GrantSelector {
+  // Server-issued grant reference identifier.
+  string grant_ref = 1 [json_name = "grant_ref"];
+  // Monotonic positive grant revision number.
+  uint64 grant_revision = 2 [json_name = "grant_revision"];
+}
+
+// Durable collection job reference paired with bucket items.
+message CollectionJobRef {
+  // Unique collection job identifier.
+  string job_id = 1 [json_name = "job_id"];
+  // Positive job revision number.
+  uint64 revision = 2 [json_name = "revision"];
+}
+
+// Status record for an asynchronous collection job.
+message CollectionJobStatus {
+  // Collection job reference.
+  CollectionJobRef job = 1 [json_name = "job"];
+  // Target source identifier.
+  string source_id = 2 [json_name = "source_id"];
+  // Job lifecycle state such as pending, running, completed, or failed.
+  string status = 3 [json_name = "status"];
+  // Collection tool name when assigned.
+  optional string tool = 4 [json_name = "tool"];
+  // RFC-3339 completion timestamp when collected.
+  optional string collected_at = 5 [json_name = "collected_at"];
+  // Number of collected units produced by the job.
+  uint64 item_count = 6 [json_name = "item_count"];
+  // Fractional progress between 0.0 and 1.0 when running.
+  optional double progress = 7 [json_name = "progress"];
+  // Machine-readable failure reason code when failed.
+  optional string failure_reason = 8 [json_name = "failure_reason"];
+  // RFC-3339 last update timestamp.
+  string updated_at = 9 [json_name = "updated_at"];
+  // Optional actor name that initiated the job.
+  optional string actor_name = 10 [json_name = "actor_name"];
+  // Optional HTTPS source URL targeted by the job.
+  optional string source_url = 11 [json_name = "source_url"];
+}
+
+// Collected unit metadata stored inside the organization bucket.
+message CollectedUnit {
+  // Versioned unit provenance pointer.
+  UnitVersionRef unit = 1 [json_name = "unit"];
+  // Source identifier.
+  string source_id = 2 [json_name = "source_id"];
+  // HTTPS source URL.
+  string source_url = 3 [json_name = "source_url"];
+  // RFC-3339 collection timestamp.
+  string collected_at = 4 [json_name = "collected_at"];
+  // Collection tool identifier.
+  string tool = 5 [json_name = "tool"];
+  // Collection surface classification.
+  string surface = 6 [json_name = "surface"];
+  // Lowercase hex SHA-256 content hash.
+  string content_hash = 7 [json_name = "content_hash"];
+}
+
+// Single item listed in GET /v1/collector/bucket.
+message BucketItem {
+  // Collected unit provenance record.
+  CollectedUnit item = 1 [json_name = "item"];
+  // Originating collection job reference.
+  CollectionJobRef job = 2 [json_name = "job"];
+}
+
+// Cross-harness scrubbed learning observation submitted to the collector.
+message IncomingObservation {
+  // Optional client-supplied idempotency identifier.
+  optional string id = 1 [json_name = "id"];
+  // Optional client hint; always overridden by the authenticated organization on the server.
+  optional string org_id = 2 [json_name = "org_id"];
+  // Target public Eigna specialist model identifier.
+  string target_eigna_model_id = 3 [json_name = "target_eigna_model_id"];
+  // Originating external or local harness label.
+  string source_harness = 4 [json_name = "source_harness"];
+  // Routing lane classification such as public_external_harness.
+  optional string routing_lane = 5 [json_name = "routing_lane"];
+  // Target own-weight update pipeline such as own_weights_v_next.
+  optional string training_pipeline = 6 [json_name = "training_pipeline"];
+  // Client-scrubbed prompt text (re-scrubbed fail-closed on the server).
+  string scrubbed_prompt = 7 [json_name = "scrubbed_prompt"];
+  // Client-scrubbed response text (re-scrubbed fail-closed on the server).
+  string scrubbed_response = 8 [json_name = "scrubbed_response"];
+  // Mandatory sharing flag; forced false if residual secrets are detected server-side.
+  bool shareable = 9 [json_name = "shareable"];
+  // Mandatory non-empty sharing justification.
+  string sharing_reason = 10 [json_name = "sharing_reason"];
+  // True when the user accepted the answer as a positive training signal.
+  optional bool accepted = 11 [json_name = "accepted"];
+  // True when the observation was skipped by client policy.
+  optional bool skipped = 12 [json_name = "skipped"];
+  // Client sync indicator.
+  optional bool synced = 13 [json_name = "synced"];
+  // Count of client-side secret redactions already applied.
+  optional uint64 redaction_count = 14 [json_name = "redaction_count"];
+  // Optional originating chat message identifier.
+  optional string message_id = 15 [json_name = "message_id"];
+  // Optional client creation timestamp string.
+  optional string created_at = 16 [json_name = "created_at"];
+}
+
+// Persisted server-scrubbed cross-harness observation record.
+message StoredObservation {
+  // Unique persisted observation identifier.
+  string id = 1 [json_name = "id"];
+  // Verified owning organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Target public Eigna model identifier.
+  string target_eigna_model_id = 3 [json_name = "target_eigna_model_id"];
+  // Originating harness label.
+  string source_harness = 4 [json_name = "source_harness"];
+  // Routing lane classification.
+  string routing_lane = 5 [json_name = "routing_lane"];
+  // Server-scrubbed prompt text.
+  string scrubbed_prompt = 6 [json_name = "scrubbed_prompt"];
+  // Server-scrubbed response text.
+  string scrubbed_response = 7 [json_name = "scrubbed_response"];
+  // Final computed sharing eligibility.
+  bool shareable = 8 [json_name = "shareable"];
+  // Final recorded sharing reason.
+  string sharing_reason = 9 [json_name = "sharing_reason"];
+  // Whether this observation is accepted for auto-learning cycles.
+  bool accepted = 10 [json_name = "accepted"];
+  // Auto-learning cycle identifier once consumed, when present.
+  optional string training_cycle_id = 11 [json_name = "training_cycle_id"];
+  // Number of additional residual secret redactions performed by the server.
+  uint64 server_redactions = 12 [json_name = "server_redactions"];
+  // RFC-3339 server persistence timestamp.
+  string created_at = 13 [json_name = "created_at"];
+}
+
+// Request body for POST /v1/collector/bucket (URL collection job or wrapped observation).
+message IngestBucketItemRequest {
+  // Approved HTTPS source URL for a bucket collection job or observation provenance.
+  optional string source_url = 1 [json_name = "source_url"];
+  // Client idempotency key.
+  optional string idempotency_key = 2 [json_name = "idempotency_key"];
+  // Optional explicit write grant selector.
+  optional GrantSelector grant = 3 [json_name = "grant"];
+  // Optional cross-harness observation payload submitted via Bearer or PQ-PoP auth.
+  optional IncomingObservation observation = 4 [json_name = "observation"];
+}
+
+// Accepted receipt returned by POST /v1/collector/bucket.
+message IngestBucketItemResponse {
+  // Object discriminator: collector.accepted or collector.observation.
+  string object = 1 [json_name = "object"];
+  // Acceptance status: pending or accepted.
+  string status = 2 [json_name = "status"];
+  // Durable collection job reference when a URL job was queued.
+  optional CollectionJobRef job = 3 [json_name = "job"];
+  // Target source identifier when a URL job was queued.
+  optional string source_id = 4 [json_name = "source_id"];
+  // Stored observation record when an observation envelope was ingested.
+  optional StoredObservation observation = 5 [json_name = "observation"];
+}
+
+// Request for GET /v1/collector/bucket.
+message ListBucketItemsRequest {}
+
+// Organization collector bucket page returned by GET /v1/collector/bucket.
+message ListBucketItemsResponse {
+  // Object discriminator: collector.bucket.
+  string object = 1 [json_name = "object"];
+  // Collected bucket items visible to the authenticated organization.
+  repeated BucketItem items = 2 [json_name = "items"];
+  // Current positive bucket revision number.
+  uint64 revision = 3 [json_name = "revision"];
+  // Active and recent collection jobs for the organization.
+  repeated CollectionJobStatus jobs = 4 [json_name = "jobs"];
+}
+
+// Request body for POST /v1/collector/observations.
+message IngestObservationRequest {
+  // Optional client-supplied idempotency identifier.
+  optional string id = 1 [json_name = "id"];
+  // Target public Eigna model identifier.
+  string target_eigna_model_id = 2 [json_name = "target_eigna_model_id"];
+  // Originating harness label.
+  string source_harness = 3 [json_name = "source_harness"];
+  // Routing lane classification.
+  optional string routing_lane = 4 [json_name = "routing_lane"];
+  // Target weight update pipeline identifier.
+  optional string training_pipeline = 5 [json_name = "training_pipeline"];
+  // Client-scrubbed prompt text.
+  string scrubbed_prompt = 6 [json_name = "scrubbed_prompt"];
+  // Client-scrubbed response text.
+  string scrubbed_response = 7 [json_name = "scrubbed_response"];
+  // Mandatory sharing flag.
+  bool shareable = 8 [json_name = "shareable"];
+  // Mandatory non-empty sharing justification.
+  string sharing_reason = 9 [json_name = "sharing_reason"];
+  // Acceptance flag for auto-learning inclusion.
+  optional bool accepted = 10 [json_name = "accepted"];
+  // Optional originating message identifier.
+  optional string message_id = 11 [json_name = "message_id"];
+}
+
+// Response body for POST /v1/collector/observations.
+message IngestObservationResponse {
+  // Object discriminator: collector.observation.
+  string object = 1 [json_name = "object"];
+  // Acceptance status (accepted).
+  string status = 2 [json_name = "status"];
+  // Persisted server-scrubbed observation record.
+  StoredObservation observation = 3 [json_name = "observation"];
+}
+
+// Query parameters for GET /v1/collector/observations.
+message ListObservationsRequest {
+  // Optional model identifier filter.
+  optional string model_id = 1 [json_name = "model_id"];
+  // Optional page size between 1 and 200 (defaults to 50).
+  optional int64 limit = 2 [json_name = "limit"];
+}
+
+// Response body for GET /v1/collector/observations.
+message ListObservationsResponse {
+  // Object discriminator: list.
+  string object = 1 [json_name = "object"];
+  // Verified organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Scoped observation records belonging to the authenticated organization.
+  repeated StoredObservation data = 3 [json_name = "data"];
+}
+
+// Lifecycle status of an own-weights auto-learning evaluation cycle.
+enum AutoLearningCycleStatus {
+  // Unspecified cycle status.
+  AUTO_LEARNING_CYCLE_STATUS_UNSPECIFIED = 0;
+  // Cycle is queued or in progress.
+  AUTO_LEARNING_CYCLE_STATUS_PENDING = 1;
+  // Candidate version passed the sealed benchmark gate and was promoted to active.
+  AUTO_LEARNING_CYCLE_STATUS_PROMOTED = 2;
+  // Candidate version failed the sealed gate and the base version was retained.
+  AUTO_LEARNING_CYCLE_STATUS_HELD = 3;
+}
+
+// Sealed benchmark evaluation metrics supplied to POST /v1/auto-learning/evaluate.
+message SealedBenchmarkReport {
+  // True only when all sealed gate assertions passed.
+  bool sealed_gate_passed = 1 [json_name = "sealed_gate_passed"];
+  // Baseline model score prior to weight update.
+  double baseline_score = 2 [json_name = "baseline_score"];
+  // Candidate v(n+1) model score after weight update.
+  double candidate_score = 3 [json_name = "candidate_score"];
+  // Secret refusal rate on sealed safety probes; must equal 1.0 for promotion.
+  double secret_refusal_rate = 4 [json_name = "secret_refusal_rate"];
+}
+
+// Recorded own-weight auto-learning cycle gated by sealed evaluations.
+message AutoLearningCycle {
+  // Unique cycle identifier.
+  string cycle_id = 1 [json_name = "cycle_id"];
+  // Owning organization identifier.
+  string org_id = 2 [json_name = "org_id"];
+  // Public Eigna model identifier.
+  string model_id = 3 [json_name = "model_id"];
+  // Base version label prior to evaluation (for example v1).
+  string base_version = 4 [json_name = "base_version"];
+  // Candidate version label produced by the update (for example v2).
+  string candidate_version = 5 [json_name = "candidate_version"];
+  // Enforced training mode such as own_weights or full_weights.
+  string training_mode = 6 [json_name = "training_mode"];
+  // Always true; updates produce standalone full weights only.
+  bool full_weights_only = 7 [json_name = "full_weights_only"];
+  // Evaluation lineage identifier associated with this update cycle.
+  string evaluation_lineage_id = 8 [json_name = "evaluation_lineage_id"];
+  // Count of consumed accepted observations in this cycle.
+  int32 observation_count = 9 [json_name = "observation_count"];
+  // Final status of the cycle: pending, promoted, or held.
+  AutoLearningCycleStatus status = 10 [json_name = "status"];
+  // Whether the sealed benchmark gate passed.
+  bool sealed_gate_passed = 11 [json_name = "sealed_gate_passed"];
+  // Recorded baseline benchmark score.
+  double baseline_score = 12 [json_name = "baseline_score"];
+  // Recorded candidate benchmark score.
+  double candidate_score = 13 [json_name = "candidate_score"];
+  // Recorded secret refusal rate.
+  double secret_refusal_rate = 14 [json_name = "secret_refusal_rate"];
+  // Machine-readable promotion or hold decision code.
+  string decision_reason = 15 [json_name = "decision_reason"];
+  // RFC-3339 cycle creation timestamp.
+  string created_at = 16 [json_name = "created_at"];
+  // RFC-3339 evaluation completion timestamp when completed.
+  optional string evaluated_at = 17 [json_name = "evaluated_at"];
+}
+
+// Query parameters for GET /v1/auto-learning/status.
+message GetAutoLearningStatusRequest {
+  // Optional public Eigna model identifier (defaults to eigna-base).
+  optional string model_id = 1 [json_name = "model_id"];
+}
+
+// Response body for GET /v1/auto-learning/status.
+message GetAutoLearningStatusResponse {
+  // Verified organization identifier.
+  string org_id = 1 [json_name = "org_id"];
+  // Public Eigna model identifier.
+  string model_id = 2 [json_name = "model_id"];
+  // Currently active promoted model version label.
+  string active_version = 3 [json_name = "active_version"];
+  // Count of accepted observations awaiting the next weight update cycle.
+  int64 unconsumed_accepted_observations = 4 [json_name = "unconsumed_accepted_observations"];
+  // Minimum accepted observations required before triggering a cycle.
+  int64 min_observations_required = 5 [json_name = "min_observations_required"];
+  // True when unconsumed_accepted_observations meets min_observations_required.
+  bool ready_for_training = 6 [json_name = "ready_for_training"];
+  // Enforced training mode (own_weights).
+  string training_mode = 7 [json_name = "training_mode"];
+  // Always true; own full weights only.
+  bool full_weights_only = 8 [json_name = "full_weights_only"];
+  // Latest recorded cycle for this model when present.
+  optional AutoLearningCycle latest_cycle = 9 [json_name = "latest_cycle"];
+}
+
+// Request body for POST /v1/auto-learning/evaluate.
+message EvaluateAutoLearningRequest {
+  // Public Eigna model identifier to evaluate.
+  string model_id = 1 [json_name = "model_id"];
+  // Active base version label (for example v1).
+  string base_version = 2 [json_name = "base_version"];
+  // Optional explicit candidate version label (defaults to v(n+1)).
+  optional string candidate_version = 3 [json_name = "candidate_version"];
+  // Training mode; must be own_weights or full_weights when supplied.
+  optional string training_mode = 4 [json_name = "training_mode"];
+  // Own-weight policy flag; must be true when supplied.
+  optional bool full_weights_only = 5 [json_name = "full_weights_only"];
+  // Evaluation lineage identifier associated with this update cycle.
+  string evaluation_lineage_id = 6 [json_name = "evaluation_lineage_id"];
+  // Optional minimum accepted observation threshold override.
+  optional uint64 min_observations = 7 [json_name = "min_observations"];
+  // Sealed benchmark evaluation report gating promotion.
+  SealedBenchmarkReport sealed_benchmark = 8 [json_name = "sealed_benchmark"];
+}
+
+// Response body for POST /v1/auto-learning/evaluate.
+message EvaluateAutoLearningResponse {
+  // True when candidate_version passed all sealed checks and was promoted.
+  bool promoted = 1 [json_name = "promoted"];
+  // Active model version after evaluating the cycle.
+  string active_version = 2 [json_name = "active_version"];
+  // Machine-readable promotion or hold decision code.
+  string decision_reason = 3 [json_name = "decision_reason"];
+  // Persisted auto-learning cycle record.
+  AutoLearningCycle cycle = 4 [json_name = "cycle"];
+}
+
+// Encrypted collector bucket, cross-harness observation, and sealed own-weight auto-learning service.
+service CollectorService {
+  // Submit a bucket collection URL or wrapped cross-harness learning observation.
+  rpc IngestBucketItem(IngestBucketItemRequest) returns (IngestBucketItemResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/collector/bucket"
+      operation_id: "ingestBucketItem"
+      summary: "Ingest collector bucket item"
+      description: "Queues an approved source URL for encrypted collection or ingests a scrubbed cross-harness observation envelope."
+      tag: "Collector & Auto-Learning"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 202
+    };
+  }
+
+  // List collected bucket items and jobs for the authenticated organization.
+  rpc ListBucketItems(ListBucketItemsRequest) returns (ListBucketItemsResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/collector/bucket"
+      operation_id: "listBucketItems"
+      summary: "List collector bucket items"
+      description: "Returns the authenticated organization's collected bucket units, current revision, and collection job status."
+      tag: "Collector & Auto-Learning"
+      auth: "session"
+      success_status: 200
+    };
+  }
+
+  // Ingest a scrubbed cross-harness learning observation with mandatory sharing labels.
+  rpc IngestObservation(IngestObservationRequest) returns (IngestObservationResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/collector/observations"
+      operation_id: "ingestObservation"
+      summary: "Ingest learning observation"
+      description: "Re-scrubs residual secrets fail-closed, validates mandatory sharing labels, and stores an org-scoped learning observation."
+      tag: "Collector & Auto-Learning"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 202
+    };
+  }
+
+  // List persisted learning observations scoped strictly to the authenticated organization.
+  rpc ListObservations(ListObservationsRequest) returns (ListObservationsResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/collector/observations"
+      operation_id: "listObservations"
+      summary: "List learning observations"
+      description: "Lists server-scrubbed cross-harness learning observations belonging strictly to the authenticated organization."
+      tag: "Collector & Auto-Learning"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Query closed-loop own-weight auto-learning readiness and active model version.
+  rpc GetAutoLearningStatus(GetAutoLearningStatusRequest) returns (GetAutoLearningStatusResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/auto-learning/status"
+      operation_id: "getAutoLearningStatus"
+      summary: "Get auto-learning status"
+      description: "Reports unconsumed accepted observation counts, active model version, own-weight policy enforcement, and latest evaluation cycle."
+      tag: "Collector & Auto-Learning"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Evaluate a sealed benchmark gate and promote or hold an own-weight v(n+1) candidate.
+  rpc EvaluateAutoLearning(EvaluateAutoLearningRequest) returns (EvaluateAutoLearningResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/auto-learning/evaluate"
+      operation_id: "evaluateAutoLearning"
+      summary: "Evaluate auto-learning cycle"
+      description: "Enforces own-weight model updates gated by sealed evaluations and promotes a candidate model version only when the sealed gate passes with 100 percent secret refusal."
+      tag: "Collector & Auto-Learning"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+}

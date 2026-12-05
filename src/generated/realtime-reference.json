@@ -1,0 +1,1313 @@
+{
+  "title": "Eigna Realtime WebSocket API",
+  "version": "1.0.0",
+  "description": "Organization-scoped realtime event stream over wss://api.eigna.ai/v1/ws. Sequence numbers are process-local and strictly increasing. Prompts, credentials, endpoints, and infrastructure vendor details are never emitted.",
+  "transport": {
+    "protocol": "wss",
+    "host": "api.eigna.ai",
+    "path": "/v1/ws",
+    "url": "wss://api.eigna.ai/v1/ws",
+    "heartbeatIntervalSeconds": 15,
+    "idleTimeoutSeconds": 45,
+    "maxFrameBytes": 4096,
+    "contentTypes": [
+      "application/json",
+      "application/x-protobuf"
+    ]
+  },
+  "envelope": {
+    "protoMessage": "eigna.v1.EventEnvelope",
+    "fields": [
+      "org_id",
+      "sequence",
+      "event"
+    ],
+    "schema": {
+      "type": "ref",
+      "ref": "EventEnvelope"
+    }
+  },
+  "stats": {
+    "channelCount": 15,
+    "organizationEventCount": 11,
+    "sessionControlCount": 4
+  },
+  "schemas": {
+    "DeviceRelayReadyEvent": {
+      "type": "object",
+      "description": "Notification emitted when a zero-knowledge relay ciphertext envelope awaits a device.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"device.relay.ready\"."
+          }
+        },
+        {
+          "name": "device_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Target recipient device identifier."
+          }
+        },
+        {
+          "name": "envelope_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Enqueued relay envelope identifier."
+          }
+        },
+        {
+          "name": "from_device_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Sender device identifier."
+          }
+        },
+        {
+          "name": "bot_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Target Bot identifier."
+          }
+        },
+        {
+          "name": "pending_count",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Count of undelivered envelopes awaiting poll on the recipient device.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "occurred_epoch",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Server event timestamp in Unix seconds.",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "EventEnvelope": {
+      "type": "object",
+      "description": "Canonical organization-scoped WebSocket event envelope emitted on GET /v1/ws.",
+      "properties": [
+        {
+          "name": "org_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Verified owning organization identifier; cross-organization events are never delivered."
+          }
+        },
+        {
+          "name": "sequence",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Process-local strictly increasing positive sequence number (not a durable replay cursor).",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "event",
+          "required": true,
+          "schema": {
+            "type": "oneOf",
+            "description": "Discriminated union for event.",
+            "variants": [
+              {
+                "type": "ref",
+                "ref": "TokenEvent"
+              },
+              {
+                "type": "ref",
+                "ref": "InferenceProgressEvent"
+              },
+              {
+                "type": "ref",
+                "ref": "QueueEvent"
+              },
+              {
+                "type": "ref",
+                "ref": "ModelLoadEvent"
+              },
+              {
+                "type": "ref",
+                "ref": "TrainingRunEvent"
+              },
+              {
+                "type": "ref",
+                "ref": "GpuMachineStartEvent"
+              },
+              {
+                "type": "ref",
+                "ref": "GpuMachineStopEvent"
+              },
+              {
+                "type": "ref",
+                "ref": "GpuMachineSwitchEvent"
+              },
+              {
+                "type": "ref",
+                "ref": "GpuMachineRefusedEvent"
+              },
+              {
+                "type": "ref",
+                "ref": "DeviceRelayReadyEvent"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "GpuMachineRefusedEvent": {
+      "type": "object",
+      "description": "Tenant-scoped GPU admission refusal event published over /v1/ws.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"gpu.machine.refused\"."
+          }
+        },
+        {
+          "name": "status",
+          "required": true,
+          "schema": {
+            "type": "ref",
+            "ref": "GpuMachineRefusedStatus",
+            "description": "Refusal status (refused)."
+          }
+        },
+        {
+          "name": "actor_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque verified actor or \"system\"."
+          }
+        },
+        {
+          "name": "occurred_epoch",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Server event timestamp in Unix seconds.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "machine_id",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Opaque scheduler machine identifier when admitted, omitted before admission."
+          }
+        },
+        {
+          "name": "action_id",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Scheduler action identifier when admitted, omitted before admission.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "reason",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Content-free public refusal reason code such as gpu_daily_spend_cap."
+          }
+        },
+        {
+          "name": "cost_estimate_microusd",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimated cost in millionths of one USD when known.",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "GpuMachineRefusedStatus": {
+      "type": "string",
+      "description": "Refusal status for a gpu.machine.refused event.",
+      "enum": [
+        "refused"
+      ]
+    },
+    "GpuMachineStartEvent": {
+      "type": "object",
+      "description": "Tenant-scoped dedicated GPU start lifecycle event published over /v1/ws.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"gpu.machine.start\"."
+          }
+        },
+        {
+          "name": "status",
+          "required": true,
+          "schema": {
+            "type": "ref",
+            "ref": "GpuMachineStartStatus",
+            "description": "Start lifecycle state: requested, starting, ready, or failed."
+          }
+        },
+        {
+          "name": "actor_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque verified actor or \"system\" for autonomous actions."
+          }
+        },
+        {
+          "name": "occurred_epoch",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Server event timestamp in Unix seconds.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "machine_id",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Opaque scheduler machine identifier when admitted."
+          }
+        },
+        {
+          "name": "action_id",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Scheduler action identifier when admitted.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "reason",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Content-free public reason code such as model_demand."
+          }
+        },
+        {
+          "name": "cost_estimate_microusd",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimated cost in millionths of one USD when known.",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "GpuMachineStartStatus": {
+      "type": "string",
+      "description": "Lifecycle state for a gpu.machine.start event.",
+      "enum": [
+        "requested",
+        "starting",
+        "ready",
+        "failed"
+      ]
+    },
+    "GpuMachineStopEvent": {
+      "type": "object",
+      "description": "Tenant-scoped dedicated GPU stop lifecycle event published over /v1/ws.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"gpu.machine.stop\"."
+          }
+        },
+        {
+          "name": "status",
+          "required": true,
+          "schema": {
+            "type": "ref",
+            "ref": "GpuMachineStopStatus",
+            "description": "Stop lifecycle state: requested, stopping, stopped, or failed."
+          }
+        },
+        {
+          "name": "actor_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque verified actor or \"system\"."
+          }
+        },
+        {
+          "name": "occurred_epoch",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Server event timestamp in Unix seconds.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "machine_id",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Opaque scheduler machine identifier when admitted."
+          }
+        },
+        {
+          "name": "action_id",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Scheduler action identifier when admitted.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "reason",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Content-free public reason code such as idle_timeout."
+          }
+        },
+        {
+          "name": "cost_estimate_microusd",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimated cost in millionths of one USD when known.",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "GpuMachineStopStatus": {
+      "type": "string",
+      "description": "Lifecycle state for a gpu.machine.stop event.",
+      "enum": [
+        "requested",
+        "stopping",
+        "stopped",
+        "failed"
+      ]
+    },
+    "GpuMachineSwitchEvent": {
+      "type": "object",
+      "description": "Tenant-scoped dedicated GPU model switch lifecycle event published over /v1/ws.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"gpu.machine.switch\"."
+          }
+        },
+        {
+          "name": "status",
+          "required": true,
+          "schema": {
+            "type": "ref",
+            "ref": "GpuMachineSwitchStatus",
+            "description": "Switch lifecycle state: requested, switching, ready, or failed."
+          }
+        },
+        {
+          "name": "actor_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque verified actor or \"system\"."
+          }
+        },
+        {
+          "name": "occurred_epoch",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Server event timestamp in Unix seconds.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "machine_id",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Opaque scheduler machine identifier when admitted."
+          }
+        },
+        {
+          "name": "action_id",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Scheduler action identifier when admitted.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "reason",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Content-free public reason code such as model_demand."
+          }
+        },
+        {
+          "name": "cost_estimate_microusd",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimated cost in millionths of one USD when known.",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "GpuMachineSwitchStatus": {
+      "type": "string",
+      "description": "Lifecycle state for a gpu.machine.switch event.",
+      "enum": [
+        "requested",
+        "switching",
+        "ready",
+        "failed"
+      ]
+    },
+    "InferenceProgressEvent": {
+      "type": "object",
+      "description": "Inference execution progress event published over /v1/ws.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"inference.progress\"."
+          }
+        },
+        {
+          "name": "request_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Gateway inference request identifier."
+          }
+        },
+        {
+          "name": "completed_tokens",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Cumulative completed output tokens.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "status",
+          "required": true,
+          "schema": {
+            "type": "ref",
+            "ref": "InferenceProgressStatus",
+            "description": "Current execution state."
+          }
+        }
+      ]
+    },
+    "InferenceProgressStatus": {
+      "type": "string",
+      "description": "Execution status for an inference.progress event.",
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "failed"
+      ]
+    },
+    "ModelLoadEvent": {
+      "type": "object",
+      "description": "Model weight load lifecycle event published over /v1/ws.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"model.load\"."
+          }
+        },
+        {
+          "name": "model",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Public Eigna model identifier."
+          }
+        },
+        {
+          "name": "status",
+          "required": true,
+          "schema": {
+            "type": "ref",
+            "ref": "ModelLoadStatus",
+            "description": "Model load status: loading, ready, or failed."
+          }
+        }
+      ]
+    },
+    "ModelLoadStatus": {
+      "type": "string",
+      "description": "Serving load state for a model load event.",
+      "enum": [
+        "loading",
+        "ready",
+        "failed"
+      ]
+    },
+    "QueueEvent": {
+      "type": "object",
+      "description": "Serving queue depth telemetry published over /v1/ws.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"queue\"."
+          }
+        },
+        {
+          "name": "pending",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Count of pending queued requests.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "running",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Count of actively executing requests.",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "RealtimeError": {
+      "type": "object",
+      "description": "Structured protocol error frame emitted before closing a lagged or invalid realtime session.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"session.error\"."
+          }
+        },
+        {
+          "name": "code",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Machine-readable error code such as lagged, invalid_frame, or unauthorized."
+          }
+        },
+        {
+          "name": "message",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Human-readable diagnostic summary without internal infrastructure identifiers."
+          }
+        },
+        {
+          "name": "fatal",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the gateway will close the WebSocket session after emitting this frame."
+          }
+        }
+      ]
+    },
+    "RealtimeHeartbeat": {
+      "type": "object",
+      "description": "Server liveness heartbeat frame paired with WebSocket ping/pong frames every 15 seconds.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"session.heartbeat\"."
+          }
+        },
+        {
+          "name": "server_epoch",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Current server timestamp in Unix seconds.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "interval_seconds",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Configured server heartbeat interval in seconds (15).",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "RealtimeSubscribeAck": {
+      "type": "object",
+      "description": "Server acknowledgment emitted after admitting a realtime subscription filter.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"session.subscribed\"."
+          }
+        },
+        {
+          "name": "org_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Verified organization identifier bound to the WebSocket session."
+          }
+        },
+        {
+          "name": "channels",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "description": "Active subscribed channel names.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "current_sequence",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Current process-local sequence number at admission time.",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "RealtimeSubscribeRequest": {
+      "type": "object",
+      "description": "Client control frame sent on /v1/ws to filter subscribed event channels.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"session.subscribe\"."
+          }
+        },
+        {
+          "name": "channels",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "description": "Requested event channel names to receive.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "last_sequence",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Optional last observed process-local sequence number.",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "TokenEvent": {
+      "type": "object",
+      "description": "Incremental token emission event published over /v1/ws.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"token\"."
+          }
+        },
+        {
+          "name": "request_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Gateway inference request identifier."
+          }
+        },
+        {
+          "name": "model",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Public Eigna model identifier."
+          }
+        },
+        {
+          "name": "delta",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Emitted text delta."
+          }
+        }
+      ]
+    },
+    "TrainingRunEvent": {
+      "type": "object",
+      "description": "Organization training run progress event published over /v1/ws.",
+      "properties": [
+        {
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Wire discriminator: \"training.run\"."
+          }
+        },
+        {
+          "name": "run_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Unique training run identifier."
+          }
+        },
+        {
+          "name": "status",
+          "required": true,
+          "schema": {
+            "type": "ref",
+            "ref": "TrainingRunStatus",
+            "description": "Current run status."
+          }
+        },
+        {
+          "name": "progress",
+          "required": true,
+          "schema": {
+            "type": "number",
+            "description": "Fractional completion progress between 0.0 and 1.0."
+          }
+        }
+      ]
+    },
+    "TrainingRunStatus": {
+      "type": "string",
+      "description": "Lifecycle status for a training.run event.",
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "failed"
+      ]
+    }
+  },
+  "channels": [
+    {
+      "id": "organization-events",
+      "channel": "organization.events",
+      "direction": "subscribe",
+      "eventType": "event.envelope",
+      "protoMessage": "eigna.v1.EventEnvelope",
+      "shortMessage": "EventEnvelope",
+      "group": "Organization Events",
+      "summary": "Ordered organization-scoped event envelope on /v1/ws",
+      "description": "Ordered organization-scoped event envelope on /v1/ws",
+      "schema": {
+        "type": "ref",
+        "ref": "EventEnvelope"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": {},
+          "request_id": {},
+          "model": {},
+          "delta": {}
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"event.envelope\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events\"])\n        async for envelope in ws:\n            if envelope.event_type == \"event.envelope\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, EventEnvelopeView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<EventEnvelopeView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "organization-events-device-relay-ready",
+      "channel": "organization.events.device_relay_ready",
+      "direction": "subscribe",
+      "eventType": "device.relay.ready",
+      "protoMessage": "eigna.v1.DeviceRelayReadyEvent",
+      "shortMessage": "DeviceRelayReadyEvent",
+      "group": "Organization Events",
+      "summary": "Zero-knowledge device relay mailbox notification",
+      "description": "Zero-knowledge device relay mailbox notification",
+      "schema": {
+        "type": "ref",
+        "ref": "DeviceRelayReadyEvent"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": "device.relay.ready",
+          "device_id": "dev_01j9abc001",
+          "envelope_id": "id_01j9eigna001",
+          "from_device_id": "id_01j9eigna001"
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.device_relay_ready\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"device.relay.ready\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events.device_relay_ready\"])\n        async for envelope in ws:\n            if envelope.event_type == \"device.relay.ready\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, DeviceRelayReadyEventView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<DeviceRelayReadyEventView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "organization-events-gpu-machine-refused",
+      "channel": "organization.events.gpu_machine_refused",
+      "direction": "subscribe",
+      "eventType": "gpu.machine.refused",
+      "protoMessage": "eigna.v1.GpuMachineRefusedEvent",
+      "shortMessage": "GpuMachineRefusedEvent",
+      "group": "Organization Events",
+      "summary": "Dedicated GPU machine admission refusal event",
+      "description": "Dedicated GPU machine admission refusal event",
+      "schema": {
+        "type": "ref",
+        "ref": "GpuMachineRefusedEvent"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": "gpu.machine.refused",
+          "status": "refused",
+          "actor_id": "id_01j9eigna001",
+          "occurred_epoch": 1
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.gpu_machine_refused\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"gpu.machine.refused\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events.gpu_machine_refused\"])\n        async for envelope in ws:\n            if envelope.event_type == \"gpu.machine.refused\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, GpuMachineRefusedEventView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<GpuMachineRefusedEventView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "organization-events-gpu-machine-start",
+      "channel": "organization.events.gpu_machine_start",
+      "direction": "subscribe",
+      "eventType": "gpu.machine.start",
+      "protoMessage": "eigna.v1.GpuMachineStartEvent",
+      "shortMessage": "GpuMachineStartEvent",
+      "group": "Organization Events",
+      "summary": "Dedicated GPU machine start lifecycle event",
+      "description": "Dedicated GPU machine start lifecycle event",
+      "schema": {
+        "type": "ref",
+        "ref": "GpuMachineStartEvent"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": "gpu.machine.start",
+          "status": "requested",
+          "actor_id": "id_01j9eigna001",
+          "occurred_epoch": 1
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.gpu_machine_start\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"gpu.machine.start\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events.gpu_machine_start\"])\n        async for envelope in ws:\n            if envelope.event_type == \"gpu.machine.start\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, GpuMachineStartEventView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<GpuMachineStartEventView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "organization-events-gpu-machine-stop",
+      "channel": "organization.events.gpu_machine_stop",
+      "direction": "subscribe",
+      "eventType": "gpu.machine.stop",
+      "protoMessage": "eigna.v1.GpuMachineStopEvent",
+      "shortMessage": "GpuMachineStopEvent",
+      "group": "Organization Events",
+      "summary": "Dedicated GPU machine stop lifecycle event",
+      "description": "Dedicated GPU machine stop lifecycle event",
+      "schema": {
+        "type": "ref",
+        "ref": "GpuMachineStopEvent"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": "gpu.machine.stop",
+          "status": "requested",
+          "actor_id": "id_01j9eigna001",
+          "occurred_epoch": 1
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.gpu_machine_stop\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"gpu.machine.stop\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events.gpu_machine_stop\"])\n        async for envelope in ws:\n            if envelope.event_type == \"gpu.machine.stop\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, GpuMachineStopEventView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<GpuMachineStopEventView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "organization-events-gpu-machine-switch",
+      "channel": "organization.events.gpu_machine_switch",
+      "direction": "subscribe",
+      "eventType": "gpu.machine.switch",
+      "protoMessage": "eigna.v1.GpuMachineSwitchEvent",
+      "shortMessage": "GpuMachineSwitchEvent",
+      "group": "Organization Events",
+      "summary": "Dedicated GPU machine weight switch lifecycle event",
+      "description": "Dedicated GPU machine weight switch lifecycle event",
+      "schema": {
+        "type": "ref",
+        "ref": "GpuMachineSwitchEvent"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": "gpu.machine.switch",
+          "status": "requested",
+          "actor_id": "id_01j9eigna001",
+          "occurred_epoch": 1
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.gpu_machine_switch\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"gpu.machine.switch\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events.gpu_machine_switch\"])\n        async for envelope in ws:\n            if envelope.event_type == \"gpu.machine.switch\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, GpuMachineSwitchEventView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<GpuMachineSwitchEventView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "organization-events-inference-progress",
+      "channel": "organization.events.inference_progress",
+      "direction": "subscribe",
+      "eventType": "inference.progress",
+      "protoMessage": "eigna.v1.InferenceProgressEvent",
+      "shortMessage": "InferenceProgressEvent",
+      "group": "Organization Events",
+      "summary": "Inference request progress transition",
+      "description": "Inference request progress transition",
+      "schema": {
+        "type": "ref",
+        "ref": "InferenceProgressEvent"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": "inference.progress",
+          "request_id": "id_01j9eigna001",
+          "completed_tokens": 1,
+          "status": "queued"
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.inference_progress\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"inference.progress\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events.inference_progress\"])\n        async for envelope in ws:\n            if envelope.event_type == \"inference.progress\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, InferenceProgressEventView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<InferenceProgressEventView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "organization-events-model-load",
+      "channel": "organization.events.model_load",
+      "direction": "subscribe",
+      "eventType": "model.load",
+      "protoMessage": "eigna.v1.ModelLoadEvent",
+      "shortMessage": "ModelLoadEvent",
+      "group": "Organization Events",
+      "summary": "Model weight load status update",
+      "description": "Model weight load status update",
+      "schema": {
+        "type": "ref",
+        "ref": "ModelLoadEvent"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": "model.load",
+          "model": "eigna://org/acme_01/model/coding-v1",
+          "status": "loading"
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.model_load\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"model.load\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events.model_load\"])\n        async for envelope in ws:\n            if envelope.event_type == \"model.load\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, ModelLoadEventView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<ModelLoadEventView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "organization-events-queue",
+      "channel": "organization.events.queue",
+      "direction": "subscribe",
+      "eventType": "queue",
+      "protoMessage": "eigna.v1.QueueEvent",
+      "shortMessage": "QueueEvent",
+      "group": "Organization Events",
+      "summary": "Organization inference queue depth snapshot",
+      "description": "Organization inference queue depth snapshot",
+      "schema": {
+        "type": "ref",
+        "ref": "QueueEvent"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": "queue",
+          "pending": 1,
+          "running": 1
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.queue\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"queue\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events.queue\"])\n        async for envelope in ws:\n            if envelope.event_type == \"queue\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, QueueEventView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<QueueEventView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "organization-events-token",
+      "channel": "organization.events.token",
+      "direction": "subscribe",
+      "eventType": "token",
+      "protoMessage": "eigna.v1.TokenEvent",
+      "shortMessage": "TokenEvent",
+      "group": "Organization Events",
+      "summary": "Incremental inference token emission",
+      "description": "Incremental inference token emission",
+      "schema": {
+        "type": "ref",
+        "ref": "TokenEvent"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": "token",
+          "request_id": "id_01j9eigna001",
+          "model": "eigna://org/acme_01/model/coding-v1",
+          "delta": "example"
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.token\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"token\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events.token\"])\n        async for envelope in ws:\n            if envelope.event_type == \"token\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, TokenEventView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<TokenEventView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "organization-events-training-run",
+      "channel": "organization.events.training_run",
+      "direction": "subscribe",
+      "eventType": "training.run",
+      "protoMessage": "eigna.v1.TrainingRunEvent",
+      "shortMessage": "TrainingRunEvent",
+      "group": "Organization Events",
+      "summary": "Training run status and fractional progress",
+      "description": "Training run status and fractional progress",
+      "schema": {
+        "type": "ref",
+        "ref": "TrainingRunEvent"
+      },
+      "exampleFrame": {
+        "org_id": "org_acme_01",
+        "sequence": 42,
+        "event": {
+          "type": "training.run",
+          "run_id": "id_01j9eigna001",
+          "status": "queued",
+          "progress": 0.5
+        }
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.training_run\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"training.run\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"organization.events.training_run\"])\n        async for envelope in ws:\n            if envelope.event_type == \"training.run\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, TrainingRunEventView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<TrainingRunEventView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "session-control-error",
+      "channel": "session.control.error",
+      "direction": "subscribe",
+      "eventType": "session.error",
+      "protoMessage": "eigna.v1.RealtimeError",
+      "shortMessage": "RealtimeError",
+      "group": "Session Control",
+      "summary": "Structured WebSocket session error frame",
+      "description": "Structured WebSocket session error frame",
+      "schema": {
+        "type": "ref",
+        "ref": "RealtimeError"
+      },
+      "exampleFrame": {
+        "type": "session.error",
+        "code": "example",
+        "message": "example",
+        "fatal": true
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"session.control.error\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"session.error\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"session.control.error\"])\n        async for envelope in ws:\n            if envelope.event_type == \"session.error\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, RealtimeErrorView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<RealtimeErrorView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "session-control-heartbeat",
+      "channel": "session.control.heartbeat",
+      "direction": "subscribe",
+      "eventType": "session.heartbeat",
+      "protoMessage": "eigna.v1.RealtimeHeartbeat",
+      "shortMessage": "RealtimeHeartbeat",
+      "group": "Session Control",
+      "summary": "Realtime session liveness heartbeat frame",
+      "description": "Realtime session liveness heartbeat frame",
+      "schema": {
+        "type": "ref",
+        "ref": "RealtimeHeartbeat"
+      },
+      "exampleFrame": {
+        "type": "session.heartbeat",
+        "server_epoch": 1,
+        "interval_seconds": 1
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"session.control.heartbeat\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"session.heartbeat\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"session.control.heartbeat\"])\n        async for envelope in ws:\n            if envelope.event_type == \"session.heartbeat\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, RealtimeHeartbeatView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<RealtimeHeartbeatView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "session-control-subscribe",
+      "channel": "session.control.subscribe",
+      "direction": "publish",
+      "eventType": "session.subscribe",
+      "protoMessage": "eigna.v1.RealtimeSubscribeRequest",
+      "shortMessage": "RealtimeSubscribeRequest",
+      "group": "Session Control",
+      "summary": "Client subscription filter frame",
+      "description": "Client subscription filter frame",
+      "schema": {
+        "type": "ref",
+        "ref": "RealtimeSubscribeRequest"
+      },
+      "exampleFrame": {
+        "type": "session.subscribe"
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"session.control.subscribe\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"session.subscribe\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"session.control.subscribe\"])\n        async for envelope in ws:\n            if envelope.event_type == \"session.subscribe\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, RealtimeSubscribeRequestView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<RealtimeSubscribeRequestView>;\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "session-control-subscribe-ack",
+      "channel": "session.control.subscribe_ack",
+      "direction": "subscribe",
+      "eventType": "session.subscribed",
+      "protoMessage": "eigna.v1.RealtimeSubscribeAck",
+      "shortMessage": "RealtimeSubscribeAck",
+      "group": "Session Control",
+      "summary": "Server subscription acknowledgment frame",
+      "description": "Server subscription acknowledgment frame",
+      "schema": {
+        "type": "ref",
+        "ref": "RealtimeSubscribeAck"
+      },
+      "exampleFrame": {
+        "type": "session.subscribed",
+        "org_id": "org_acme_01",
+        "current_sequence": 42
+      },
+      "snippets": {
+        "typescript": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"session.control.subscribe_ack\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"session.subscribed\") {\n    console.log(frame.sequence, frame.event);\n  }\n}",
+        "python": "import asyncio, os\nfrom eigna_sdk import EignaRealtimeClient\n\nasync def main() -> None:\n    async with EignaRealtimeClient(\n        url=\"wss://api.eigna.ai/v1/ws\",\n        api_key=os.environ[\"EIGNA_API_KEY\"],\n    ) as ws:\n        await ws.subscribe([\"session.control.subscribe_ack\"])\n        async for envelope in ws:\n            if envelope.event_type == \"session.subscribed\":\n                print(envelope.sequence, envelope.payload)\n\nasyncio.run(main())",
+        "rust": "use buffa::MessageView;\nuse eigna_sdk::proto::eigna::v1::{EventEnvelopeView, RealtimeSubscribeAckView};\n\n// Zero-copy binary Protobuf frame decoding via buffa::MessageView::decode_view\nfn handle_binary_frame(frame: &[u8]) -> Result<(), buffa::DecodeError> {\n    let env = EventEnvelopeView::decode_view(frame)?;\n    println!(\"org={} seq={}\", env.org_id, env.sequence);\n    let _ = std::marker::PhantomData::<RealtimeSubscribeAckView>;\n    Ok(())\n}"
+      }
+    }
+  ]
+}

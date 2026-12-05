@@ -1,0 +1,452 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+
+// Function call payload emitted by an assistant message during tool invocation.
+message ChatToolCallFunction {
+  // Tool function name.
+  string name = 1 [json_name = "name"];
+  // JSON-encoded argument object.
+  string arguments = 2 [json_name = "arguments"];
+}
+
+// Tool invocation record attached to an assistant chat message.
+message ChatToolCall {
+  // Unique tool call identifier.
+  string id = 1 [json_name = "id"];
+  // Tool call type, currently "function".
+  string type = 2 [json_name = "type"];
+  // Invoked function name and serialized JSON arguments.
+  ChatToolCallFunction function = 3 [json_name = "function"];
+}
+
+// Chat message exchanged in /v1/chat/completions and /v1/responses.
+message ChatMessage {
+  // Participant role: system, user, assistant, or tool.
+  string role = 1 [json_name = "role"];
+  // Text content of the message.
+  string content = 2 [json_name = "content"];
+  // Tool call identifier when role is tool.
+  optional string tool_call_id = 3 [json_name = "tool_call_id"];
+  // Assistant tool invocations when the model requests tool execution.
+  repeated ChatToolCall tool_calls = 4 [json_name = "tool_calls"];
+  // Filtered reasoning trace returned when reasoning_effort is low, medium, or high.
+  optional string reasoning_content = 5 [json_name = "reasoning_content"];
+}
+
+// Streaming behavior options for chat completions.
+message StreamOptions {
+  // Include final token usage on the closing streaming chunk.
+  bool include_usage = 1 [json_name = "include_usage"];
+}
+
+// Output formatting constraint for chat completions.
+message ResponseFormat {
+  // Format type such as text or json_object.
+  string type = 1 [json_name = "type"];
+}
+
+// Callable function definition supplied in chat tool declarations.
+message ChatFunctionDefinition {
+  // Function name exposed to the model.
+  string name = 1 [json_name = "name"];
+  // Human description of what the function does.
+  optional string description = 2 [json_name = "description"];
+  // JSON-encoded parameter schema string.
+  optional string parameters_json = 3 [json_name = "parameters_json"];
+}
+
+// Tool definition supplied to /v1/chat/completions.
+message ChatTool {
+  // Tool type, currently "function".
+  string type = 1 [json_name = "type"];
+  // Function metadata and parameter schema.
+  ChatFunctionDefinition function = 2 [json_name = "function"];
+}
+
+// Token accounting returned by chat completion endpoints.
+message TokenUsage {
+  // Number of prompt tokens consumed.
+  uint64 prompt_tokens = 1 [json_name = "prompt_tokens"];
+  // Number of completion tokens generated.
+  uint64 completion_tokens = 2 [json_name = "completion_tokens"];
+  // Total tokens billed (prompt_tokens + completion_tokens).
+  uint64 total_tokens = 3 [json_name = "total_tokens"];
+}
+
+// Single completion candidate returned in a chat completion response.
+message ChatCompletionChoice {
+  // Zero-based candidate index.
+  uint32 index = 1 [json_name = "index"];
+  // Generated assistant message.
+  ChatMessage message = 2 [json_name = "message"];
+  // Stop reason such as stop, length, or tool_calls.
+  optional string finish_reason = 3 [json_name = "finish_reason"];
+}
+
+// Request body for POST /v1/chat/completions.
+message CreateChatCompletionRequest {
+  // Public Eigna model ID or canonical eigna:// URI (for example eigna://org/<org>/model/<id>).
+  string model = 1 [json_name = "model"];
+  // Ordered conversation messages.
+  repeated ChatMessage messages = 2 [json_name = "messages"];
+  // Enable Server-Sent Events streaming when true.
+  optional bool stream = 3 [json_name = "stream"];
+  // Optional streaming configuration.
+  optional StreamOptions stream_options = 4 [json_name = "stream_options"];
+  // Sampling temperature in [0, 2].
+  optional double temperature = 5 [json_name = "temperature"];
+  // Nucleus sampling probability threshold.
+  optional double top_p = 6 [json_name = "top_p"];
+  // Maximum number of generated tokens.
+  optional uint64 max_tokens = 7 [json_name = "max_tokens"];
+  // Minimum number of generated tokens.
+  optional uint64 min_tokens = 8 [json_name = "min_tokens"];
+  // Alternate maximum completion token bound.
+  optional uint64 max_completion_tokens = 9 [json_name = "max_completion_tokens"];
+  // Optional stop sequences.
+  repeated string stop = 10 [json_name = "stop"];
+  // Optional deterministic sampling seed.
+  optional int64 seed = 11 [json_name = "seed"];
+  // Number of completion choices to generate.
+  optional uint32 n = 12 [json_name = "n"];
+  // Presence penalty in [-2, 2].
+  optional double presence_penalty = 13 [json_name = "presence_penalty"];
+  // Frequency penalty in [-2, 2].
+  optional double frequency_penalty = 14 [json_name = "frequency_penalty"];
+  // Optional reasoning trace budget: none, low, medium, or high.
+  optional string reasoning_effort = 15 [json_name = "reasoning_effort"];
+  // Optional output format constraint.
+  optional ResponseFormat response_format = 16 [json_name = "response_format"];
+  // Optional callable tool definitions.
+  repeated ChatTool tools = 17 [json_name = "tools"];
+  // Tool selection policy such as auto or none.
+  optional string tool_choice = 18 [json_name = "tool_choice"];
+  // Allow parallel tool calls when supported.
+  optional bool parallel_tool_calls = 19 [json_name = "parallel_tool_calls"];
+  // Return token log probabilities when supported.
+  optional bool logprobs = 20 [json_name = "logprobs"];
+  // Number of top log probabilities per token.
+  optional uint32 top_logprobs = 21 [json_name = "top_logprobs"];
+  // Enable organization-scoped RAG context injection when true.
+  optional bool rag_enabled = 22 [json_name = "rag_enabled"];
+}
+
+// Response body for non-streaming POST /v1/chat/completions.
+message CreateChatCompletionResponse {
+  // Gateway completion identifier.
+  string id = 1 [json_name = "id"];
+  // Object discriminator: chat.completion.
+  string object = 2 [json_name = "object"];
+  // Unix creation timestamp in seconds.
+  uint64 created = 3 [json_name = "created"];
+  // Public Eigna model identifier that produced the answer.
+  string model = 4 [json_name = "model"];
+  // Generated completion choices.
+  repeated ChatCompletionChoice choices = 5 [json_name = "choices"];
+  // Token usage accounting when available.
+  optional TokenUsage usage = 6 [json_name = "usage"];
+  // Server-assigned completion identifier for feedback submission when capture is enabled.
+  optional string completion_id = 7 [json_name = "completion_id"];
+  // Server-assigned model version tag for feedback submission when capture is enabled.
+  optional string model_version = 8 [json_name = "model_version"];
+}
+
+// Text segment inside a /v1/responses output item.
+message ResponseContentPart {
+  // Content part type such as output_text.
+  string type = 1 [json_name = "type"];
+  // Rendered assistant text.
+  string text = 2 [json_name = "text"];
+}
+
+// Output item returned by POST /v1/responses.
+message ResponseOutputItem {
+  // Output item identifier.
+  string id = 1 [json_name = "id"];
+  // Output item type such as message.
+  string type = 2 [json_name = "type"];
+  // Output item status such as completed.
+  string status = 3 [json_name = "status"];
+  // Participant role such as assistant.
+  string role = 4 [json_name = "role"];
+  // Content parts belonging to this output item.
+  repeated ResponseContentPart content = 5 [json_name = "content"];
+}
+
+// Token usage reported on POST /v1/responses.
+message ResponseUsage {
+  // Input token count.
+  uint64 input_tokens = 1 [json_name = "input_tokens"];
+  // Output token count.
+  uint64 output_tokens = 2 [json_name = "output_tokens"];
+  // Total token count.
+  uint64 total_tokens = 3 [json_name = "total_tokens"];
+}
+
+// Request body for POST /v1/responses.
+message CreateResponseRequest {
+  // Public Eigna model ID or canonical eigna:// URI.
+  string model = 1 [json_name = "model"];
+  // Prompt text sent to the model.
+  string input = 2 [json_name = "input"];
+  // Request streaming response frames when supported.
+  optional bool stream = 3 [json_name = "stream"];
+}
+
+// Response body for POST /v1/responses.
+message CreateResponseResponse {
+  // Gateway response identifier.
+  string id = 1 [json_name = "id"];
+  // Object discriminator: response.
+  string object = 2 [json_name = "object"];
+  // Unix creation timestamp in seconds.
+  uint64 created_at = 3 [json_name = "created_at"];
+  // Lifecycle status: completed, in_progress, failed, or incomplete.
+  string status = 4 [json_name = "status"];
+  // Public Eigna model identifier that served the response.
+  string model = 5 [json_name = "model"];
+  // Ordered output items produced by the model.
+  repeated ResponseOutputItem output = 6 [json_name = "output"];
+  // Token usage accounting when available.
+  optional ResponseUsage usage = 7 [json_name = "usage"];
+}
+
+// Public model summary entry returned by GET /v1/models.
+message ModelSummary {
+  // Public Eigna model identifier.
+  string id = 1 [json_name = "id"];
+  // Object discriminator: model.
+  string object = 2 [json_name = "object"];
+  // Unix creation timestamp in seconds.
+  uint64 created = 3 [json_name = "created"];
+  // Owning organization identifier.
+  string owned_by = 4 [json_name = "owned_by"];
+  // Current serving readiness: ready or not_ready.
+  optional string readiness = 5 [json_name = "readiness"];
+  // Missing serving prerequisites when readiness is not_ready.
+  repeated string missing = 6 [json_name = "missing"];
+  // Human-readable Eigna display name.
+  optional string name = 7 [json_name = "name"];
+  // Vertical domain slug such as coding, legal, or finance.
+  optional string business = 8 [json_name = "business"];
+  // Variant identifier within the vertical domain.
+  optional string variant = 9 [json_name = "variant"];
+  // Model kind classification.
+  optional string kind = 10 [json_name = "kind"];
+  // Active model version label.
+  optional string version = 11 [json_name = "version"];
+  // Computed eligibility for sharing across organizations.
+  optional bool can_share = 12 [json_name = "can_share"];
+}
+
+// Request for GET /v1/models.
+message ListModelsRequest {}
+
+// Response for GET /v1/models.
+message ListModelsResponse {
+  // Object discriminator: list.
+  string object = 1 [json_name = "object"];
+  // Models entitled to the authenticated organization.
+  repeated ModelSummary data = 2 [json_name = "data"];
+}
+
+// Single embedding vector item returned by POST /v1/embeddings.
+message EmbeddingItem {
+  // Object discriminator: embedding.
+  string object = 1 [json_name = "object"];
+  // Zero-based index matching the input sequence.
+  uint32 index = 2 [json_name = "index"];
+  // Dense floating-point embedding vector.
+  repeated double embedding = 3 [json_name = "embedding"];
+}
+
+// Token usage reported by POST /v1/embeddings.
+message EmbeddingUsage {
+  // Input tokens processed.
+  uint64 prompt_tokens = 1 [json_name = "prompt_tokens"];
+  // Total tokens processed.
+  uint64 total_tokens = 2 [json_name = "total_tokens"];
+}
+
+// Request body for POST /v1/embeddings.
+message CreateEmbeddingRequest {
+  // Public Eigna embedding model identifier (eigna-embed).
+  string model = 1 [json_name = "model"];
+  // Non-empty input texts to embed.
+  repeated string input = 2 [json_name = "input"];
+  // Encoding format, currently "float".
+  optional string encoding_format = 3 [json_name = "encoding_format"];
+}
+
+// Response body for POST /v1/embeddings.
+message CreateEmbeddingResponse {
+  // Object discriminator: list.
+  string object = 1 [json_name = "object"];
+  // Generated embedding vectors ordered by input index.
+  repeated EmbeddingItem data = 2 [json_name = "data"];
+  // Public Eigna embedding model identifier.
+  string model = 3 [json_name = "model"];
+  // Token accounting for the embedding call.
+  EmbeddingUsage usage = 4 [json_name = "usage"];
+}
+
+// Single relevance-scored document returned by POST /v1/rerank.
+message RerankResult {
+  // Zero-based index into the submitted documents list.
+  uint32 index = 1 [json_name = "index"];
+  // Relevance score assigned by the reranker.
+  double relevance_score = 2 [json_name = "relevance_score"];
+}
+
+// Request body for POST /v1/rerank.
+message RerankRequest {
+  // Public Eigna reranker identifier (eigna-rerank).
+  string model = 1 [json_name = "model"];
+  // Query text to score candidate documents against.
+  string query = 2 [json_name = "query"];
+  // Candidate passages to rank.
+  repeated string documents = 3 [json_name = "documents"];
+  // Maximum number of top-ranked results to return.
+  optional uint32 top_n = 4 [json_name = "top_n"];
+}
+
+// Response body for POST /v1/rerank.
+message RerankResponse {
+  // Public Eigna reranker identifier.
+  string model = 1 [json_name = "model"];
+  // Ranked results ordered by descending relevance_score.
+  repeated RerankResult results = 2 [json_name = "results"];
+}
+
+// Binary rating recorded for completion feedback.
+enum FeedbackRating {
+  // Unspecified rating.
+  FEEDBACK_RATING_UNSPECIFIED = 0;
+  // Positive rating.
+  FEEDBACK_RATING_LIKE = 1;
+  // Negative rating.
+  FEEDBACK_RATING_DISLIKE = 2;
+}
+
+// Request body for POST /v1/feedback.
+message SubmitFeedbackRequest {
+  // Server-issued completion identifier from a captured chat completion.
+  string completion_id = 1 [json_name = "completion_id"];
+  // Server-issued model version tag from the same completion.
+  string model_version = 2 [json_name = "model_version"];
+  // User rating: like or dislike.
+  FeedbackRating rating = 3 [json_name = "rating"];
+  // Explicit consent flag allowing use in organization model training.
+  bool training_consent = 4 [json_name = "training_consent"];
+  // Optional rationale up to 2000 characters.
+  optional string reason = 5 [json_name = "reason"];
+  // Optional corrected assistant answer up to 16384 characters.
+  optional string corrected_answer = 6 [json_name = "corrected_answer"];
+}
+
+// Response body for POST /v1/feedback.
+message SubmitFeedbackResponse {
+  // Accepted completion identifier.
+  string completion_id = 1 [json_name = "completion_id"];
+  // Persisted rating value.
+  FeedbackRating rating = 2 [json_name = "rating"];
+  // Persisted training consent flag.
+  bool training_consent = 3 [json_name = "training_consent"];
+}
+
+// Public inference, embedding, reranking, model discovery, and feedback service.
+service InferenceService {
+  // Execute a chat completion using an entitled Eigna model with optional SSE streaming.
+  rpc CreateChatCompletion(CreateChatCompletionRequest) returns (CreateChatCompletionResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/chat/completions"
+      operation_id: "createChatCompletion"
+      summary: "Create chat completion"
+      description: "Runs chat inference on an entitled Eigna model or canonical eigna:// model URI. Supports standard JSON replies and Server-Sent Events streaming when stream is true."
+      tag: "Inference"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      streaming: true
+      success_status: 200
+    };
+  }
+
+  // Execute a structured response generation request with optional streaming.
+  rpc CreateResponse(CreateResponseRequest) returns (CreateResponseResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/responses"
+      operation_id: "createResponse"
+      summary: "Create response"
+      description: "Generates a structured response payload from an entitled Eigna model."
+      tag: "Inference"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      streaming: true
+      success_status: 200
+    };
+  }
+
+  // List Eigna models entitled to the authenticated organization.
+  rpc ListModels(ListModelsRequest) returns (ListModelsResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/models"
+      operation_id: "listModels"
+      summary: "List entitled models"
+      description: "Returns the public Eigna models that the authenticated organization is entitled to call, including readiness metadata."
+      tag: "Models"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Generate dense vector embeddings for input text.
+  rpc CreateEmbedding(CreateEmbeddingRequest) returns (CreateEmbeddingResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/embeddings"
+      operation_id: "createEmbedding"
+      summary: "Create embeddings"
+      description: "Computes dense vector embeddings through the public eigna-embed model."
+      tag: "Inference"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Rerank candidate documents against a query string.
+  rpc Rerank(RerankRequest) returns (RerankResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/rerank"
+      operation_id: "rerankDocuments"
+      summary: "Rerank documents"
+      description: "Scores candidate passages for relevance against a query using the public eigna-rerank model."
+      tag: "Inference"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Submit explicit user feedback and optional training consent for a captured completion.
+  rpc SubmitFeedback(SubmitFeedbackRequest) returns (SubmitFeedbackResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/feedback"
+      operation_id: "submitFeedback"
+      summary: "Submit completion feedback"
+      description: "Records user rating, optional correction, and explicit training consent bound to a server-captured completion."
+      tag: "Feedback"
+      auth: "session"
+      content_type: "application/json"
+      success_status: 201
+    };
+  }
+}

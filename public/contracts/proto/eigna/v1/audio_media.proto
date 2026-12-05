@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+
+// Billing tier applied to metered speech transcription usage.
+enum BillingTier {
+  // Unspecified billing tier.
+  BILLING_TIER_UNSPECIFIED = 0;
+  // Free monthly tier with server-enforced second cap.
+  BILLING_TIER_FREE = 1;
+  // Paid credit balance bypassing the free monthly cap.
+  BILLING_TIER_PAID_CREDITS = 2;
+  // Active paid transcription subscription bypassing the free monthly cap.
+  BILLING_TIER_PAID_SUBSCRIPTION = 3;
+}
+
+// Request payload for POST /v1/audio/transcriptions.
+message CreateTranscriptionRequest {
+  // Raw audio file bytes supplied in multipart/form-data uploads (up to 25 MB).
+  bytes file = 1 [json_name = "file"];
+  // Optional original audio filename hint.
+  optional string filename = 2 [json_name = "filename"];
+  // Optional public speech model identifier (defaults to eigna-transcribe-v1).
+  optional string model = 3 [json_name = "model"];
+  // Optional BCP-47 language hint.
+  optional string language = 4 [json_name = "language"];
+  // Base64-encoded audio payload when submitting application/json instead of multipart/form-data.
+  optional string audio_base64 = 5 [json_name = "audio_base64"];
+}
+
+// Metered transcription result returned by POST /v1/audio/transcriptions.
+message CreateTranscriptionResponse {
+  // Transcribed plain text.
+  string text = 1 [json_name = "text"];
+  // Measured audio clip duration in seconds.
+  double duration_seconds = 2 [json_name = "duration_seconds"];
+  // Public Eigna speech model identifier (eigna-transcribe-v1).
+  string model = 3 [json_name = "model"];
+  // Whole billed seconds recorded against the organization ledger.
+  int64 seconds_billed = 4 [json_name = "seconds_billed"];
+  // Billing tier applied to this transcription request.
+  BillingTier tier = 5 [json_name = "tier"];
+  // Billing month in YYYY-MM format.
+  string usage_month = 6 [json_name = "usage_month"];
+  // Remaining monthly free-tier seconds when on the free tier.
+  optional int64 remaining_free_seconds = 7 [json_name = "remaining_free_seconds"];
+}
+
+// Base64-encoded PNG output item returned by POST /v1/images/generations.
+message GeneratedImage {
+  // Base64-encoded PNG image bytes.
+  string b64_json = 1 [json_name = "b64_json"];
+}
+
+// Request body for POST /v1/images/generations.
+message CreateImageGenerationRequest {
+  // Public media model identifier (media).
+  string model = 1 [json_name = "model"];
+  // Image prompt up to 2000 characters.
+  string prompt = 2 [json_name = "prompt"];
+  // Output resolution; currently "1024x1024".
+  optional string size = 3 [json_name = "size"];
+  // Number of images to generate; currently 1.
+  optional uint32 n = 4 [json_name = "n"];
+  // Response encoding format; currently "b64_json".
+  optional string response_format = 5 [json_name = "response_format"];
+}
+
+// Response body for POST /v1/images/generations.
+message CreateImageGenerationResponse {
+  // Unix creation timestamp in seconds.
+  uint64 created = 1 [json_name = "created"];
+  // Generated image payload entries.
+  repeated GeneratedImage data = 2 [json_name = "data"];
+}
+
+// Request body for POST /v1/videos.
+message CreateVideoGenerationRequest {
+  // Public media model identifier (media).
+  string model = 1 [json_name = "model"];
+  // Video prompt up to 2000 characters.
+  string prompt = 2 [json_name = "prompt"];
+  // Output resolution; currently "832x480".
+  optional string size = 3 [json_name = "size"];
+  // Clip duration in seconds; currently 1.
+  optional uint32 seconds = 4 [json_name = "seconds"];
+  // Response encoding format; currently "b64_json".
+  optional string response_format = 5 [json_name = "response_format"];
+}
+
+// Response body for POST /v1/videos.
+message CreateVideoGenerationResponse {
+  // Generated video identifier.
+  string id = 1 [json_name = "id"];
+  // Object discriminator: video.
+  string object = 2 [json_name = "object"];
+  // Completion status: completed.
+  string status = 3 [json_name = "status"];
+  // Rendered clip length in seconds.
+  uint32 seconds = 4 [json_name = "seconds"];
+  // Rendered video resolution (832x480).
+  string size = 5 [json_name = "size"];
+  // Base64-encoded MP4 video bytes.
+  string b64_json = 6 [json_name = "b64_json"];
+}
+
+// Metered speech transcription, image generation, and short video generation service.
+service AudioMediaService {
+  // Transcribe spoken audio through Eigna-hosted speech models with server-enforced metering.
+  rpc CreateTranscription(CreateTranscriptionRequest) returns (CreateTranscriptionResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/audio/transcriptions"
+      operation_id: "createTranscription"
+      summary: "Transcribe audio"
+      description: "Transcribes uploaded audio via Eigna-hosted speech inference with per-organization monthly metering. Returns 402 Payment Required when the free monthly tier is exhausted."
+      tag: "Audio & Media"
+      auth: "bearer_or_pq"
+      content_type: "multipart/form-data"
+      success_status: 200
+    };
+  }
+
+  // Generate an image using the organization's entitled media model.
+  rpc CreateImageGeneration(CreateImageGenerationRequest) returns (CreateImageGenerationResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/images/generations"
+      operation_id: "createImageGeneration"
+      summary: "Generate image"
+      description: "Generates a 1024x1024 PNG image encoded as b64_json without logging prompt contents."
+      tag: "Audio & Media"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Generate a short video clip using the organization's entitled media model.
+  rpc CreateVideoGeneration(CreateVideoGenerationRequest) returns (CreateVideoGenerationResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/videos"
+      operation_id: "createVideoGeneration"
+      summary: "Generate video"
+      description: "Generates a short 832x480 MP4 clip encoded as b64_json without logging prompt contents."
+      tag: "Audio & Media"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+}

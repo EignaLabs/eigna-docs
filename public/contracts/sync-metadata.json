@@ -1,0 +1,11 @@
+{
+  "sourceRepository": "EignaLabs/eigna-backend",
+  "sourceBasePath": "api/generated",
+  "sourceRef": "main",
+  "sourceSha": "f4290275a26ff4d218e43bcbf0d010041f898c3a",
+  "schemaVersion": "1.0.0",
+  "protoSchemaVersion": "eigna.v1",
+  "manifestSha256": "4d473dd4e00a01a493e15bb876a2dee715481abfc20207783497e9f6bfd44be2",
+  "fileCount": 16,
+  "protoFileCount": 11
+}

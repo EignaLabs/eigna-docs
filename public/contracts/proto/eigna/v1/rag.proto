@@ -1,0 +1,269 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+import "eigna/v1/common.proto";
+
+// Request body for POST /v1/documents.
+message UploadDocumentRequest {
+  // Plain text document content up to 49152 bytes.
+  string text = 1 [json_name = "text"];
+  // Logical source identifier for the uploaded document.
+  string source = 2 [json_name = "source"];
+  // Consent decision reference authorizing storage.
+  string consent_ref = 3 [json_name = "consent_ref"];
+  // Data lineage reference.
+  string lineage_ref = 4 [json_name = "lineage_ref"];
+  // Mandatory sharing disposition: shareable or not_shareable.
+  SharingDisposition sharing = 5 [json_name = "sharing"];
+  // Non-empty justification for the sharing disposition.
+  string sharing_reason = 6 [json_name = "sharing_reason"];
+  // Optional HTTPS source URL for collected documents.
+  optional string source_url = 7 [json_name = "source_url"];
+  // Optional RFC-3339 collection timestamp.
+  optional string collected_at = 8 [json_name = "collected_at"];
+  // Optional collection tool identifier.
+  optional string tool = 9 [json_name = "tool"];
+  // Optional collection surface classification.
+  optional string surface = 10 [json_name = "surface"];
+  // Optional lowercase hex SHA-256 content hash.
+  optional string content_hash = 11 [json_name = "content_hash"];
+}
+
+// Receipt returned by POST /v1/documents.
+message UploadDocumentResponse {
+  // Assigned document identifier.
+  string id = 1 [json_name = "id"];
+  // Owning organization identifier.
+  string org = 2 [json_name = "org"];
+  // Storage state (stored).
+  string state = 3 [json_name = "state"];
+  // Consent decision reference.
+  string consent_ref = 4 [json_name = "consent_ref"];
+  // Lineage reference.
+  string lineage_ref = 5 [json_name = "lineage_ref"];
+  // Optional HTTPS source URL.
+  optional string source_url = 6 [json_name = "source_url"];
+  // Optional RFC-3339 collection timestamp.
+  optional string collected_at = 7 [json_name = "collected_at"];
+  // Optional collection tool identifier.
+  optional string tool = 8 [json_name = "tool"];
+  // Optional collection surface classification.
+  optional string surface = 9 [json_name = "surface"];
+  // Optional lowercase hex SHA-256 content hash.
+  optional string content_hash = 10 [json_name = "content_hash"];
+}
+
+// Request parameters for GET /v1/documents/{id}.
+message GetDocumentRequest {
+  // Document identifier path parameter.
+  string id = 1 [json_name = "id"];
+}
+
+// Decrypted organization document returned by GET /v1/documents/{id}.
+message GetDocumentResponse {
+  // Stored document text.
+  string text = 1 [json_name = "text"];
+  // Logical source identifier.
+  string source = 2 [json_name = "source"];
+  // Consent decision reference.
+  string consent_ref = 3 [json_name = "consent_ref"];
+  // Lineage reference.
+  string lineage_ref = 4 [json_name = "lineage_ref"];
+  // Optional HTTPS source URL.
+  optional string source_url = 5 [json_name = "source_url"];
+  // Optional RFC-3339 collection timestamp.
+  optional string collected_at = 6 [json_name = "collected_at"];
+  // Optional collection tool identifier.
+  optional string tool = 7 [json_name = "tool"];
+  // Optional collection surface classification.
+  optional string surface = 8 [json_name = "surface"];
+  // Optional lowercase hex SHA-256 content hash.
+  optional string content_hash = 9 [json_name = "content_hash"];
+  // Sharing disposition label when recorded.
+  optional SharingDisposition sharing = 10 [json_name = "sharing"];
+  // Sharing justification when recorded.
+  optional string sharing_reason = 11 [json_name = "sharing_reason"];
+}
+
+// Request parameters for DELETE /v1/documents/{id}.
+message DeleteDocumentRequest {
+  // Document identifier path parameter.
+  string id = 1 [json_name = "id"];
+}
+
+// Erasure receipt returned by DELETE /v1/documents/{id}.
+message DeleteDocumentResponse {
+  // Erased document identifier.
+  string id = 1 [json_name = "id"];
+  // Storage state (erased).
+  string state = 2 [json_name = "state"];
+}
+
+// Request parameters for POST /v1/documents/{id}/index.
+message IndexDocumentRequest {
+  // Document identifier path parameter.
+  string id = 1 [json_name = "id"];
+}
+
+// Indexing receipt returned by POST /v1/documents/{id}/index.
+message IndexDocumentResponse {
+  // Indexed document identifier.
+  string id = 1 [json_name = "id"];
+  // Indexing state (indexed).
+  string state = 2 [json_name = "state"];
+  // Monotonic index version number.
+  uint64 version = 3 [json_name = "version"];
+  // Retrieval memory identifier.
+  string memory_id = 4 [json_name = "memory_id"];
+}
+
+// Versioned unit provenance pointer used in grounding snapshots and citations.
+message UnitVersionRef {
+  // Stored unit identifier.
+  string unit_id = 1 [json_name = "unit_id"];
+  // Unit revision number.
+  uint64 version = 2 [json_name = "version"];
+  // Lowercase hex SHA-256 digest of the canonical UTF-8 unit text.
+  string content_sha256 = 3 [json_name = "content_sha256"];
+}
+
+// Provenance citation attached to an extractive RAG passage.
+message GroundingCitation {
+  // Versioned unit reference.
+  UnitVersionRef unit = 1 [json_name = "unit"];
+  // Source identifier.
+  string source_id = 2 [json_name = "source_id"];
+  // HTTPS source URL.
+  string source_url = 3 [json_name = "source_url"];
+  // RFC-3339 collection timestamp.
+  string collected_at = 4 [json_name = "collected_at"];
+  // Collection tool name.
+  string tool = 5 [json_name = "tool"];
+  // Collection surface name.
+  string surface = 6 [json_name = "surface"];
+  // Lowercase hex SHA-256 content hash.
+  string content_hash = 7 [json_name = "content_hash"];
+}
+
+// Exact retrieved unit text paired with its server provenance citation.
+message GroundingPassage {
+  // Authoritative provenance citation.
+  GroundingCitation citation = 1 [json_name = "citation"];
+  // Exact stored unit text matching the citation digest.
+  string text = 2 [json_name = "text"];
+}
+
+// Snapshot descriptor pinning the exact authorized document collection view used for a RAG query.
+message QuerySnapshot {
+  // Snapshot identifier.
+  string snapshot_id = 1 [json_name = "snapshot_id"];
+  // Grant revision enforced during retrieval.
+  uint64 grant_revision = 2 [json_name = "grant_revision"];
+  // Resource revision enforced during retrieval.
+  uint64 resource_revision = 3 [json_name = "resource_revision"];
+  // Ordered unit references included in the snapshot.
+  repeated UnitVersionRef units = 4 [json_name = "units"];
+  // RFC-3339 snapshot creation timestamp.
+  string created_at = 5 [json_name = "created_at"];
+}
+
+// Request body for POST /v1/rag/query.
+message QueryRagRequest {
+  // Natural-language question evaluated strictly against the organization's indexed documents.
+  string question = 1 [json_name = "question"];
+}
+
+// Grounded extractive response returned by POST /v1/rag/query.
+message QueryRagResponse {
+  // Answer rendering mode (extractive).
+  string answer_kind = 1 [json_name = "answer_kind"];
+  // Rendered extractive answer or fixed insufficient-evidence response.
+  string answer = 2 [json_name = "answer"];
+  // Ordered grounding passages cited in the answer.
+  repeated GroundingPassage passages = 3 [json_name = "passages"];
+  // Ordered citations matching passages and snapshot units.
+  repeated GroundingCitation citations = 4 [json_name = "citations"];
+  // Immutable retrieval snapshot descriptor.
+  QuerySnapshot snapshot = 5 [json_name = "snapshot"];
+  // True when authorized evidence was insufficient to answer.
+  bool insufficient_evidence = 6 [json_name = "insufficient_evidence"];
+  // Structured limitation codes such as insufficient_evidence.
+  repeated string limitations = 7 [json_name = "limitations"];
+}
+
+// Organization-scoped encrypted document storage, indexing, and grounded retrieval service.
+service RagService {
+  // Encrypt and store a labeled document in the authenticated organization's RAG store.
+  rpc UploadDocument(UploadDocumentRequest) returns (UploadDocumentResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/documents"
+      operation_id: "uploadDocument"
+      summary: "Upload document"
+      description: "Validates sharing labels, encrypts, and stores a document scoped strictly to the authenticated organization."
+      tag: "RAG & Documents"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 201
+    };
+  }
+
+  // Retrieve a stored document belonging to the authenticated organization.
+  rpc GetDocument(GetDocumentRequest) returns (GetDocumentResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/documents/{id}"
+      operation_id: "getDocument"
+      summary: "Get document"
+      description: "Decrypts and returns a stored document belonging strictly to the authenticated organization."
+      tag: "RAG & Documents"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Remove a document from both the retrieval index and encrypted storage.
+  rpc DeleteDocument(DeleteDocumentRequest) returns (DeleteDocumentResponse) {
+    option (http) = {
+      method: "DELETE"
+      path: "/v1/documents/{id}"
+      operation_id: "deleteDocument"
+      summary: "Delete document"
+      description: "Removes a document from retrieval indexing before erasing its encrypted object."
+      tag: "RAG & Documents"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Index a stored document into the organization's private retrieval index.
+  rpc IndexDocument(IndexDocumentRequest) returns (IndexDocumentResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/documents/{id}/index"
+      operation_id: "indexDocument"
+      summary: "Index document"
+      description: "Indexes an encrypted organization document for grounded retrieval."
+      tag: "RAG & Documents"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Query the organization's indexed documents and return extractive citations.
+  rpc QueryRag(QueryRagRequest) returns (QueryRagResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/rag/query"
+      operation_id: "queryRag"
+      summary: "Query grounded RAG"
+      description: "Retrieves exact authorized document passages and citations scoped strictly to the authenticated organization."
+      tag: "RAG & Documents"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+}

@@ -9,10 +9,12 @@ import { buildFigure3 } from "./fig3-privacy-firewall.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = dirname(HERE);
 const DIST = join(HERE, "dist");
-const SNIPPETS = join(ROOT, "snippets");
+const FIGURES_TSX = join(ROOT, "src", "components", "figures");
+const STYLES_DIR = join(ROOT, "src", "styles");
 
 mkdirSync(DIST, { recursive: true });
-mkdirSync(SNIPPETS, { recursive: true });
+mkdirSync(FIGURES_TSX, { recursive: true });
+mkdirSync(STYLES_DIR, { recursive: true });
 
 const PAGE_CSS = `
 * { box-sizing: border-box; }
@@ -21,7 +23,7 @@ html[data-theme="light"] { color-scheme: light; }
 body {
   margin: 0;
   background: var(--page-bg, #0b0c10);
-  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Onest", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .preview-wrap {
@@ -193,33 +195,65 @@ paint();
 </html>`;
 }
 
-function buildMintlifyJsx(fig) {
+function buildReactTsx(fig) {
   const defaultIdx = fig.defaultModeIndex ?? 0;
   const jsxSvgBody = svgToJsx(fig.svgBody).trim();
   const modesLiteral = JSON.stringify(fig.modes, null, 2);
 
-  return `export const ${fig.componentName} = () => {
-  const MODES = ${modesLiteral};
+  return `import { useEffect, useState, type KeyboardEvent } from "react";
 
-  const [theme, setTheme] = useState("dark");
+interface FigureBadge {
+  text: string;
+  tone: string;
+}
+
+interface FigureSegment {
+  text: string;
+  tone?: string;
+}
+
+interface FigurePane {
+  label: string;
+  tone: string;
+  segments: FigureSegment[];
+}
+
+interface FigureMode {
+  id: string;
+  label: string;
+  tone: string;
+  status: string;
+  inspectorTitle: string;
+  badges: FigureBadge[];
+  kind: "code" | "split";
+  code?: string;
+  left?: FigurePane;
+  right?: FigurePane;
+  note: string;
+}
+
+const MODES: FigureMode[] = ${modesLiteral};
+
+export function ${fig.componentName}() {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [modeIndex, setModeIndex] = useState(${defaultIdx});
 
   useEffect(() => {
-    const readTheme = () => {
+    const readTheme = (): "dark" | "light" => {
       if (typeof document === "undefined") return "dark";
       return document.documentElement.classList.contains("dark") ? "dark" : "light";
     };
     setTheme(readTheme());
     const obs = new MutationObserver(() => setTheme(readTheme()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
     return () => obs.disconnect();
   }, []);
 
-  const selectMode = (idx) => {
+  const selectMode = (idx: number) => {
     setModeIndex((idx + MODES.length) % MODES.length);
   };
 
-  const handleKeyDown = (event) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       event.preventDefault();
       selectMode(modeIndex + 1);
@@ -232,7 +266,7 @@ function buildMintlifyJsx(fig) {
     }
   };
 
-  const renderSegments = (segments) =>
+  const renderSegments = (segments: FigureSegment[]) =>
     segments.map((seg, idx) => {
       const lines = seg.text.split("\\n");
       const content = lines.map((line, li) => (
@@ -317,7 +351,7 @@ function buildMintlifyJsx(fig) {
             </div>
           </div>
 
-          {active.kind === "split" ? (
+          {active.kind === "split" && active.left && active.right ? (
             <div className="ef-split">
               <div className="ef-pane" data-tone={active.left.tone}>
                 <div className="ef-pane-head">
@@ -341,12 +375,12 @@ function buildMintlifyJsx(fig) {
       </figure>
     </div>
   );
-};
+}
 `;
 }
 
-// Write shared Interference CSS for Mintlify root style.css
-writeFileSync(join(ROOT, "style.css"), INTERFERENCE_CSS);
+// Write shared Interference figure CSS into Vite styles directory
+writeFileSync(join(STYLES_DIR, "figures.css"), INTERFERENCE_CSS);
 
 const fig1 = buildFigure1();
 const fig2 = buildFigure2();
@@ -358,7 +392,8 @@ for (const fig of [fig1, fig2, fig3]) {
     writeFileSync(htmlPath, buildStandaloneHtml(fig, theme));
     console.log("wrote", htmlPath);
   }
-  const jsxPath = join(SNIPPETS, `${fig.componentName}.jsx`);
-  writeFileSync(jsxPath, buildMintlifyJsx(fig));
-  console.log(`wrote ${jsxPath} (${Buffer.byteLength(buildMintlifyJsx(fig))} bytes)`);
+  const tsxCode = buildReactTsx(fig);
+  const tsxPath = join(FIGURES_TSX, `${fig.componentName}.tsx`);
+  writeFileSync(tsxPath, tsxCode);
+  console.log(`wrote ${tsxPath} (${Buffer.byteLength(tsxCode)} bytes)`);
 }
