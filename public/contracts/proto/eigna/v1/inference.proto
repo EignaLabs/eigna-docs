@@ -3,6 +3,7 @@ syntax = "proto3";
 package eigna.v1;
 
 import "eigna/v1/annotations.proto";
+import "eigna/v1/common.proto";
 
 // Function call payload emitted by an assistant message during tool invocation.
 message ChatToolCallFunction {
@@ -240,6 +241,8 @@ message ModelSummary {
   optional string version = 11 [json_name = "version"];
   // Computed eligibility for sharing across organizations.
   optional bool can_share = 12 [json_name = "can_share"];
+  // Dynamic model capability flags.
+  optional ModelCapabilities capabilities = 13 [json_name = "capabilities"];
 }
 
 // Request for GET /v1/models.

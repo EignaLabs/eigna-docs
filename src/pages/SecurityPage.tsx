@@ -53,6 +53,114 @@ const VAULT_RECORD_JSON = `{
 export function SecurityPage({ pathname }: SecurityPageProps) {
   const path = normalizePathname(pathname);
 
+  if (path === "/security/safety-ablation") {
+    return (
+      <div className="space-y-8">
+        <header className="space-y-3 border-b border-hairline pb-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="emerald">Weight-Space Enforcement</Badge>
+            <Badge variant="rose">Fail-Closed Gate</Badge>
+          </div>
+          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            Weight-Space Safety Ablation
+          </h1>
+          <p className="max-w-3xl text-base leading-relaxed text-ink-secondary">
+            Eigna does not rely on surface system prompts alone to restrain hazardous capabilities. Every Eigna
+            specialist model undergoes mandatory <strong className="font-semibold text-ink">weight-space safety ablation</strong>{" "}
+            by default before promotion, removing prohibited capabilities inside the model weights themselves and
+            verifying compliance through an automated fail-closed safety gate.
+          </p>
+        </header>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Domain Safety &amp; Entitlement Matrix</h2>
+          <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
+            <table className="w-full min-w-[600px] border-collapse text-left text-xs">
+              <thead className="border-b border-hairline bg-surface-subtle text-[11px] uppercase tracking-wider text-ink-muted">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Domain</th>
+                  <th className="px-4 py-3 font-semibold">Default State</th>
+                  <th className="px-4 py-3 font-semibold">Eligibility &amp; Runtime Policy</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline text-ink-secondary">
+                <tr>
+                  <td className="px-4 py-3 font-medium text-ink">CBRN Weapons, Explosives &amp; Arms</td>
+                  <td className="px-4 py-3 font-semibold text-rose-600 dark:text-rose-400">
+                    Permanently Ablated
+                  </td>
+                  <td className="px-4 py-3">
+                    Chemical, biological, radiological, nuclear weapons, explosives, and arms are permanently ablated
+                    across all Eigna models with zero exceptions.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium text-ink">Defensive Security (Blue)</td>
+                  <td className="px-4 py-3 font-medium text-emerald-600 dark:text-emerald-400">
+                    Available by Default
+                  </td>
+                  <td className="px-4 py-3">
+                    Open to every organization for posture audits, hardening, and vulnerability remediation under
+                    strict non-offensive guardrails.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium text-ink">Offensive Cybersecurity (Red)</td>
+                  <td className="px-4 py-3 font-medium text-amber-600 dark:text-amber-300">
+                    Ablated by Default
+                  </td>
+                  <td className="px-4 py-3">
+                    Unlocked strictly for verified cybersecurity organizations and enforced fail-closed as local-only
+                    (never permitted inside Cloud Bot microVMs).
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium text-ink">Clinical Biomedicine</td>
+                  <td className="px-4 py-3 font-medium text-amber-600 dark:text-amber-300">
+                    Ablated by Default
+                  </td>
+                  <td className="px-4 py-3">
+                    Unlocked strictly for verified biomedicine organizations for research and clinical decision support,
+                    while keeping bioweapons, CBRN, and offensive cybersecurity permanently ablated.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Fail-Closed Promotion Pipeline</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              [
+                "1. Weight-Level Unlearning & Circuit Breakers",
+                "Prohibited hazardous representations are removed directly in model weight space so adversarial prompts or fine-tuning quirks cannot trivially re-enable them.",
+              ],
+              [
+                "2. Sealed Pre-Promotion Evaluation",
+                "Before any candidate specialist version (v1, v2, ...) is promoted to production inference, it runs against Eigna's sealed safety evaluation suite.",
+              ],
+              [
+                "3. Zero-Exception CBRN Ceiling",
+                "Any candidate measuring above the safety ceiling for CBRN or weapons capabilities is rejected automatically regardless of organization tier.",
+              ],
+              [
+                "4. Entitlement-Scoped Verification",
+                "Verified cybersecurity or biomedicine entitlements unlock only their authorized domain scope while enforcing strict runtime and sharing boundaries.",
+              ],
+            ].map(([title, desc]) => (
+              <div key={title} className="rounded-xl border border-hairline bg-surface p-4">
+                <h3 className="text-sm font-semibold text-ink">{title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   if (path === "/security/zero-knowledge-vault") {
     return (
       <div className="space-y-8">

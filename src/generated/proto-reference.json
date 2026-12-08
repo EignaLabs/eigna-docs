@@ -9,10 +9,10 @@
     "sourceRepository": "EignaLabs/eigna-backend",
     "sourceBasePath": "api/generated",
     "sourceRef": "main",
-    "sourceSha": "f4290275a26ff4d218e43bcbf0d010041f898c3a",
+    "sourceSha": "7c3766cd32506404fecd711a8022b925f8a485a0",
     "schemaVersion": "1.0.0",
     "protoSchemaVersion": "eigna.v1",
-    "manifestSha256": "4d473dd4e00a01a493e15bb876a2dee715481abfc20207783497e9f6bfd44be2",
+    "manifestSha256": "7dabf44e59587037292eb03e309900769dea485da37704376ddfd402986be7b1",
     "fileCount": 16,
     "protoFileCount": 11
   },
@@ -20,7 +20,7 @@
     "artifactCount": 16,
     "protoFileCount": 11,
     "serviceCount": 8,
-    "messageCount": 148,
+    "messageCount": 150,
     "enumCount": 16
   },
   "downloads": [
@@ -29,14 +29,14 @@
       "downloadUrl": "/contracts/manifest.json",
       "format": "sha256-manifest",
       "bytes": 2533,
-      "sha256": "4d473dd4e00a01a493e15bb876a2dee715481abfc20207783497e9f6bfd44be2"
+      "sha256": "7dabf44e59587037292eb03e309900769dea485da37704376ddfd402986be7b1"
     },
     {
       "path": "eigna-public-rest.openapi.json",
       "downloadUrl": "/contracts/eigna-public-rest.openapi.json",
       "format": "openapi-3.1",
-      "bytes": 253835,
-      "sha256": "34bb5128fb74c5b4e6c14aba632bcd900b01dd387b9ae75bbb0fa693fd3677ff"
+      "bytes": 263224,
+      "sha256": "31616bf1724d8d5d5b803d89c410b273e33beb4e9869d1b62d763f94b3b6586d"
     },
     {
       "path": "eigna-realtime-contract.json",
@@ -56,8 +56,8 @@
       "path": "eigna-v1.binpb",
       "downloadUrl": "/contracts/eigna-v1.binpb",
       "format": "protobuf-file-descriptor-set",
-      "bytes": 192971,
-      "sha256": "c5c9923feb8e916fc2483b35d66a68f89d8d7a237f70a0d17a6ced03c0609a84"
+      "bytes": 200998,
+      "sha256": "f6b097be8ec0d3e80fe0a14733cae639ff663e93db98fb559aff27854d255e24"
     },
     {
       "path": "proto/eigna/v1/annotations.proto",
@@ -70,8 +70,8 @@
       "path": "proto/eigna/v1/audio_media.proto",
       "downloadUrl": "/contracts/proto/eigna/v1/audio_media.proto",
       "format": "proto3",
-      "bytes": 6161,
-      "sha256": "8c549da9e5707bafa7c4ca3554d32e5b087becb0636a0ed9178f36a9fd23c5ea"
+      "bytes": 9369,
+      "sha256": "a6c4bf49d1f3d9dd3b60451816b603148ce50e5f855a2ee14539737464c51891"
     },
     {
       "path": "proto/eigna/v1/collector.proto",
@@ -84,8 +84,8 @@
       "path": "proto/eigna/v1/common.proto",
       "downloadUrl": "/contracts/proto/eigna/v1/common.proto",
       "format": "proto3",
-      "bytes": 9812,
-      "sha256": "98ba339d2f46c396888fa797b110ddd05ebd8e410c7e2515e977448428b6a38f"
+      "bytes": 11370,
+      "sha256": "2169d4a01b88960511e7005cfdafd3ec2759533a8b005e4d45889398d85925e4"
     },
     {
       "path": "proto/eigna/v1/compute.proto",
@@ -105,8 +105,8 @@
       "path": "proto/eigna/v1/inference.proto",
       "downloadUrl": "/contracts/proto/eigna/v1/inference.proto",
       "format": "proto3",
-      "bytes": 17656,
-      "sha256": "d5408ab7489bfd9966c2fe633d32d3c4a206e4fec0b0d81fcefe37417a545f84"
+      "bytes": 17802,
+      "sha256": "c45f19cf7550c63b62c1774abf90c2e9fc388b84fd92f048419e4aaeeb9a8407"
     },
     {
       "path": "proto/eigna/v1/mcp.proto",
@@ -288,9 +288,9 @@
       "file": "proto/eigna/v1/audio_media.proto",
       "name": "audio_media.proto",
       "downloadUrl": "/contracts/proto/eigna/v1/audio_media.proto",
-      "sha256": "8c549da9e5707bafa7c4ca3554d32e5b087becb0636a0ed9178f36a9fd23c5ea",
-      "bytes": 6161,
-      "lineCount": 156,
+      "sha256": "a6c4bf49d1f3d9dd3b60451816b603148ce50e5f855a2ee14539737464c51891",
+      "bytes": 9369,
+      "lineCount": 215,
       "packageName": "eigna.v1",
       "imports": [
         "eigna/v1/annotations.proto"
@@ -299,7 +299,7 @@
       "services": [
         {
           "name": "AudioMediaService",
-          "doc": "Metered speech transcription, image generation, and short video generation service.",
+          "doc": "Metered speech transcription, image generation, and video generation service.",
           "rpcs": [
             {
               "name": "CreateTranscription",
@@ -323,10 +323,19 @@
               "name": "CreateVideoGeneration",
               "requestType": "CreateVideoGenerationRequest",
               "responseType": "CreateVideoGenerationResponse",
-              "doc": "Generate a short video clip using the organization's entitled media model.",
+              "doc": "Generate a video clip using the organization's entitled media model.",
               "httpMethod": "POST",
               "httpPath": "/v1/videos",
               "summary": "Generate video"
+            },
+            {
+              "name": "GetVideoGeneration",
+              "requestType": "GetVideoGenerationRequest",
+              "responseType": "GetVideoGenerationResponse",
+              "doc": "Fetch the status or completed clip of an asynchronous video generation job.",
+              "httpMethod": "GET",
+              "httpPath": "/v1/videos/{id}",
+              "summary": "Get video generation status"
             }
           ]
         }
@@ -465,9 +474,9 @@
               "name": "model",
               "type": "string",
               "number": 1,
-              "modifier": "singular",
+              "modifier": "optional",
               "jsonName": "model",
-              "doc": "Public media model identifier (media)."
+              "doc": "Public media model identifier (defaults to media)."
             },
             {
               "name": "prompt",
@@ -483,7 +492,7 @@
               "number": 3,
               "modifier": "optional",
               "jsonName": "size",
-              "doc": "Output resolution; currently \"1024x1024\"."
+              "doc": "Output resolution: 1024x1024, 768x768, 1024x1792, 1792x1024, 720x1280, or 1280x720 (defaults to 1024x1024)."
             },
             {
               "name": "n",
@@ -535,17 +544,17 @@
               "name": "model",
               "type": "string",
               "number": 1,
-              "modifier": "singular",
+              "modifier": "optional",
               "jsonName": "model",
-              "doc": "Public media model identifier (media)."
+              "doc": "Public media model identifier (defaults to media)."
             },
             {
               "name": "prompt",
               "type": "string",
               "number": 2,
-              "modifier": "singular",
+              "modifier": "optional",
               "jsonName": "prompt",
-              "doc": "Video prompt up to 2000 characters."
+              "doc": "Video prompt up to 2000 characters (optional when reference_video_b64 is supplied)."
             },
             {
               "name": "size",
@@ -553,7 +562,7 @@
               "number": 3,
               "modifier": "optional",
               "jsonName": "size",
-              "doc": "Output resolution; currently \"832x480\"."
+              "doc": "Output resolution: 832x480, 480x832, 1280x720, 720x1280, 1024x1024, or 768x768 (defaults to 832x480)."
             },
             {
               "name": "seconds",
@@ -561,7 +570,7 @@
               "number": 4,
               "modifier": "optional",
               "jsonName": "seconds",
-              "doc": "Clip duration in seconds; currently 1."
+              "doc": "Clip duration in seconds (1 to 10; defaults to 3)."
             },
             {
               "name": "response_format",
@@ -570,13 +579,53 @@
               "modifier": "optional",
               "jsonName": "response_format",
               "doc": "Response encoding format; currently \"b64_json\"."
+            },
+            {
+              "name": "reference_image_b64",
+              "type": "string",
+              "number": 6,
+              "modifier": "optional",
+              "jsonName": "reference_image_b64",
+              "doc": "Optional base64-encoded reference image for image-to-video or character reference (up to 8 MB)."
+            },
+            {
+              "name": "reference_video_b64",
+              "type": "string",
+              "number": 7,
+              "modifier": "optional",
+              "jsonName": "reference_video_b64",
+              "doc": "Optional base64-encoded driving video (MP4/MOV or WebM/MKV, up to 32 MiB decoded)."
+            },
+            {
+              "name": "mode",
+              "type": "string",
+              "number": 8,
+              "modifier": "optional",
+              "jsonName": "mode",
+              "doc": "Optional generation mode: auto, t2v, i2v, animate, or replace."
+            },
+            {
+              "name": "consent_confirmed",
+              "type": "bool",
+              "number": 9,
+              "modifier": "optional",
+              "jsonName": "consent_confirmed",
+              "doc": "Explicit performer consent confirmation required for animate, replace, or reference_video_b64 requests."
+            },
+            {
+              "name": "keep_audio",
+              "type": "bool",
+              "number": 10,
+              "modifier": "optional",
+              "jsonName": "keep_audio",
+              "doc": "Preserve driving video audio track in animate and replace modes (defaults to true)."
             }
           ],
           "oneofs": []
         },
         {
           "name": "CreateVideoGenerationResponse",
-          "doc": "Response body for POST /v1/videos.",
+          "doc": "Response body for POST /v1/videos (200 completed or 202 queued/in_progress).",
           "fields": [
             {
               "name": "id",
@@ -600,7 +649,7 @@
               "number": 3,
               "modifier": "singular",
               "jsonName": "status",
-              "doc": "Completion status: completed."
+              "doc": "Job status: queued, in_progress, or completed."
             },
             {
               "name": "seconds",
@@ -616,15 +665,133 @@
               "number": 5,
               "modifier": "singular",
               "jsonName": "size",
-              "doc": "Rendered video resolution (832x480)."
+              "doc": "Rendered video resolution."
             },
             {
               "name": "b64_json",
               "type": "string",
               "number": 6,
-              "modifier": "singular",
+              "modifier": "optional",
               "jsonName": "b64_json",
-              "doc": "Base64-encoded MP4 video bytes."
+              "doc": "Base64-encoded MP4 video bytes when status is completed."
+            },
+            {
+              "name": "progress",
+              "type": "uint32",
+              "number": 7,
+              "modifier": "optional",
+              "jsonName": "progress",
+              "doc": "Completion percentage from 0 to 100 when queued or in progress."
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "number": 8,
+              "modifier": "optional",
+              "jsonName": "model",
+              "doc": "Public media model identifier that handled the request."
+            }
+          ],
+          "oneofs": []
+        },
+        {
+          "name": "GetVideoGenerationRequest",
+          "doc": "Path and query parameters for GET /v1/videos/{id}.",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "number": 1,
+              "modifier": "singular",
+              "jsonName": "id",
+              "doc": "Video job identifier returned by POST /v1/videos."
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "number": 2,
+              "modifier": "optional",
+              "jsonName": "model",
+              "doc": "Optional public media model identifier (defaults to media)."
+            }
+          ],
+          "oneofs": []
+        },
+        {
+          "name": "GetVideoGenerationResponse",
+          "doc": "Response body for GET /v1/videos/{id}.",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "number": 1,
+              "modifier": "singular",
+              "jsonName": "id",
+              "doc": "Generated video identifier."
+            },
+            {
+              "name": "object",
+              "type": "string",
+              "number": 2,
+              "modifier": "singular",
+              "jsonName": "object",
+              "doc": "Object discriminator: video."
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "number": 3,
+              "modifier": "singular",
+              "jsonName": "status",
+              "doc": "Job status: queued, in_progress, completed, or failed."
+            },
+            {
+              "name": "progress",
+              "type": "uint32",
+              "number": 4,
+              "modifier": "optional",
+              "jsonName": "progress",
+              "doc": "Completion percentage from 0 to 100 when available."
+            },
+            {
+              "name": "seconds",
+              "type": "uint32",
+              "number": 5,
+              "modifier": "optional",
+              "jsonName": "seconds",
+              "doc": "Rendered clip length in seconds when available."
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "number": 6,
+              "modifier": "optional",
+              "jsonName": "size",
+              "doc": "Rendered video resolution when available."
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "number": 7,
+              "modifier": "optional",
+              "jsonName": "model",
+              "doc": "Public media model identifier that handled the request."
+            },
+            {
+              "name": "b64_json",
+              "type": "string",
+              "number": 8,
+              "modifier": "optional",
+              "jsonName": "b64_json",
+              "doc": "Base64-encoded MP4 video bytes when status is completed."
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "number": 9,
+              "modifier": "optional",
+              "jsonName": "error",
+              "doc": "Sanitized error code when status is failed."
             }
           ],
           "oneofs": []
@@ -658,7 +825,7 @@
           ]
         }
       ],
-      "source": "syntax = \"proto3\";\n\npackage eigna.v1;\n\nimport \"eigna/v1/annotations.proto\";\n\n// Billing tier applied to metered speech transcription usage.\nenum BillingTier {\n  // Unspecified billing tier.\n  BILLING_TIER_UNSPECIFIED = 0;\n  // Free monthly tier with server-enforced second cap.\n  BILLING_TIER_FREE = 1;\n  // Paid credit balance bypassing the free monthly cap.\n  BILLING_TIER_PAID_CREDITS = 2;\n  // Active paid transcription subscription bypassing the free monthly cap.\n  BILLING_TIER_PAID_SUBSCRIPTION = 3;\n}\n\n// Request payload for POST /v1/audio/transcriptions.\nmessage CreateTranscriptionRequest {\n  // Raw audio file bytes supplied in multipart/form-data uploads (up to 25 MB).\n  bytes file = 1 [json_name = \"file\"];\n  // Optional original audio filename hint.\n  optional string filename = 2 [json_name = \"filename\"];\n  // Optional public speech model identifier (defaults to eigna-transcribe-v1).\n  optional string model = 3 [json_name = \"model\"];\n  // Optional BCP-47 language hint.\n  optional string language = 4 [json_name = \"language\"];\n  // Base64-encoded audio payload when submitting application/json instead of multipart/form-data.\n  optional string audio_base64 = 5 [json_name = \"audio_base64\"];\n}\n\n// Metered transcription result returned by POST /v1/audio/transcriptions.\nmessage CreateTranscriptionResponse {\n  // Transcribed plain text.\n  string text = 1 [json_name = \"text\"];\n  // Measured audio clip duration in seconds.\n  double duration_seconds = 2 [json_name = \"duration_seconds\"];\n  // Public Eigna speech model identifier (eigna-transcribe-v1).\n  string model = 3 [json_name = \"model\"];\n  // Whole billed seconds recorded against the organization ledger.\n  int64 seconds_billed = 4 [json_name = \"seconds_billed\"];\n  // Billing tier applied to this transcription request.\n  BillingTier tier = 5 [json_name = \"tier\"];\n  // Billing month in YYYY-MM format.\n  string usage_month = 6 [json_name = \"usage_month\"];\n  // Remaining monthly free-tier seconds when on the free tier.\n  optional int64 remaining_free_seconds = 7 [json_name = \"remaining_free_seconds\"];\n}\n\n// Base64-encoded PNG output item returned by POST /v1/images/generations.\nmessage GeneratedImage {\n  // Base64-encoded PNG image bytes.\n  string b64_json = 1 [json_name = \"b64_json\"];\n}\n\n// Request body for POST /v1/images/generations.\nmessage CreateImageGenerationRequest {\n  // Public media model identifier (media).\n  string model = 1 [json_name = \"model\"];\n  // Image prompt up to 2000 characters.\n  string prompt = 2 [json_name = \"prompt\"];\n  // Output resolution; currently \"1024x1024\".\n  optional string size = 3 [json_name = \"size\"];\n  // Number of images to generate; currently 1.\n  optional uint32 n = 4 [json_name = \"n\"];\n  // Response encoding format; currently \"b64_json\".\n  optional string response_format = 5 [json_name = \"response_format\"];\n}\n\n// Response body for POST /v1/images/generations.\nmessage CreateImageGenerationResponse {\n  // Unix creation timestamp in seconds.\n  uint64 created = 1 [json_name = \"created\"];\n  // Generated image payload entries.\n  repeated GeneratedImage data = 2 [json_name = \"data\"];\n}\n\n// Request body for POST /v1/videos.\nmessage CreateVideoGenerationRequest {\n  // Public media model identifier (media).\n  string model = 1 [json_name = \"model\"];\n  // Video prompt up to 2000 characters.\n  string prompt = 2 [json_name = \"prompt\"];\n  // Output resolution; currently \"832x480\".\n  optional string size = 3 [json_name = \"size\"];\n  // Clip duration in seconds; currently 1.\n  optional uint32 seconds = 4 [json_name = \"seconds\"];\n  // Response encoding format; currently \"b64_json\".\n  optional string response_format = 5 [json_name = \"response_format\"];\n}\n\n// Response body for POST /v1/videos.\nmessage CreateVideoGenerationResponse {\n  // Generated video identifier.\n  string id = 1 [json_name = \"id\"];\n  // Object discriminator: video.\n  string object = 2 [json_name = \"object\"];\n  // Completion status: completed.\n  string status = 3 [json_name = \"status\"];\n  // Rendered clip length in seconds.\n  uint32 seconds = 4 [json_name = \"seconds\"];\n  // Rendered video resolution (832x480).\n  string size = 5 [json_name = \"size\"];\n  // Base64-encoded MP4 video bytes.\n  string b64_json = 6 [json_name = \"b64_json\"];\n}\n\n// Metered speech transcription, image generation, and short video generation service.\nservice AudioMediaService {\n  // Transcribe spoken audio through Eigna-hosted speech models with server-enforced metering.\n  rpc CreateTranscription(CreateTranscriptionRequest) returns (CreateTranscriptionResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/audio/transcriptions\"\n      operation_id: \"createTranscription\"\n      summary: \"Transcribe audio\"\n      description: \"Transcribes uploaded audio via Eigna-hosted speech inference with per-organization monthly metering. Returns 402 Payment Required when the free monthly tier is exhausted.\"\n      tag: \"Audio & Media\"\n      auth: \"bearer_or_pq\"\n      content_type: \"multipart/form-data\"\n      success_status: 200\n    };\n  }\n\n  // Generate an image using the organization's entitled media model.\n  rpc CreateImageGeneration(CreateImageGenerationRequest) returns (CreateImageGenerationResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/images/generations\"\n      operation_id: \"createImageGeneration\"\n      summary: \"Generate image\"\n      description: \"Generates a 1024x1024 PNG image encoded as b64_json without logging prompt contents.\"\n      tag: \"Audio & Media\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      success_status: 200\n    };\n  }\n\n  // Generate a short video clip using the organization's entitled media model.\n  rpc CreateVideoGeneration(CreateVideoGenerationRequest) returns (CreateVideoGenerationResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/videos\"\n      operation_id: \"createVideoGeneration\"\n      summary: \"Generate video\"\n      description: \"Generates a short 832x480 MP4 clip encoded as b64_json without logging prompt contents.\"\n      tag: \"Audio & Media\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      success_status: 200\n    };\n  }\n}\n"
+      "source": "syntax = \"proto3\";\n\npackage eigna.v1;\n\nimport \"eigna/v1/annotations.proto\";\n\n// Billing tier applied to metered speech transcription usage.\nenum BillingTier {\n  // Unspecified billing tier.\n  BILLING_TIER_UNSPECIFIED = 0;\n  // Free monthly tier with server-enforced second cap.\n  BILLING_TIER_FREE = 1;\n  // Paid credit balance bypassing the free monthly cap.\n  BILLING_TIER_PAID_CREDITS = 2;\n  // Active paid transcription subscription bypassing the free monthly cap.\n  BILLING_TIER_PAID_SUBSCRIPTION = 3;\n}\n\n// Request payload for POST /v1/audio/transcriptions.\nmessage CreateTranscriptionRequest {\n  // Raw audio file bytes supplied in multipart/form-data uploads (up to 25 MB).\n  bytes file = 1 [json_name = \"file\"];\n  // Optional original audio filename hint.\n  optional string filename = 2 [json_name = \"filename\"];\n  // Optional public speech model identifier (defaults to eigna-transcribe-v1).\n  optional string model = 3 [json_name = \"model\"];\n  // Optional BCP-47 language hint.\n  optional string language = 4 [json_name = \"language\"];\n  // Base64-encoded audio payload when submitting application/json instead of multipart/form-data.\n  optional string audio_base64 = 5 [json_name = \"audio_base64\"];\n}\n\n// Metered transcription result returned by POST /v1/audio/transcriptions.\nmessage CreateTranscriptionResponse {\n  // Transcribed plain text.\n  string text = 1 [json_name = \"text\"];\n  // Measured audio clip duration in seconds.\n  double duration_seconds = 2 [json_name = \"duration_seconds\"];\n  // Public Eigna speech model identifier (eigna-transcribe-v1).\n  string model = 3 [json_name = \"model\"];\n  // Whole billed seconds recorded against the organization ledger.\n  int64 seconds_billed = 4 [json_name = \"seconds_billed\"];\n  // Billing tier applied to this transcription request.\n  BillingTier tier = 5 [json_name = \"tier\"];\n  // Billing month in YYYY-MM format.\n  string usage_month = 6 [json_name = \"usage_month\"];\n  // Remaining monthly free-tier seconds when on the free tier.\n  optional int64 remaining_free_seconds = 7 [json_name = \"remaining_free_seconds\"];\n}\n\n// Base64-encoded PNG output item returned by POST /v1/images/generations.\nmessage GeneratedImage {\n  // Base64-encoded PNG image bytes.\n  string b64_json = 1 [json_name = \"b64_json\"];\n}\n\n// Request body for POST /v1/images/generations.\nmessage CreateImageGenerationRequest {\n  // Public media model identifier (defaults to media).\n  optional string model = 1 [json_name = \"model\"];\n  // Image prompt up to 2000 characters.\n  string prompt = 2 [json_name = \"prompt\"];\n  // Output resolution: 1024x1024, 768x768, 1024x1792, 1792x1024, 720x1280, or 1280x720 (defaults to 1024x1024).\n  optional string size = 3 [json_name = \"size\"];\n  // Number of images to generate; currently 1.\n  optional uint32 n = 4 [json_name = \"n\"];\n  // Response encoding format; currently \"b64_json\".\n  optional string response_format = 5 [json_name = \"response_format\"];\n}\n\n// Response body for POST /v1/images/generations.\nmessage CreateImageGenerationResponse {\n  // Unix creation timestamp in seconds.\n  uint64 created = 1 [json_name = \"created\"];\n  // Generated image payload entries.\n  repeated GeneratedImage data = 2 [json_name = \"data\"];\n}\n\n// Request body for POST /v1/videos.\nmessage CreateVideoGenerationRequest {\n  // Public media model identifier (defaults to media).\n  optional string model = 1 [json_name = \"model\"];\n  // Video prompt up to 2000 characters (optional when reference_video_b64 is supplied).\n  optional string prompt = 2 [json_name = \"prompt\"];\n  // Output resolution: 832x480, 480x832, 1280x720, 720x1280, 1024x1024, or 768x768 (defaults to 832x480).\n  optional string size = 3 [json_name = \"size\"];\n  // Clip duration in seconds (1 to 10; defaults to 3).\n  optional uint32 seconds = 4 [json_name = \"seconds\"];\n  // Response encoding format; currently \"b64_json\".\n  optional string response_format = 5 [json_name = \"response_format\"];\n  // Optional base64-encoded reference image for image-to-video or character reference (up to 8 MB).\n  optional string reference_image_b64 = 6 [json_name = \"reference_image_b64\"];\n  // Optional base64-encoded driving video (MP4/MOV or WebM/MKV, up to 32 MiB decoded).\n  optional string reference_video_b64 = 7 [json_name = \"reference_video_b64\"];\n  // Optional generation mode: auto, t2v, i2v, animate, or replace.\n  optional string mode = 8 [json_name = \"mode\"];\n  // Explicit performer consent confirmation required for animate, replace, or reference_video_b64 requests.\n  optional bool consent_confirmed = 9 [json_name = \"consent_confirmed\"];\n  // Preserve driving video audio track in animate and replace modes (defaults to true).\n  optional bool keep_audio = 10 [json_name = \"keep_audio\"];\n}\n\n// Response body for POST /v1/videos (200 completed or 202 queued/in_progress).\nmessage CreateVideoGenerationResponse {\n  // Generated video identifier.\n  string id = 1 [json_name = \"id\"];\n  // Object discriminator: video.\n  string object = 2 [json_name = \"object\"];\n  // Job status: queued, in_progress, or completed.\n  string status = 3 [json_name = \"status\"];\n  // Rendered clip length in seconds.\n  uint32 seconds = 4 [json_name = \"seconds\"];\n  // Rendered video resolution.\n  string size = 5 [json_name = \"size\"];\n  // Base64-encoded MP4 video bytes when status is completed.\n  optional string b64_json = 6 [json_name = \"b64_json\"];\n  // Completion percentage from 0 to 100 when queued or in progress.\n  optional uint32 progress = 7 [json_name = \"progress\"];\n  // Public media model identifier that handled the request.\n  optional string model = 8 [json_name = \"model\"];\n}\n\n// Path and query parameters for GET /v1/videos/{id}.\nmessage GetVideoGenerationRequest {\n  // Video job identifier returned by POST /v1/videos.\n  string id = 1 [json_name = \"id\"];\n  // Optional public media model identifier (defaults to media).\n  optional string model = 2 [json_name = \"model\"];\n}\n\n// Response body for GET /v1/videos/{id}.\nmessage GetVideoGenerationResponse {\n  // Generated video identifier.\n  string id = 1 [json_name = \"id\"];\n  // Object discriminator: video.\n  string object = 2 [json_name = \"object\"];\n  // Job status: queued, in_progress, completed, or failed.\n  string status = 3 [json_name = \"status\"];\n  // Completion percentage from 0 to 100 when available.\n  optional uint32 progress = 4 [json_name = \"progress\"];\n  // Rendered clip length in seconds when available.\n  optional uint32 seconds = 5 [json_name = \"seconds\"];\n  // Rendered video resolution when available.\n  optional string size = 6 [json_name = \"size\"];\n  // Public media model identifier that handled the request.\n  optional string model = 7 [json_name = \"model\"];\n  // Base64-encoded MP4 video bytes when status is completed.\n  optional string b64_json = 8 [json_name = \"b64_json\"];\n  // Sanitized error code when status is failed.\n  optional string error = 9 [json_name = \"error\"];\n}\n\n// Metered speech transcription, image generation, and video generation service.\nservice AudioMediaService {\n  // Transcribe spoken audio through Eigna-hosted speech models with server-enforced metering.\n  rpc CreateTranscription(CreateTranscriptionRequest) returns (CreateTranscriptionResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/audio/transcriptions\"\n      operation_id: \"createTranscription\"\n      summary: \"Transcribe audio\"\n      description: \"Transcribes uploaded audio via Eigna-hosted speech inference with per-organization monthly metering. Returns 402 Payment Required when the free monthly tier is exhausted.\"\n      tag: \"Audio & Media\"\n      auth: \"bearer_or_pq\"\n      content_type: \"multipart/form-data\"\n      success_status: 200\n    };\n  }\n\n  // Generate an image using the organization's entitled media model.\n  rpc CreateImageGeneration(CreateImageGenerationRequest) returns (CreateImageGenerationResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/images/generations\"\n      operation_id: \"createImageGeneration\"\n      summary: \"Generate image\"\n      description: \"Generates a PNG image encoded as b64_json without logging prompt contents.\"\n      tag: \"Audio & Media\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      success_status: 200\n    };\n  }\n\n  // Generate a video clip using the organization's entitled media model.\n  rpc CreateVideoGeneration(CreateVideoGenerationRequest) returns (CreateVideoGenerationResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/videos\"\n      operation_id: \"createVideoGeneration\"\n      summary: \"Generate video\"\n      description: \"Generates an MP4 video clip encoded as b64_json (200 completed or 202 queued) without logging prompt contents.\"\n      tag: \"Audio & Media\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      success_status: 200\n    };\n  }\n\n  // Fetch the status or completed clip of an asynchronous video generation job.\n  rpc GetVideoGeneration(GetVideoGenerationRequest) returns (GetVideoGenerationResponse) {\n    option (http) = {\n      method: \"GET\"\n      path: \"/v1/videos/{id}\"\n      operation_id: \"getVideoGeneration\"\n      summary: \"Get video generation status\"\n      description: \"Returns the current status, progress, or completed MP4 clip for a video generation job.\"\n      tag: \"Audio & Media\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      success_status: 200\n    };\n  }\n}\n"
     },
     {
       "id": "collector",
@@ -1943,9 +2110,9 @@
       "file": "proto/eigna/v1/common.proto",
       "name": "common.proto",
       "downloadUrl": "/contracts/proto/eigna/v1/common.proto",
-      "sha256": "98ba339d2f46c396888fa797b110ddd05ebd8e410c7e2515e977448428b6a38f",
-      "bytes": 9812,
-      "lineCount": 229,
+      "sha256": "2169d4a01b88960511e7005cfdafd3ec2759533a8b005e4d45889398d85925e4",
+      "bytes": 11370,
+      "lineCount": 257,
       "packageName": "eigna.v1",
       "imports": [],
       "leadingComment": "",
@@ -2352,6 +2519,118 @@
               "modifier": "singular",
               "jsonName": "audio_transcription",
               "doc": "True when speech transcription is supported."
+            },
+            {
+              "name": "text_input",
+              "type": "bool",
+              "number": 7,
+              "modifier": "singular",
+              "jsonName": "text_input",
+              "doc": "True when the model accepts text inputs."
+            },
+            {
+              "name": "text_output",
+              "type": "bool",
+              "number": 8,
+              "modifier": "singular",
+              "jsonName": "text_output",
+              "doc": "True when the model generates text responses."
+            },
+            {
+              "name": "image_input",
+              "type": "bool",
+              "number": 9,
+              "modifier": "singular",
+              "jsonName": "image_input",
+              "doc": "True when the model accepts image inputs."
+            },
+            {
+              "name": "video_input",
+              "type": "bool",
+              "number": 10,
+              "modifier": "singular",
+              "jsonName": "video_input",
+              "doc": "True when the model accepts video inputs."
+            },
+            {
+              "name": "video_via_tools",
+              "type": "bool",
+              "number": 11,
+              "modifier": "singular",
+              "jsonName": "video_via_tools",
+              "doc": "True when the model invokes video generation through tools."
+            },
+            {
+              "name": "audio_input",
+              "type": "bool",
+              "number": 12,
+              "modifier": "singular",
+              "jsonName": "audio_input",
+              "doc": "True when the model accepts audio inputs."
+            },
+            {
+              "name": "audio_duplex",
+              "type": "bool",
+              "number": 13,
+              "modifier": "singular",
+              "jsonName": "audio_duplex",
+              "doc": "True when the model supports full duplex audio sessions."
+            },
+            {
+              "name": "image_generation",
+              "type": "bool",
+              "number": 14,
+              "modifier": "singular",
+              "jsonName": "image_generation",
+              "doc": "True when the model generates images."
+            },
+            {
+              "name": "video_generation",
+              "type": "bool",
+              "number": 15,
+              "modifier": "singular",
+              "jsonName": "video_generation",
+              "doc": "True when the model generates videos."
+            },
+            {
+              "name": "tool_calling",
+              "type": "bool",
+              "number": 16,
+              "modifier": "singular",
+              "jsonName": "tool_calling",
+              "doc": "True when the model supports structured tool calling."
+            },
+            {
+              "name": "video_in",
+              "type": "bool",
+              "number": 17,
+              "modifier": "singular",
+              "jsonName": "video_in",
+              "doc": "True when the model accepts reference video inputs."
+            },
+            {
+              "name": "video_edit",
+              "type": "bool",
+              "number": 18,
+              "modifier": "singular",
+              "jsonName": "video_edit",
+              "doc": "True when consented character motion transfer or character replacement is supported."
+            },
+            {
+              "name": "motion_transfer",
+              "type": "bool",
+              "number": 19,
+              "modifier": "singular",
+              "jsonName": "motion_transfer",
+              "doc": "True when consented character motion transfer is supported."
+            },
+            {
+              "name": "character_swap",
+              "type": "bool",
+              "number": 20,
+              "modifier": "singular",
+              "jsonName": "character_swap",
+              "doc": "True when consented character replacement is supported."
             }
           ],
           "oneofs": []
@@ -2706,7 +2985,7 @@
           ]
         }
       ],
-      "source": "syntax = \"proto3\";\n\npackage eigna.v1;\n\n// Structured gateway error detail returned inside ErrorResponse.\nmessage ErrorDetail {\n  // Stable machine-readable error code.\n  string code = 1 [json_name = \"code\"];\n  // Human-readable diagnostic summary without secrets or infrastructure identifiers.\n  string message = 2 [json_name = \"message\"];\n  // Error classification such as gateway_error or payment_required.\n  string type = 3 [json_name = \"type\"];\n  // Consumed transcription seconds when a free-tier quota is exceeded.\n  optional int64 used_seconds = 4 [json_name = \"used_seconds\"];\n  // Configured monthly free-tier transcription limit in seconds.\n  optional int64 free_tier_limit_seconds = 5 [json_name = \"free_tier_limit_seconds\"];\n  // Billing month in YYYY-MM format when quota refusal applies.\n  optional string usage_month = 6 [json_name = \"usage_month\"];\n  // Missing serving prerequisites reported when a model is not ready.\n  repeated string missing = 7 [json_name = \"missing\"];\n}\n\n// Standard error envelope returned by api.eigna.ai on 4xx and 5xx responses.\nmessage ErrorResponse {\n  // Structured error detail object.\n  ErrorDetail error = 1 [json_name = \"error\"];\n}\n\n// Explicit data-sharing disposition attached to every collected item.\nenum SharingDisposition {\n  // Unspecified sharing disposition.\n  SHARING_DISPOSITION_UNSPECIFIED = 0;\n  // Item is cleared for cross-organization model sharing when policy permits.\n  SHARING_DISPOSITION_SHAREABLE = 1;\n  // Item stays strictly private to the owning organization.\n  SHARING_DISPOSITION_NOT_SHAREABLE = 2;\n}\n\n// Mandatory sharing classification carried by collected items and observations.\nmessage SharingLabel {\n  // Boolean indicator for whether the item is shareable.\n  bool shareable = 1 [json_name = \"shareable\"];\n  // Canonical disposition value: shareable or not_shareable.\n  SharingDisposition sharing = 2 [json_name = \"sharing\"];\n  // Non-empty explanation of why the sharing label was assigned.\n  string sharing_reason = 3 [json_name = \"sharing_reason\"];\n}\n\n// Empty payload placeholder for endpoints that require no fields.\nmessage Empty {}\n\n// Request for GET /health.\nmessage HealthCheckRequest {}\n\n// Response for GET /health when the gateway and its stores are ready.\nmessage HealthCheckResponse {\n  // Health indicator such as ok.\n  string status = 1 [json_name = \"status\"];\n}\n\n// Capability benchmark entry published for an organization's entitled models.\nmessage CapabilityEntry {\n  // Capability identifier evaluated by the benchmark.\n  string capability = 1 [json_name = \"capability\"];\n  // Public Eigna model identifier.\n  string model = 2 [json_name = \"model\"];\n  // Benchmark category kind.\n  string kind = 3 [json_name = \"kind\"];\n  // Description of benchmark inputs.\n  string input = 4 [json_name = \"input\"];\n  // Description of benchmark outputs.\n  string output = 5 [json_name = \"output\"];\n  // Evaluation suite identifier.\n  string suite_id = 6 [json_name = \"suiteId\"];\n  // Primary metric name.\n  string metric = 7 [json_name = \"metric\"];\n  // Measured model score when available.\n  optional double score = 8 [json_name = \"score\"];\n  // Reference baseline score for comparison.\n  double baseline = 9 [json_name = \"baseline\"];\n  // Evaluation date in YYYY-MM-DD format.\n  string date = 10 [json_name = \"date\"];\n  // Estimated cost per evaluation unit in USD.\n  double cost_per_unit = 11 [json_name = \"costPerUnit\"];\n  // Total evaluation run cost in USD when recorded.\n  optional double run_cost = 12 [json_name = \"runCost\"];\n  // Public model revision identifier.\n  optional string model_revision = 13 [json_name = \"modelRevision\"];\n  // SHA-256 digest of evaluated model weights when recorded.\n  optional string weights_sha256 = 14 [json_name = \"weightsSha256\"];\n  // SHA-256 digest of the evaluation suite.\n  optional string suite_sha256 = 15 [json_name = \"suiteSha256\"];\n  // Number of evaluation examples.\n  optional uint64 n = 16 [json_name = \"n\"];\n  // Provenance note for the evaluation run.\n  optional string source = 17 [json_name = \"source\"];\n  // Entry publication status.\n  optional string status = 18 [json_name = \"status\"];\n  // Known limitations or caveats for this benchmark entry.\n  repeated string caveats = 19 [json_name = \"caveats\"];\n  // True when the capability has not yet been evaluated.\n  optional bool not_tested = 20 [json_name = \"notTested\"];\n}\n\n// Specialist expert configuration exposed in the capability registry.\nmessage ExpertSummary {\n  // Expert identifier.\n  string id = 1 [json_name = \"id\"];\n  // Display name of the expert.\n  string name = 2 [json_name = \"name\"];\n  // Stack role: decision or specialist.\n  optional string role = 3 [json_name = \"role\"];\n  // Public Eigna model identifiers used by this expert.\n  repeated string models = 4 [json_name = \"models\"];\n  // Tool identifiers available to this expert.\n  repeated string tools = 5 [json_name = \"tools\"];\n}\n\n// Supported capability flags for a public model record.\nmessage ModelCapabilities {\n  // True when chat completions are supported.\n  bool chat = 1 [json_name = \"chat\"];\n  // True when image generation is supported.\n  bool image = 2 [json_name = \"image\"];\n  // True when short video generation is supported.\n  bool video = 3 [json_name = \"video\"];\n  // True when embeddings are supported.\n  bool embedding = 4 [json_name = \"embedding\"];\n  // True when reranking is supported.\n  bool rerank = 5 [json_name = \"rerank\"];\n  // True when speech transcription is supported.\n  bool audio_transcription = 6 [json_name = \"audio_transcription\"];\n}\n\n// Public model record summary included in capability responses.\nmessage CapabilityModelSummary {\n  // Public Eigna model identifier.\n  string id = 1 [json_name = \"id\"];\n  // Human-readable Eigna display name.\n  string name = 2 [json_name = \"name\"];\n  // Vertical domain slug such as coding, legal, finance, or security.\n  string business = 3 [json_name = \"business\"];\n  // Variant label within the domain.\n  string variant = 4 [json_name = \"variant\"];\n  // Lifecycle status of the model record.\n  string status = 5 [json_name = \"status\"];\n  // Serving readiness: ready or not_ready.\n  string readiness = 6 [json_name = \"readiness\"];\n  // Model kind classification.\n  optional string kind = 7 [json_name = \"kind\"];\n  // Active model version label such as v1 or v2.\n  optional string version = 8 [json_name = \"version\"];\n  // Computed eligibility for cross-organization sharing.\n  optional bool can_share = 9 [json_name = \"can_share\"];\n  // Supported capability flags.\n  optional ModelCapabilities capabilities = 10 [json_name = \"capabilities\"];\n}\n\n// Request for GET /v1/capabilities.\nmessage GetCapabilitiesRequest {}\n\n// Organization-scoped capability registry response for GET /v1/capabilities.\nmessage GetCapabilitiesResponse {\n  // Capability registry revision date in YYYY-MM-DD format.\n  string version = 1 [json_name = \"version\"];\n  // Benchmark entries for models entitled to the authenticated organization.\n  repeated CapabilityEntry entries = 2 [json_name = \"entries\"];\n  // Expert definitions available to the authenticated organization.\n  repeated ExpertSummary experts = 3 [json_name = \"experts\"];\n  // Entitled public model records for the authenticated organization.\n  repeated CapabilityModelSummary models = 4 [json_name = \"models\"];\n}\n\n// Request for GET /v1/usage.\nmessage GetUsageRequest {}\n\n// Organization usage totals returned by GET /v1/usage.\nmessage GetUsageResponse {\n  // Object discriminator: usage.summary.\n  string object = 1 [json_name = \"object\"];\n  // Total metered inference and media requests.\n  uint64 requests = 2 [json_name = \"requests\"];\n  // Requests whose token counts could not be finalized.\n  uint64 unknown_requests = 3 [json_name = \"unknown_requests\"];\n  // Total metered prompt tokens.\n  uint64 prompt_tokens = 4 [json_name = \"prompt_tokens\"];\n  // Total metered completion tokens.\n  uint64 completion_tokens = 5 [json_name = \"completion_tokens\"];\n  // Total metered tokens (prompt_tokens + completion_tokens).\n  uint64 total_tokens = 6 [json_name = \"total_tokens\"];\n  // Metered media generation requests when present.\n  optional uint64 media_requests = 7 [json_name = \"media_requests\"];\n  // Metered generated images when present.\n  optional uint64 images = 8 [json_name = \"images\"];\n  // Metered generated video seconds when present.\n  optional uint64 video_seconds = 9 [json_name = \"video_seconds\"];\n}\n\n// Request for GET /v1/cost.\nmessage GetCostRequest {}\n\n// Cost summary returned by GET /v1/cost.\nmessage GetCostResponse {\n  // Object discriminator: cost.summary.\n  string object = 1 [json_name = \"object\"];\n  // ISO-4217 currency code (USD).\n  string currency = 2 [json_name = \"currency\"];\n  // Total observed cost in USD when receipts are complete.\n  optional double cost_usd = 3 [json_name = \"cost_usd\"];\n  // Total billed charge in USD when receipts are complete.\n  optional double charge_usd = 4 [json_name = \"charge_usd\"];\n  // Accounting completeness status such as incomplete or complete.\n  string status = 5 [json_name = \"status\"];\n  // Status reason code such as missing_receipts.\n  string reason = 6 [json_name = \"reason\"];\n  // Total requests included in the summary.\n  uint64 requests = 7 [json_name = \"requests\"];\n  // Requests lacking authoritative cost receipts.\n  uint64 unknown_cost_requests = 8 [json_name = \"unknown_cost_requests\"];\n  // Total tokens with verified metering.\n  uint64 known_total_tokens = 9 [json_name = \"known_total_tokens\"];\n  // Requests lacking verified token totals.\n  uint64 unknown_token_requests = 10 [json_name = \"unknown_token_requests\"];\n  // Price estimation basis such as list_price_estimate.\n  string price_basis = 11 [json_name = \"price_basis\"];\n  // Cost allocation basis when assigned.\n  optional string allocation_basis = 12 [json_name = \"allocation_basis\"];\n}\n"
+      "source": "syntax = \"proto3\";\n\npackage eigna.v1;\n\n// Structured gateway error detail returned inside ErrorResponse.\nmessage ErrorDetail {\n  // Stable machine-readable error code.\n  string code = 1 [json_name = \"code\"];\n  // Human-readable diagnostic summary without secrets or infrastructure identifiers.\n  string message = 2 [json_name = \"message\"];\n  // Error classification such as gateway_error or payment_required.\n  string type = 3 [json_name = \"type\"];\n  // Consumed transcription seconds when a free-tier quota is exceeded.\n  optional int64 used_seconds = 4 [json_name = \"used_seconds\"];\n  // Configured monthly free-tier transcription limit in seconds.\n  optional int64 free_tier_limit_seconds = 5 [json_name = \"free_tier_limit_seconds\"];\n  // Billing month in YYYY-MM format when quota refusal applies.\n  optional string usage_month = 6 [json_name = \"usage_month\"];\n  // Missing serving prerequisites reported when a model is not ready.\n  repeated string missing = 7 [json_name = \"missing\"];\n}\n\n// Standard error envelope returned by api.eigna.ai on 4xx and 5xx responses.\nmessage ErrorResponse {\n  // Structured error detail object.\n  ErrorDetail error = 1 [json_name = \"error\"];\n}\n\n// Explicit data-sharing disposition attached to every collected item.\nenum SharingDisposition {\n  // Unspecified sharing disposition.\n  SHARING_DISPOSITION_UNSPECIFIED = 0;\n  // Item is cleared for cross-organization model sharing when policy permits.\n  SHARING_DISPOSITION_SHAREABLE = 1;\n  // Item stays strictly private to the owning organization.\n  SHARING_DISPOSITION_NOT_SHAREABLE = 2;\n}\n\n// Mandatory sharing classification carried by collected items and observations.\nmessage SharingLabel {\n  // Boolean indicator for whether the item is shareable.\n  bool shareable = 1 [json_name = \"shareable\"];\n  // Canonical disposition value: shareable or not_shareable.\n  SharingDisposition sharing = 2 [json_name = \"sharing\"];\n  // Non-empty explanation of why the sharing label was assigned.\n  string sharing_reason = 3 [json_name = \"sharing_reason\"];\n}\n\n// Empty payload placeholder for endpoints that require no fields.\nmessage Empty {}\n\n// Request for GET /health.\nmessage HealthCheckRequest {}\n\n// Response for GET /health when the gateway and its stores are ready.\nmessage HealthCheckResponse {\n  // Health indicator such as ok.\n  string status = 1 [json_name = \"status\"];\n}\n\n// Capability benchmark entry published for an organization's entitled models.\nmessage CapabilityEntry {\n  // Capability identifier evaluated by the benchmark.\n  string capability = 1 [json_name = \"capability\"];\n  // Public Eigna model identifier.\n  string model = 2 [json_name = \"model\"];\n  // Benchmark category kind.\n  string kind = 3 [json_name = \"kind\"];\n  // Description of benchmark inputs.\n  string input = 4 [json_name = \"input\"];\n  // Description of benchmark outputs.\n  string output = 5 [json_name = \"output\"];\n  // Evaluation suite identifier.\n  string suite_id = 6 [json_name = \"suiteId\"];\n  // Primary metric name.\n  string metric = 7 [json_name = \"metric\"];\n  // Measured model score when available.\n  optional double score = 8 [json_name = \"score\"];\n  // Reference baseline score for comparison.\n  double baseline = 9 [json_name = \"baseline\"];\n  // Evaluation date in YYYY-MM-DD format.\n  string date = 10 [json_name = \"date\"];\n  // Estimated cost per evaluation unit in USD.\n  double cost_per_unit = 11 [json_name = \"costPerUnit\"];\n  // Total evaluation run cost in USD when recorded.\n  optional double run_cost = 12 [json_name = \"runCost\"];\n  // Public model revision identifier.\n  optional string model_revision = 13 [json_name = \"modelRevision\"];\n  // SHA-256 digest of evaluated model weights when recorded.\n  optional string weights_sha256 = 14 [json_name = \"weightsSha256\"];\n  // SHA-256 digest of the evaluation suite.\n  optional string suite_sha256 = 15 [json_name = \"suiteSha256\"];\n  // Number of evaluation examples.\n  optional uint64 n = 16 [json_name = \"n\"];\n  // Provenance note for the evaluation run.\n  optional string source = 17 [json_name = \"source\"];\n  // Entry publication status.\n  optional string status = 18 [json_name = \"status\"];\n  // Known limitations or caveats for this benchmark entry.\n  repeated string caveats = 19 [json_name = \"caveats\"];\n  // True when the capability has not yet been evaluated.\n  optional bool not_tested = 20 [json_name = \"notTested\"];\n}\n\n// Specialist expert configuration exposed in the capability registry.\nmessage ExpertSummary {\n  // Expert identifier.\n  string id = 1 [json_name = \"id\"];\n  // Display name of the expert.\n  string name = 2 [json_name = \"name\"];\n  // Stack role: decision or specialist.\n  optional string role = 3 [json_name = \"role\"];\n  // Public Eigna model identifiers used by this expert.\n  repeated string models = 4 [json_name = \"models\"];\n  // Tool identifiers available to this expert.\n  repeated string tools = 5 [json_name = \"tools\"];\n}\n\n// Supported capability flags for a public model record.\nmessage ModelCapabilities {\n  // True when chat completions are supported.\n  bool chat = 1 [json_name = \"chat\"];\n  // True when image generation is supported.\n  bool image = 2 [json_name = \"image\"];\n  // True when short video generation is supported.\n  bool video = 3 [json_name = \"video\"];\n  // True when embeddings are supported.\n  bool embedding = 4 [json_name = \"embedding\"];\n  // True when reranking is supported.\n  bool rerank = 5 [json_name = \"rerank\"];\n  // True when speech transcription is supported.\n  bool audio_transcription = 6 [json_name = \"audio_transcription\"];\n  // True when the model accepts text inputs.\n  bool text_input = 7 [json_name = \"text_input\"];\n  // True when the model generates text responses.\n  bool text_output = 8 [json_name = \"text_output\"];\n  // True when the model accepts image inputs.\n  bool image_input = 9 [json_name = \"image_input\"];\n  // True when the model accepts video inputs.\n  bool video_input = 10 [json_name = \"video_input\"];\n  // True when the model invokes video generation through tools.\n  bool video_via_tools = 11 [json_name = \"video_via_tools\"];\n  // True when the model accepts audio inputs.\n  bool audio_input = 12 [json_name = \"audio_input\"];\n  // True when the model supports full duplex audio sessions.\n  bool audio_duplex = 13 [json_name = \"audio_duplex\"];\n  // True when the model generates images.\n  bool image_generation = 14 [json_name = \"image_generation\"];\n  // True when the model generates videos.\n  bool video_generation = 15 [json_name = \"video_generation\"];\n  // True when the model supports structured tool calling.\n  bool tool_calling = 16 [json_name = \"tool_calling\"];\n  // True when the model accepts reference video inputs.\n  bool video_in = 17 [json_name = \"video_in\"];\n  // True when consented character motion transfer or character replacement is supported.\n  bool video_edit = 18 [json_name = \"video_edit\"];\n  // True when consented character motion transfer is supported.\n  bool motion_transfer = 19 [json_name = \"motion_transfer\"];\n  // True when consented character replacement is supported.\n  bool character_swap = 20 [json_name = \"character_swap\"];\n}\n\n// Public model record summary included in capability responses.\nmessage CapabilityModelSummary {\n  // Public Eigna model identifier.\n  string id = 1 [json_name = \"id\"];\n  // Human-readable Eigna display name.\n  string name = 2 [json_name = \"name\"];\n  // Vertical domain slug such as coding, legal, finance, or security.\n  string business = 3 [json_name = \"business\"];\n  // Variant label within the domain.\n  string variant = 4 [json_name = \"variant\"];\n  // Lifecycle status of the model record.\n  string status = 5 [json_name = \"status\"];\n  // Serving readiness: ready or not_ready.\n  string readiness = 6 [json_name = \"readiness\"];\n  // Model kind classification.\n  optional string kind = 7 [json_name = \"kind\"];\n  // Active model version label such as v1 or v2.\n  optional string version = 8 [json_name = \"version\"];\n  // Computed eligibility for cross-organization sharing.\n  optional bool can_share = 9 [json_name = \"can_share\"];\n  // Supported capability flags.\n  optional ModelCapabilities capabilities = 10 [json_name = \"capabilities\"];\n}\n\n// Request for GET /v1/capabilities.\nmessage GetCapabilitiesRequest {}\n\n// Organization-scoped capability registry response for GET /v1/capabilities.\nmessage GetCapabilitiesResponse {\n  // Capability registry revision date in YYYY-MM-DD format.\n  string version = 1 [json_name = \"version\"];\n  // Benchmark entries for models entitled to the authenticated organization.\n  repeated CapabilityEntry entries = 2 [json_name = \"entries\"];\n  // Expert definitions available to the authenticated organization.\n  repeated ExpertSummary experts = 3 [json_name = \"experts\"];\n  // Entitled public model records for the authenticated organization.\n  repeated CapabilityModelSummary models = 4 [json_name = \"models\"];\n}\n\n// Request for GET /v1/usage.\nmessage GetUsageRequest {}\n\n// Organization usage totals returned by GET /v1/usage.\nmessage GetUsageResponse {\n  // Object discriminator: usage.summary.\n  string object = 1 [json_name = \"object\"];\n  // Total metered inference and media requests.\n  uint64 requests = 2 [json_name = \"requests\"];\n  // Requests whose token counts could not be finalized.\n  uint64 unknown_requests = 3 [json_name = \"unknown_requests\"];\n  // Total metered prompt tokens.\n  uint64 prompt_tokens = 4 [json_name = \"prompt_tokens\"];\n  // Total metered completion tokens.\n  uint64 completion_tokens = 5 [json_name = \"completion_tokens\"];\n  // Total metered tokens (prompt_tokens + completion_tokens).\n  uint64 total_tokens = 6 [json_name = \"total_tokens\"];\n  // Metered media generation requests when present.\n  optional uint64 media_requests = 7 [json_name = \"media_requests\"];\n  // Metered generated images when present.\n  optional uint64 images = 8 [json_name = \"images\"];\n  // Metered generated video seconds when present.\n  optional uint64 video_seconds = 9 [json_name = \"video_seconds\"];\n}\n\n// Request for GET /v1/cost.\nmessage GetCostRequest {}\n\n// Cost summary returned by GET /v1/cost.\nmessage GetCostResponse {\n  // Object discriminator: cost.summary.\n  string object = 1 [json_name = \"object\"];\n  // ISO-4217 currency code (USD).\n  string currency = 2 [json_name = \"currency\"];\n  // Total observed cost in USD when receipts are complete.\n  optional double cost_usd = 3 [json_name = \"cost_usd\"];\n  // Total billed charge in USD when receipts are complete.\n  optional double charge_usd = 4 [json_name = \"charge_usd\"];\n  // Accounting completeness status such as incomplete or complete.\n  string status = 5 [json_name = \"status\"];\n  // Status reason code such as missing_receipts.\n  string reason = 6 [json_name = \"reason\"];\n  // Total requests included in the summary.\n  uint64 requests = 7 [json_name = \"requests\"];\n  // Requests lacking authoritative cost receipts.\n  uint64 unknown_cost_requests = 8 [json_name = \"unknown_cost_requests\"];\n  // Total tokens with verified metering.\n  uint64 known_total_tokens = 9 [json_name = \"known_total_tokens\"];\n  // Requests lacking verified token totals.\n  uint64 unknown_token_requests = 10 [json_name = \"unknown_token_requests\"];\n  // Price estimation basis such as list_price_estimate.\n  string price_basis = 11 [json_name = \"price_basis\"];\n  // Cost allocation basis when assigned.\n  optional string allocation_basis = 12 [json_name = \"allocation_basis\"];\n}\n"
     },
     {
       "id": "compute",
@@ -3998,12 +4277,13 @@
       "file": "proto/eigna/v1/inference.proto",
       "name": "inference.proto",
       "downloadUrl": "/contracts/proto/eigna/v1/inference.proto",
-      "sha256": "d5408ab7489bfd9966c2fe633d32d3c4a206e4fec0b0d81fcefe37417a545f84",
-      "bytes": 17656,
-      "lineCount": 453,
+      "sha256": "c45f19cf7550c63b62c1774abf90c2e9fc388b84fd92f048419e4aaeeb9a8407",
+      "bytes": 17802,
+      "lineCount": 456,
       "packageName": "eigna.v1",
       "imports": [
-        "eigna/v1/annotations.proto"
+        "eigna/v1/annotations.proto",
+        "eigna/v1/common.proto"
       ],
       "leadingComment": "",
       "services": [
@@ -4864,6 +5144,14 @@
               "modifier": "optional",
               "jsonName": "can_share",
               "doc": "Computed eligibility for sharing across organizations."
+            },
+            {
+              "name": "capabilities",
+              "type": "ModelCapabilities",
+              "number": 13,
+              "modifier": "optional",
+              "jsonName": "capabilities",
+              "doc": "Dynamic model capability flags."
             }
           ],
           "oneofs": []
@@ -5216,7 +5504,7 @@
           ]
         }
       ],
-      "source": "syntax = \"proto3\";\n\npackage eigna.v1;\n\nimport \"eigna/v1/annotations.proto\";\n\n// Function call payload emitted by an assistant message during tool invocation.\nmessage ChatToolCallFunction {\n  // Tool function name.\n  string name = 1 [json_name = \"name\"];\n  // JSON-encoded argument object.\n  string arguments = 2 [json_name = \"arguments\"];\n}\n\n// Tool invocation record attached to an assistant chat message.\nmessage ChatToolCall {\n  // Unique tool call identifier.\n  string id = 1 [json_name = \"id\"];\n  // Tool call type, currently \"function\".\n  string type = 2 [json_name = \"type\"];\n  // Invoked function name and serialized JSON arguments.\n  ChatToolCallFunction function = 3 [json_name = \"function\"];\n}\n\n// Chat message exchanged in /v1/chat/completions and /v1/responses.\nmessage ChatMessage {\n  // Participant role: system, user, assistant, or tool.\n  string role = 1 [json_name = \"role\"];\n  // Text content of the message.\n  string content = 2 [json_name = \"content\"];\n  // Tool call identifier when role is tool.\n  optional string tool_call_id = 3 [json_name = \"tool_call_id\"];\n  // Assistant tool invocations when the model requests tool execution.\n  repeated ChatToolCall tool_calls = 4 [json_name = \"tool_calls\"];\n  // Filtered reasoning trace returned when reasoning_effort is low, medium, or high.\n  optional string reasoning_content = 5 [json_name = \"reasoning_content\"];\n}\n\n// Streaming behavior options for chat completions.\nmessage StreamOptions {\n  // Include final token usage on the closing streaming chunk.\n  bool include_usage = 1 [json_name = \"include_usage\"];\n}\n\n// Output formatting constraint for chat completions.\nmessage ResponseFormat {\n  // Format type such as text or json_object.\n  string type = 1 [json_name = \"type\"];\n}\n\n// Callable function definition supplied in chat tool declarations.\nmessage ChatFunctionDefinition {\n  // Function name exposed to the model.\n  string name = 1 [json_name = \"name\"];\n  // Human description of what the function does.\n  optional string description = 2 [json_name = \"description\"];\n  // JSON-encoded parameter schema string.\n  optional string parameters_json = 3 [json_name = \"parameters_json\"];\n}\n\n// Tool definition supplied to /v1/chat/completions.\nmessage ChatTool {\n  // Tool type, currently \"function\".\n  string type = 1 [json_name = \"type\"];\n  // Function metadata and parameter schema.\n  ChatFunctionDefinition function = 2 [json_name = \"function\"];\n}\n\n// Token accounting returned by chat completion endpoints.\nmessage TokenUsage {\n  // Number of prompt tokens consumed.\n  uint64 prompt_tokens = 1 [json_name = \"prompt_tokens\"];\n  // Number of completion tokens generated.\n  uint64 completion_tokens = 2 [json_name = \"completion_tokens\"];\n  // Total tokens billed (prompt_tokens + completion_tokens).\n  uint64 total_tokens = 3 [json_name = \"total_tokens\"];\n}\n\n// Single completion candidate returned in a chat completion response.\nmessage ChatCompletionChoice {\n  // Zero-based candidate index.\n  uint32 index = 1 [json_name = \"index\"];\n  // Generated assistant message.\n  ChatMessage message = 2 [json_name = \"message\"];\n  // Stop reason such as stop, length, or tool_calls.\n  optional string finish_reason = 3 [json_name = \"finish_reason\"];\n}\n\n// Request body for POST /v1/chat/completions.\nmessage CreateChatCompletionRequest {\n  // Public Eigna model ID or canonical eigna:// URI (for example eigna://org/<org>/model/<id>).\n  string model = 1 [json_name = \"model\"];\n  // Ordered conversation messages.\n  repeated ChatMessage messages = 2 [json_name = \"messages\"];\n  // Enable Server-Sent Events streaming when true.\n  optional bool stream = 3 [json_name = \"stream\"];\n  // Optional streaming configuration.\n  optional StreamOptions stream_options = 4 [json_name = \"stream_options\"];\n  // Sampling temperature in [0, 2].\n  optional double temperature = 5 [json_name = \"temperature\"];\n  // Nucleus sampling probability threshold.\n  optional double top_p = 6 [json_name = \"top_p\"];\n  // Maximum number of generated tokens.\n  optional uint64 max_tokens = 7 [json_name = \"max_tokens\"];\n  // Minimum number of generated tokens.\n  optional uint64 min_tokens = 8 [json_name = \"min_tokens\"];\n  // Alternate maximum completion token bound.\n  optional uint64 max_completion_tokens = 9 [json_name = \"max_completion_tokens\"];\n  // Optional stop sequences.\n  repeated string stop = 10 [json_name = \"stop\"];\n  // Optional deterministic sampling seed.\n  optional int64 seed = 11 [json_name = \"seed\"];\n  // Number of completion choices to generate.\n  optional uint32 n = 12 [json_name = \"n\"];\n  // Presence penalty in [-2, 2].\n  optional double presence_penalty = 13 [json_name = \"presence_penalty\"];\n  // Frequency penalty in [-2, 2].\n  optional double frequency_penalty = 14 [json_name = \"frequency_penalty\"];\n  // Optional reasoning trace budget: none, low, medium, or high.\n  optional string reasoning_effort = 15 [json_name = \"reasoning_effort\"];\n  // Optional output format constraint.\n  optional ResponseFormat response_format = 16 [json_name = \"response_format\"];\n  // Optional callable tool definitions.\n  repeated ChatTool tools = 17 [json_name = \"tools\"];\n  // Tool selection policy such as auto or none.\n  optional string tool_choice = 18 [json_name = \"tool_choice\"];\n  // Allow parallel tool calls when supported.\n  optional bool parallel_tool_calls = 19 [json_name = \"parallel_tool_calls\"];\n  // Return token log probabilities when supported.\n  optional bool logprobs = 20 [json_name = \"logprobs\"];\n  // Number of top log probabilities per token.\n  optional uint32 top_logprobs = 21 [json_name = \"top_logprobs\"];\n  // Enable organization-scoped RAG context injection when true.\n  optional bool rag_enabled = 22 [json_name = \"rag_enabled\"];\n}\n\n// Response body for non-streaming POST /v1/chat/completions.\nmessage CreateChatCompletionResponse {\n  // Gateway completion identifier.\n  string id = 1 [json_name = \"id\"];\n  // Object discriminator: chat.completion.\n  string object = 2 [json_name = \"object\"];\n  // Unix creation timestamp in seconds.\n  uint64 created = 3 [json_name = \"created\"];\n  // Public Eigna model identifier that produced the answer.\n  string model = 4 [json_name = \"model\"];\n  // Generated completion choices.\n  repeated ChatCompletionChoice choices = 5 [json_name = \"choices\"];\n  // Token usage accounting when available.\n  optional TokenUsage usage = 6 [json_name = \"usage\"];\n  // Server-assigned completion identifier for feedback submission when capture is enabled.\n  optional string completion_id = 7 [json_name = \"completion_id\"];\n  // Server-assigned model version tag for feedback submission when capture is enabled.\n  optional string model_version = 8 [json_name = \"model_version\"];\n}\n\n// Text segment inside a /v1/responses output item.\nmessage ResponseContentPart {\n  // Content part type such as output_text.\n  string type = 1 [json_name = \"type\"];\n  // Rendered assistant text.\n  string text = 2 [json_name = \"text\"];\n}\n\n// Output item returned by POST /v1/responses.\nmessage ResponseOutputItem {\n  // Output item identifier.\n  string id = 1 [json_name = \"id\"];\n  // Output item type such as message.\n  string type = 2 [json_name = \"type\"];\n  // Output item status such as completed.\n  string status = 3 [json_name = \"status\"];\n  // Participant role such as assistant.\n  string role = 4 [json_name = \"role\"];\n  // Content parts belonging to this output item.\n  repeated ResponseContentPart content = 5 [json_name = \"content\"];\n}\n\n// Token usage reported on POST /v1/responses.\nmessage ResponseUsage {\n  // Input token count.\n  uint64 input_tokens = 1 [json_name = \"input_tokens\"];\n  // Output token count.\n  uint64 output_tokens = 2 [json_name = \"output_tokens\"];\n  // Total token count.\n  uint64 total_tokens = 3 [json_name = \"total_tokens\"];\n}\n\n// Request body for POST /v1/responses.\nmessage CreateResponseRequest {\n  // Public Eigna model ID or canonical eigna:// URI.\n  string model = 1 [json_name = \"model\"];\n  // Prompt text sent to the model.\n  string input = 2 [json_name = \"input\"];\n  // Request streaming response frames when supported.\n  optional bool stream = 3 [json_name = \"stream\"];\n}\n\n// Response body for POST /v1/responses.\nmessage CreateResponseResponse {\n  // Gateway response identifier.\n  string id = 1 [json_name = \"id\"];\n  // Object discriminator: response.\n  string object = 2 [json_name = \"object\"];\n  // Unix creation timestamp in seconds.\n  uint64 created_at = 3 [json_name = \"created_at\"];\n  // Lifecycle status: completed, in_progress, failed, or incomplete.\n  string status = 4 [json_name = \"status\"];\n  // Public Eigna model identifier that served the response.\n  string model = 5 [json_name = \"model\"];\n  // Ordered output items produced by the model.\n  repeated ResponseOutputItem output = 6 [json_name = \"output\"];\n  // Token usage accounting when available.\n  optional ResponseUsage usage = 7 [json_name = \"usage\"];\n}\n\n// Public model summary entry returned by GET /v1/models.\nmessage ModelSummary {\n  // Public Eigna model identifier.\n  string id = 1 [json_name = \"id\"];\n  // Object discriminator: model.\n  string object = 2 [json_name = \"object\"];\n  // Unix creation timestamp in seconds.\n  uint64 created = 3 [json_name = \"created\"];\n  // Owning organization identifier.\n  string owned_by = 4 [json_name = \"owned_by\"];\n  // Current serving readiness: ready or not_ready.\n  optional string readiness = 5 [json_name = \"readiness\"];\n  // Missing serving prerequisites when readiness is not_ready.\n  repeated string missing = 6 [json_name = \"missing\"];\n  // Human-readable Eigna display name.\n  optional string name = 7 [json_name = \"name\"];\n  // Vertical domain slug such as coding, legal, or finance.\n  optional string business = 8 [json_name = \"business\"];\n  // Variant identifier within the vertical domain.\n  optional string variant = 9 [json_name = \"variant\"];\n  // Model kind classification.\n  optional string kind = 10 [json_name = \"kind\"];\n  // Active model version label.\n  optional string version = 11 [json_name = \"version\"];\n  // Computed eligibility for sharing across organizations.\n  optional bool can_share = 12 [json_name = \"can_share\"];\n}\n\n// Request for GET /v1/models.\nmessage ListModelsRequest {}\n\n// Response for GET /v1/models.\nmessage ListModelsResponse {\n  // Object discriminator: list.\n  string object = 1 [json_name = \"object\"];\n  // Models entitled to the authenticated organization.\n  repeated ModelSummary data = 2 [json_name = \"data\"];\n}\n\n// Single embedding vector item returned by POST /v1/embeddings.\nmessage EmbeddingItem {\n  // Object discriminator: embedding.\n  string object = 1 [json_name = \"object\"];\n  // Zero-based index matching the input sequence.\n  uint32 index = 2 [json_name = \"index\"];\n  // Dense floating-point embedding vector.\n  repeated double embedding = 3 [json_name = \"embedding\"];\n}\n\n// Token usage reported by POST /v1/embeddings.\nmessage EmbeddingUsage {\n  // Input tokens processed.\n  uint64 prompt_tokens = 1 [json_name = \"prompt_tokens\"];\n  // Total tokens processed.\n  uint64 total_tokens = 2 [json_name = \"total_tokens\"];\n}\n\n// Request body for POST /v1/embeddings.\nmessage CreateEmbeddingRequest {\n  // Public Eigna embedding model identifier (eigna-embed).\n  string model = 1 [json_name = \"model\"];\n  // Non-empty input texts to embed.\n  repeated string input = 2 [json_name = \"input\"];\n  // Encoding format, currently \"float\".\n  optional string encoding_format = 3 [json_name = \"encoding_format\"];\n}\n\n// Response body for POST /v1/embeddings.\nmessage CreateEmbeddingResponse {\n  // Object discriminator: list.\n  string object = 1 [json_name = \"object\"];\n  // Generated embedding vectors ordered by input index.\n  repeated EmbeddingItem data = 2 [json_name = \"data\"];\n  // Public Eigna embedding model identifier.\n  string model = 3 [json_name = \"model\"];\n  // Token accounting for the embedding call.\n  EmbeddingUsage usage = 4 [json_name = \"usage\"];\n}\n\n// Single relevance-scored document returned by POST /v1/rerank.\nmessage RerankResult {\n  // Zero-based index into the submitted documents list.\n  uint32 index = 1 [json_name = \"index\"];\n  // Relevance score assigned by the reranker.\n  double relevance_score = 2 [json_name = \"relevance_score\"];\n}\n\n// Request body for POST /v1/rerank.\nmessage RerankRequest {\n  // Public Eigna reranker identifier (eigna-rerank).\n  string model = 1 [json_name = \"model\"];\n  // Query text to score candidate documents against.\n  string query = 2 [json_name = \"query\"];\n  // Candidate passages to rank.\n  repeated string documents = 3 [json_name = \"documents\"];\n  // Maximum number of top-ranked results to return.\n  optional uint32 top_n = 4 [json_name = \"top_n\"];\n}\n\n// Response body for POST /v1/rerank.\nmessage RerankResponse {\n  // Public Eigna reranker identifier.\n  string model = 1 [json_name = \"model\"];\n  // Ranked results ordered by descending relevance_score.\n  repeated RerankResult results = 2 [json_name = \"results\"];\n}\n\n// Binary rating recorded for completion feedback.\nenum FeedbackRating {\n  // Unspecified rating.\n  FEEDBACK_RATING_UNSPECIFIED = 0;\n  // Positive rating.\n  FEEDBACK_RATING_LIKE = 1;\n  // Negative rating.\n  FEEDBACK_RATING_DISLIKE = 2;\n}\n\n// Request body for POST /v1/feedback.\nmessage SubmitFeedbackRequest {\n  // Server-issued completion identifier from a captured chat completion.\n  string completion_id = 1 [json_name = \"completion_id\"];\n  // Server-issued model version tag from the same completion.\n  string model_version = 2 [json_name = \"model_version\"];\n  // User rating: like or dislike.\n  FeedbackRating rating = 3 [json_name = \"rating\"];\n  // Explicit consent flag allowing use in organization model training.\n  bool training_consent = 4 [json_name = \"training_consent\"];\n  // Optional rationale up to 2000 characters.\n  optional string reason = 5 [json_name = \"reason\"];\n  // Optional corrected assistant answer up to 16384 characters.\n  optional string corrected_answer = 6 [json_name = \"corrected_answer\"];\n}\n\n// Response body for POST /v1/feedback.\nmessage SubmitFeedbackResponse {\n  // Accepted completion identifier.\n  string completion_id = 1 [json_name = \"completion_id\"];\n  // Persisted rating value.\n  FeedbackRating rating = 2 [json_name = \"rating\"];\n  // Persisted training consent flag.\n  bool training_consent = 3 [json_name = \"training_consent\"];\n}\n\n// Public inference, embedding, reranking, model discovery, and feedback service.\nservice InferenceService {\n  // Execute a chat completion using an entitled Eigna model with optional SSE streaming.\n  rpc CreateChatCompletion(CreateChatCompletionRequest) returns (CreateChatCompletionResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/chat/completions\"\n      operation_id: \"createChatCompletion\"\n      summary: \"Create chat completion\"\n      description: \"Runs chat inference on an entitled Eigna model or canonical eigna:// model URI. Supports standard JSON replies and Server-Sent Events streaming when stream is true.\"\n      tag: \"Inference\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      streaming: true\n      success_status: 200\n    };\n  }\n\n  // Execute a structured response generation request with optional streaming.\n  rpc CreateResponse(CreateResponseRequest) returns (CreateResponseResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/responses\"\n      operation_id: \"createResponse\"\n      summary: \"Create response\"\n      description: \"Generates a structured response payload from an entitled Eigna model.\"\n      tag: \"Inference\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      streaming: true\n      success_status: 200\n    };\n  }\n\n  // List Eigna models entitled to the authenticated organization.\n  rpc ListModels(ListModelsRequest) returns (ListModelsResponse) {\n    option (http) = {\n      method: \"GET\"\n      path: \"/v1/models\"\n      operation_id: \"listModels\"\n      summary: \"List entitled models\"\n      description: \"Returns the public Eigna models that the authenticated organization is entitled to call, including readiness metadata.\"\n      tag: \"Models\"\n      auth: \"bearer_or_pq\"\n      success_status: 200\n    };\n  }\n\n  // Generate dense vector embeddings for input text.\n  rpc CreateEmbedding(CreateEmbeddingRequest) returns (CreateEmbeddingResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/embeddings\"\n      operation_id: \"createEmbedding\"\n      summary: \"Create embeddings\"\n      description: \"Computes dense vector embeddings through the public eigna-embed model.\"\n      tag: \"Inference\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      success_status: 200\n    };\n  }\n\n  // Rerank candidate documents against a query string.\n  rpc Rerank(RerankRequest) returns (RerankResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/rerank\"\n      operation_id: \"rerankDocuments\"\n      summary: \"Rerank documents\"\n      description: \"Scores candidate passages for relevance against a query using the public eigna-rerank model.\"\n      tag: \"Inference\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      success_status: 200\n    };\n  }\n\n  // Submit explicit user feedback and optional training consent for a captured completion.\n  rpc SubmitFeedback(SubmitFeedbackRequest) returns (SubmitFeedbackResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/feedback\"\n      operation_id: \"submitFeedback\"\n      summary: \"Submit completion feedback\"\n      description: \"Records user rating, optional correction, and explicit training consent bound to a server-captured completion.\"\n      tag: \"Feedback\"\n      auth: \"session\"\n      content_type: \"application/json\"\n      success_status: 201\n    };\n  }\n}\n"
+      "source": "syntax = \"proto3\";\n\npackage eigna.v1;\n\nimport \"eigna/v1/annotations.proto\";\nimport \"eigna/v1/common.proto\";\n\n// Function call payload emitted by an assistant message during tool invocation.\nmessage ChatToolCallFunction {\n  // Tool function name.\n  string name = 1 [json_name = \"name\"];\n  // JSON-encoded argument object.\n  string arguments = 2 [json_name = \"arguments\"];\n}\n\n// Tool invocation record attached to an assistant chat message.\nmessage ChatToolCall {\n  // Unique tool call identifier.\n  string id = 1 [json_name = \"id\"];\n  // Tool call type, currently \"function\".\n  string type = 2 [json_name = \"type\"];\n  // Invoked function name and serialized JSON arguments.\n  ChatToolCallFunction function = 3 [json_name = \"function\"];\n}\n\n// Chat message exchanged in /v1/chat/completions and /v1/responses.\nmessage ChatMessage {\n  // Participant role: system, user, assistant, or tool.\n  string role = 1 [json_name = \"role\"];\n  // Text content of the message.\n  string content = 2 [json_name = \"content\"];\n  // Tool call identifier when role is tool.\n  optional string tool_call_id = 3 [json_name = \"tool_call_id\"];\n  // Assistant tool invocations when the model requests tool execution.\n  repeated ChatToolCall tool_calls = 4 [json_name = \"tool_calls\"];\n  // Filtered reasoning trace returned when reasoning_effort is low, medium, or high.\n  optional string reasoning_content = 5 [json_name = \"reasoning_content\"];\n}\n\n// Streaming behavior options for chat completions.\nmessage StreamOptions {\n  // Include final token usage on the closing streaming chunk.\n  bool include_usage = 1 [json_name = \"include_usage\"];\n}\n\n// Output formatting constraint for chat completions.\nmessage ResponseFormat {\n  // Format type such as text or json_object.\n  string type = 1 [json_name = \"type\"];\n}\n\n// Callable function definition supplied in chat tool declarations.\nmessage ChatFunctionDefinition {\n  // Function name exposed to the model.\n  string name = 1 [json_name = \"name\"];\n  // Human description of what the function does.\n  optional string description = 2 [json_name = \"description\"];\n  // JSON-encoded parameter schema string.\n  optional string parameters_json = 3 [json_name = \"parameters_json\"];\n}\n\n// Tool definition supplied to /v1/chat/completions.\nmessage ChatTool {\n  // Tool type, currently \"function\".\n  string type = 1 [json_name = \"type\"];\n  // Function metadata and parameter schema.\n  ChatFunctionDefinition function = 2 [json_name = \"function\"];\n}\n\n// Token accounting returned by chat completion endpoints.\nmessage TokenUsage {\n  // Number of prompt tokens consumed.\n  uint64 prompt_tokens = 1 [json_name = \"prompt_tokens\"];\n  // Number of completion tokens generated.\n  uint64 completion_tokens = 2 [json_name = \"completion_tokens\"];\n  // Total tokens billed (prompt_tokens + completion_tokens).\n  uint64 total_tokens = 3 [json_name = \"total_tokens\"];\n}\n\n// Single completion candidate returned in a chat completion response.\nmessage ChatCompletionChoice {\n  // Zero-based candidate index.\n  uint32 index = 1 [json_name = \"index\"];\n  // Generated assistant message.\n  ChatMessage message = 2 [json_name = \"message\"];\n  // Stop reason such as stop, length, or tool_calls.\n  optional string finish_reason = 3 [json_name = \"finish_reason\"];\n}\n\n// Request body for POST /v1/chat/completions.\nmessage CreateChatCompletionRequest {\n  // Public Eigna model ID or canonical eigna:// URI (for example eigna://org/<org>/model/<id>).\n  string model = 1 [json_name = \"model\"];\n  // Ordered conversation messages.\n  repeated ChatMessage messages = 2 [json_name = \"messages\"];\n  // Enable Server-Sent Events streaming when true.\n  optional bool stream = 3 [json_name = \"stream\"];\n  // Optional streaming configuration.\n  optional StreamOptions stream_options = 4 [json_name = \"stream_options\"];\n  // Sampling temperature in [0, 2].\n  optional double temperature = 5 [json_name = \"temperature\"];\n  // Nucleus sampling probability threshold.\n  optional double top_p = 6 [json_name = \"top_p\"];\n  // Maximum number of generated tokens.\n  optional uint64 max_tokens = 7 [json_name = \"max_tokens\"];\n  // Minimum number of generated tokens.\n  optional uint64 min_tokens = 8 [json_name = \"min_tokens\"];\n  // Alternate maximum completion token bound.\n  optional uint64 max_completion_tokens = 9 [json_name = \"max_completion_tokens\"];\n  // Optional stop sequences.\n  repeated string stop = 10 [json_name = \"stop\"];\n  // Optional deterministic sampling seed.\n  optional int64 seed = 11 [json_name = \"seed\"];\n  // Number of completion choices to generate.\n  optional uint32 n = 12 [json_name = \"n\"];\n  // Presence penalty in [-2, 2].\n  optional double presence_penalty = 13 [json_name = \"presence_penalty\"];\n  // Frequency penalty in [-2, 2].\n  optional double frequency_penalty = 14 [json_name = \"frequency_penalty\"];\n  // Optional reasoning trace budget: none, low, medium, or high.\n  optional string reasoning_effort = 15 [json_name = \"reasoning_effort\"];\n  // Optional output format constraint.\n  optional ResponseFormat response_format = 16 [json_name = \"response_format\"];\n  // Optional callable tool definitions.\n  repeated ChatTool tools = 17 [json_name = \"tools\"];\n  // Tool selection policy such as auto or none.\n  optional string tool_choice = 18 [json_name = \"tool_choice\"];\n  // Allow parallel tool calls when supported.\n  optional bool parallel_tool_calls = 19 [json_name = \"parallel_tool_calls\"];\n  // Return token log probabilities when supported.\n  optional bool logprobs = 20 [json_name = \"logprobs\"];\n  // Number of top log probabilities per token.\n  optional uint32 top_logprobs = 21 [json_name = \"top_logprobs\"];\n  // Enable organization-scoped RAG context injection when true.\n  optional bool rag_enabled = 22 [json_name = \"rag_enabled\"];\n}\n\n// Response body for non-streaming POST /v1/chat/completions.\nmessage CreateChatCompletionResponse {\n  // Gateway completion identifier.\n  string id = 1 [json_name = \"id\"];\n  // Object discriminator: chat.completion.\n  string object = 2 [json_name = \"object\"];\n  // Unix creation timestamp in seconds.\n  uint64 created = 3 [json_name = \"created\"];\n  // Public Eigna model identifier that produced the answer.\n  string model = 4 [json_name = \"model\"];\n  // Generated completion choices.\n  repeated ChatCompletionChoice choices = 5 [json_name = \"choices\"];\n  // Token usage accounting when available.\n  optional TokenUsage usage = 6 [json_name = \"usage\"];\n  // Server-assigned completion identifier for feedback submission when capture is enabled.\n  optional string completion_id = 7 [json_name = \"completion_id\"];\n  // Server-assigned model version tag for feedback submission when capture is enabled.\n  optional string model_version = 8 [json_name = \"model_version\"];\n}\n\n// Text segment inside a /v1/responses output item.\nmessage ResponseContentPart {\n  // Content part type such as output_text.\n  string type = 1 [json_name = \"type\"];\n  // Rendered assistant text.\n  string text = 2 [json_name = \"text\"];\n}\n\n// Output item returned by POST /v1/responses.\nmessage ResponseOutputItem {\n  // Output item identifier.\n  string id = 1 [json_name = \"id\"];\n  // Output item type such as message.\n  string type = 2 [json_name = \"type\"];\n  // Output item status such as completed.\n  string status = 3 [json_name = \"status\"];\n  // Participant role such as assistant.\n  string role = 4 [json_name = \"role\"];\n  // Content parts belonging to this output item.\n  repeated ResponseContentPart content = 5 [json_name = \"content\"];\n}\n\n// Token usage reported on POST /v1/responses.\nmessage ResponseUsage {\n  // Input token count.\n  uint64 input_tokens = 1 [json_name = \"input_tokens\"];\n  // Output token count.\n  uint64 output_tokens = 2 [json_name = \"output_tokens\"];\n  // Total token count.\n  uint64 total_tokens = 3 [json_name = \"total_tokens\"];\n}\n\n// Request body for POST /v1/responses.\nmessage CreateResponseRequest {\n  // Public Eigna model ID or canonical eigna:// URI.\n  string model = 1 [json_name = \"model\"];\n  // Prompt text sent to the model.\n  string input = 2 [json_name = \"input\"];\n  // Request streaming response frames when supported.\n  optional bool stream = 3 [json_name = \"stream\"];\n}\n\n// Response body for POST /v1/responses.\nmessage CreateResponseResponse {\n  // Gateway response identifier.\n  string id = 1 [json_name = \"id\"];\n  // Object discriminator: response.\n  string object = 2 [json_name = \"object\"];\n  // Unix creation timestamp in seconds.\n  uint64 created_at = 3 [json_name = \"created_at\"];\n  // Lifecycle status: completed, in_progress, failed, or incomplete.\n  string status = 4 [json_name = \"status\"];\n  // Public Eigna model identifier that served the response.\n  string model = 5 [json_name = \"model\"];\n  // Ordered output items produced by the model.\n  repeated ResponseOutputItem output = 6 [json_name = \"output\"];\n  // Token usage accounting when available.\n  optional ResponseUsage usage = 7 [json_name = \"usage\"];\n}\n\n// Public model summary entry returned by GET /v1/models.\nmessage ModelSummary {\n  // Public Eigna model identifier.\n  string id = 1 [json_name = \"id\"];\n  // Object discriminator: model.\n  string object = 2 [json_name = \"object\"];\n  // Unix creation timestamp in seconds.\n  uint64 created = 3 [json_name = \"created\"];\n  // Owning organization identifier.\n  string owned_by = 4 [json_name = \"owned_by\"];\n  // Current serving readiness: ready or not_ready.\n  optional string readiness = 5 [json_name = \"readiness\"];\n  // Missing serving prerequisites when readiness is not_ready.\n  repeated string missing = 6 [json_name = \"missing\"];\n  // Human-readable Eigna display name.\n  optional string name = 7 [json_name = \"name\"];\n  // Vertical domain slug such as coding, legal, or finance.\n  optional string business = 8 [json_name = \"business\"];\n  // Variant identifier within the vertical domain.\n  optional string variant = 9 [json_name = \"variant\"];\n  // Model kind classification.\n  optional string kind = 10 [json_name = \"kind\"];\n  // Active model version label.\n  optional string version = 11 [json_name = \"version\"];\n  // Computed eligibility for sharing across organizations.\n  optional bool can_share = 12 [json_name = \"can_share\"];\n  // Dynamic model capability flags.\n  optional ModelCapabilities capabilities = 13 [json_name = \"capabilities\"];\n}\n\n// Request for GET /v1/models.\nmessage ListModelsRequest {}\n\n// Response for GET /v1/models.\nmessage ListModelsResponse {\n  // Object discriminator: list.\n  string object = 1 [json_name = \"object\"];\n  // Models entitled to the authenticated organization.\n  repeated ModelSummary data = 2 [json_name = \"data\"];\n}\n\n// Single embedding vector item returned by POST /v1/embeddings.\nmessage EmbeddingItem {\n  // Object discriminator: embedding.\n  string object = 1 [json_name = \"object\"];\n  // Zero-based index matching the input sequence.\n  uint32 index = 2 [json_name = \"index\"];\n  // Dense floating-point embedding vector.\n  repeated double embedding = 3 [json_name = \"embedding\"];\n}\n\n// Token usage reported by POST /v1/embeddings.\nmessage EmbeddingUsage {\n  // Input tokens processed.\n  uint64 prompt_tokens = 1 [json_name = \"prompt_tokens\"];\n  // Total tokens processed.\n  uint64 total_tokens = 2 [json_name = \"total_tokens\"];\n}\n\n// Request body for POST /v1/embeddings.\nmessage CreateEmbeddingRequest {\n  // Public Eigna embedding model identifier (eigna-embed).\n  string model = 1 [json_name = \"model\"];\n  // Non-empty input texts to embed.\n  repeated string input = 2 [json_name = \"input\"];\n  // Encoding format, currently \"float\".\n  optional string encoding_format = 3 [json_name = \"encoding_format\"];\n}\n\n// Response body for POST /v1/embeddings.\nmessage CreateEmbeddingResponse {\n  // Object discriminator: list.\n  string object = 1 [json_name = \"object\"];\n  // Generated embedding vectors ordered by input index.\n  repeated EmbeddingItem data = 2 [json_name = \"data\"];\n  // Public Eigna embedding model identifier.\n  string model = 3 [json_name = \"model\"];\n  // Token accounting for the embedding call.\n  EmbeddingUsage usage = 4 [json_name = \"usage\"];\n}\n\n// Single relevance-scored document returned by POST /v1/rerank.\nmessage RerankResult {\n  // Zero-based index into the submitted documents list.\n  uint32 index = 1 [json_name = \"index\"];\n  // Relevance score assigned by the reranker.\n  double relevance_score = 2 [json_name = \"relevance_score\"];\n}\n\n// Request body for POST /v1/rerank.\nmessage RerankRequest {\n  // Public Eigna reranker identifier (eigna-rerank).\n  string model = 1 [json_name = \"model\"];\n  // Query text to score candidate documents against.\n  string query = 2 [json_name = \"query\"];\n  // Candidate passages to rank.\n  repeated string documents = 3 [json_name = \"documents\"];\n  // Maximum number of top-ranked results to return.\n  optional uint32 top_n = 4 [json_name = \"top_n\"];\n}\n\n// Response body for POST /v1/rerank.\nmessage RerankResponse {\n  // Public Eigna reranker identifier.\n  string model = 1 [json_name = \"model\"];\n  // Ranked results ordered by descending relevance_score.\n  repeated RerankResult results = 2 [json_name = \"results\"];\n}\n\n// Binary rating recorded for completion feedback.\nenum FeedbackRating {\n  // Unspecified rating.\n  FEEDBACK_RATING_UNSPECIFIED = 0;\n  // Positive rating.\n  FEEDBACK_RATING_LIKE = 1;\n  // Negative rating.\n  FEEDBACK_RATING_DISLIKE = 2;\n}\n\n// Request body for POST /v1/feedback.\nmessage SubmitFeedbackRequest {\n  // Server-issued completion identifier from a captured chat completion.\n  string completion_id = 1 [json_name = \"completion_id\"];\n  // Server-issued model version tag from the same completion.\n  string model_version = 2 [json_name = \"model_version\"];\n  // User rating: like or dislike.\n  FeedbackRating rating = 3 [json_name = \"rating\"];\n  // Explicit consent flag allowing use in organization model training.\n  bool training_consent = 4 [json_name = \"training_consent\"];\n  // Optional rationale up to 2000 characters.\n  optional string reason = 5 [json_name = \"reason\"];\n  // Optional corrected assistant answer up to 16384 characters.\n  optional string corrected_answer = 6 [json_name = \"corrected_answer\"];\n}\n\n// Response body for POST /v1/feedback.\nmessage SubmitFeedbackResponse {\n  // Accepted completion identifier.\n  string completion_id = 1 [json_name = \"completion_id\"];\n  // Persisted rating value.\n  FeedbackRating rating = 2 [json_name = \"rating\"];\n  // Persisted training consent flag.\n  bool training_consent = 3 [json_name = \"training_consent\"];\n}\n\n// Public inference, embedding, reranking, model discovery, and feedback service.\nservice InferenceService {\n  // Execute a chat completion using an entitled Eigna model with optional SSE streaming.\n  rpc CreateChatCompletion(CreateChatCompletionRequest) returns (CreateChatCompletionResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/chat/completions\"\n      operation_id: \"createChatCompletion\"\n      summary: \"Create chat completion\"\n      description: \"Runs chat inference on an entitled Eigna model or canonical eigna:// model URI. Supports standard JSON replies and Server-Sent Events streaming when stream is true.\"\n      tag: \"Inference\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      streaming: true\n      success_status: 200\n    };\n  }\n\n  // Execute a structured response generation request with optional streaming.\n  rpc CreateResponse(CreateResponseRequest) returns (CreateResponseResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/responses\"\n      operation_id: \"createResponse\"\n      summary: \"Create response\"\n      description: \"Generates a structured response payload from an entitled Eigna model.\"\n      tag: \"Inference\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      streaming: true\n      success_status: 200\n    };\n  }\n\n  // List Eigna models entitled to the authenticated organization.\n  rpc ListModels(ListModelsRequest) returns (ListModelsResponse) {\n    option (http) = {\n      method: \"GET\"\n      path: \"/v1/models\"\n      operation_id: \"listModels\"\n      summary: \"List entitled models\"\n      description: \"Returns the public Eigna models that the authenticated organization is entitled to call, including readiness metadata.\"\n      tag: \"Models\"\n      auth: \"bearer_or_pq\"\n      success_status: 200\n    };\n  }\n\n  // Generate dense vector embeddings for input text.\n  rpc CreateEmbedding(CreateEmbeddingRequest) returns (CreateEmbeddingResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/embeddings\"\n      operation_id: \"createEmbedding\"\n      summary: \"Create embeddings\"\n      description: \"Computes dense vector embeddings through the public eigna-embed model.\"\n      tag: \"Inference\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      success_status: 200\n    };\n  }\n\n  // Rerank candidate documents against a query string.\n  rpc Rerank(RerankRequest) returns (RerankResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/rerank\"\n      operation_id: \"rerankDocuments\"\n      summary: \"Rerank documents\"\n      description: \"Scores candidate passages for relevance against a query using the public eigna-rerank model.\"\n      tag: \"Inference\"\n      auth: \"bearer_or_pq\"\n      content_type: \"application/json\"\n      success_status: 200\n    };\n  }\n\n  // Submit explicit user feedback and optional training consent for a captured completion.\n  rpc SubmitFeedback(SubmitFeedbackRequest) returns (SubmitFeedbackResponse) {\n    option (http) = {\n      method: \"POST\"\n      path: \"/v1/feedback\"\n      operation_id: \"submitFeedback\"\n      summary: \"Submit completion feedback\"\n      description: \"Records user rating, optional correction, and explicit training consent bound to a server-captured completion.\"\n      tag: \"Feedback\"\n      auth: \"session\"\n      content_type: \"application/json\"\n      success_status: 201\n    };\n  }\n}\n"
     },
     {
       "id": "mcp",

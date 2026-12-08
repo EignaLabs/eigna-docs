@@ -5,6 +5,7 @@ import { SearchPalette } from "@/components/layout/SearchPalette";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopNav } from "@/components/layout/TopNav";
 import { ArchitecturePage } from "@/pages/ArchitecturePage";
+import { PLATFORM_GUIDE_PATHS, PlatformGuidesPage } from "@/pages/PlatformGuidesPage";
 import { ProtobufPage } from "@/pages/ProtobufPage";
 import { RestApiPage } from "@/pages/RestApiPage";
 import { SdksPage } from "@/pages/SdksPage";
@@ -90,7 +91,9 @@ export function App() {
 
         <main className="min-w-0 flex-1 py-8 lg:py-10 lg:pl-10">
           <div className="mx-auto max-w-4xl">
-            {activeTab === "architecture" ? (
+            {activeTab === "architecture" && PLATFORM_GUIDE_PATHS.has(pathname) ? (
+              <PlatformGuidesPage pathname={pathname} onNavigate={navigate} />
+            ) : activeTab === "architecture" ? (
               <ArchitecturePage pathname={pathname} onNavigate={navigate} />
             ) : activeTab === "security" ? (
               <SecurityPage pathname={pathname} />
@@ -116,6 +119,9 @@ export function App() {
               </a>
               <a href="https://app.eigna.ai" target="_blank" rel="noreferrer" className="hover:text-ink">
                 app.eigna.ai
+              </a>
+              <a href="https://bots.eigna.ai" target="_blank" rel="noreferrer" className="hover:text-ink">
+                bots.eigna.ai
               </a>
               <a href="https://github.com/EignaLabs" target="_blank" rel="noreferrer" className="hover:text-ink">
                 GitHub

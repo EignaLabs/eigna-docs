@@ -130,6 +130,34 @@ message ModelCapabilities {
   bool rerank = 5 [json_name = "rerank"];
   // True when speech transcription is supported.
   bool audio_transcription = 6 [json_name = "audio_transcription"];
+  // True when the model accepts text inputs.
+  bool text_input = 7 [json_name = "text_input"];
+  // True when the model generates text responses.
+  bool text_output = 8 [json_name = "text_output"];
+  // True when the model accepts image inputs.
+  bool image_input = 9 [json_name = "image_input"];
+  // True when the model accepts video inputs.
+  bool video_input = 10 [json_name = "video_input"];
+  // True when the model invokes video generation through tools.
+  bool video_via_tools = 11 [json_name = "video_via_tools"];
+  // True when the model accepts audio inputs.
+  bool audio_input = 12 [json_name = "audio_input"];
+  // True when the model supports full duplex audio sessions.
+  bool audio_duplex = 13 [json_name = "audio_duplex"];
+  // True when the model generates images.
+  bool image_generation = 14 [json_name = "image_generation"];
+  // True when the model generates videos.
+  bool video_generation = 15 [json_name = "video_generation"];
+  // True when the model supports structured tool calling.
+  bool tool_calling = 16 [json_name = "tool_calling"];
+  // True when the model accepts reference video inputs.
+  bool video_in = 17 [json_name = "video_in"];
+  // True when consented character motion transfer or character replacement is supported.
+  bool video_edit = 18 [json_name = "video_edit"];
+  // True when consented character motion transfer is supported.
+  bool motion_transfer = 19 [json_name = "motion_transfer"];
+  // True when consented character replacement is supported.
+  bool character_swap = 20 [json_name = "character_swap"];
 }
 
 // Public model record summary included in capability responses.

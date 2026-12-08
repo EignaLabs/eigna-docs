@@ -56,11 +56,11 @@ message GeneratedImage {
 
 // Request body for POST /v1/images/generations.
 message CreateImageGenerationRequest {
-  // Public media model identifier (media).
-  string model = 1 [json_name = "model"];
+  // Public media model identifier (defaults to media).
+  optional string model = 1 [json_name = "model"];
   // Image prompt up to 2000 characters.
   string prompt = 2 [json_name = "prompt"];
-  // Output resolution; currently "1024x1024".
+  // Output resolution: 1024x1024, 768x768, 1024x1792, 1792x1024, 720x1280, or 1280x720 (defaults to 1024x1024).
   optional string size = 3 [json_name = "size"];
   // Number of images to generate; currently 1.
   optional uint32 n = 4 [json_name = "n"];
@@ -78,35 +78,79 @@ message CreateImageGenerationResponse {
 
 // Request body for POST /v1/videos.
 message CreateVideoGenerationRequest {
-  // Public media model identifier (media).
-  string model = 1 [json_name = "model"];
-  // Video prompt up to 2000 characters.
-  string prompt = 2 [json_name = "prompt"];
-  // Output resolution; currently "832x480".
+  // Public media model identifier (defaults to media).
+  optional string model = 1 [json_name = "model"];
+  // Video prompt up to 2000 characters (optional when reference_video_b64 is supplied).
+  optional string prompt = 2 [json_name = "prompt"];
+  // Output resolution: 832x480, 480x832, 1280x720, 720x1280, 1024x1024, or 768x768 (defaults to 832x480).
   optional string size = 3 [json_name = "size"];
-  // Clip duration in seconds; currently 1.
+  // Clip duration in seconds (1 to 10; defaults to 3).
   optional uint32 seconds = 4 [json_name = "seconds"];
   // Response encoding format; currently "b64_json".
   optional string response_format = 5 [json_name = "response_format"];
+  // Optional base64-encoded reference image for image-to-video or character reference (up to 8 MB).
+  optional string reference_image_b64 = 6 [json_name = "reference_image_b64"];
+  // Optional base64-encoded driving video (MP4/MOV or WebM/MKV, up to 32 MiB decoded).
+  optional string reference_video_b64 = 7 [json_name = "reference_video_b64"];
+  // Optional generation mode: auto, t2v, i2v, animate, or replace.
+  optional string mode = 8 [json_name = "mode"];
+  // Explicit performer consent confirmation required for animate, replace, or reference_video_b64 requests.
+  optional bool consent_confirmed = 9 [json_name = "consent_confirmed"];
+  // Preserve driving video audio track in animate and replace modes (defaults to true).
+  optional bool keep_audio = 10 [json_name = "keep_audio"];
 }
 
-// Response body for POST /v1/videos.
+// Response body for POST /v1/videos (200 completed or 202 queued/in_progress).
 message CreateVideoGenerationResponse {
   // Generated video identifier.
   string id = 1 [json_name = "id"];
   // Object discriminator: video.
   string object = 2 [json_name = "object"];
-  // Completion status: completed.
+  // Job status: queued, in_progress, or completed.
   string status = 3 [json_name = "status"];
   // Rendered clip length in seconds.
   uint32 seconds = 4 [json_name = "seconds"];
-  // Rendered video resolution (832x480).
+  // Rendered video resolution.
   string size = 5 [json_name = "size"];
-  // Base64-encoded MP4 video bytes.
-  string b64_json = 6 [json_name = "b64_json"];
+  // Base64-encoded MP4 video bytes when status is completed.
+  optional string b64_json = 6 [json_name = "b64_json"];
+  // Completion percentage from 0 to 100 when queued or in progress.
+  optional uint32 progress = 7 [json_name = "progress"];
+  // Public media model identifier that handled the request.
+  optional string model = 8 [json_name = "model"];
 }
 
-// Metered speech transcription, image generation, and short video generation service.
+// Path and query parameters for GET /v1/videos/{id}.
+message GetVideoGenerationRequest {
+  // Video job identifier returned by POST /v1/videos.
+  string id = 1 [json_name = "id"];
+  // Optional public media model identifier (defaults to media).
+  optional string model = 2 [json_name = "model"];
+}
+
+// Response body for GET /v1/videos/{id}.
+message GetVideoGenerationResponse {
+  // Generated video identifier.
+  string id = 1 [json_name = "id"];
+  // Object discriminator: video.
+  string object = 2 [json_name = "object"];
+  // Job status: queued, in_progress, completed, or failed.
+  string status = 3 [json_name = "status"];
+  // Completion percentage from 0 to 100 when available.
+  optional uint32 progress = 4 [json_name = "progress"];
+  // Rendered clip length in seconds when available.
+  optional uint32 seconds = 5 [json_name = "seconds"];
+  // Rendered video resolution when available.
+  optional string size = 6 [json_name = "size"];
+  // Public media model identifier that handled the request.
+  optional string model = 7 [json_name = "model"];
+  // Base64-encoded MP4 video bytes when status is completed.
+  optional string b64_json = 8 [json_name = "b64_json"];
+  // Sanitized error code when status is failed.
+  optional string error = 9 [json_name = "error"];
+}
+
+// Metered speech transcription, image generation, and video generation service.
 service AudioMediaService {
   // Transcribe spoken audio through Eigna-hosted speech models with server-enforced metering.
   rpc CreateTranscription(CreateTranscriptionRequest) returns (CreateTranscriptionResponse) {
@@ -130,7 +174,7 @@ service AudioMediaService {
       path: "/v1/images/generations"
       operation_id: "createImageGeneration"
       summary: "Generate image"
-      description: "Generates a 1024x1024 PNG image encoded as b64_json without logging prompt contents."
+      description: "Generates a PNG image encoded as b64_json without logging prompt contents."
       tag: "Audio & Media"
       auth: "bearer_or_pq"
       content_type: "application/json"
@@ -138,14 +182,29 @@ service AudioMediaService {
     };
   }
 
-  // Generate a short video clip using the organization's entitled media model.
+  // Generate a video clip using the organization's entitled media model.
   rpc CreateVideoGeneration(CreateVideoGenerationRequest) returns (CreateVideoGenerationResponse) {
     option (http) = {
       method: "POST"
       path: "/v1/videos"
       operation_id: "createVideoGeneration"
       summary: "Generate video"
-      description: "Generates a short 832x480 MP4 clip encoded as b64_json without logging prompt contents."
+      description: "Generates an MP4 video clip encoded as b64_json (200 completed or 202 queued) without logging prompt contents."
+      tag: "Audio & Media"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Fetch the status or completed clip of an asynchronous video generation job.
+  rpc GetVideoGeneration(GetVideoGenerationRequest) returns (GetVideoGenerationResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/videos/{id}"
+      operation_id: "getVideoGeneration"
+      summary: "Get video generation status"
+      description: "Returns the current status, progress, or completed MP4 clip for a video generation job."
       tag: "Audio & Media"
       auth: "bearer_or_pq"
       content_type: "application/json"

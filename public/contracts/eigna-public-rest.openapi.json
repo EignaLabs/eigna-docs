@@ -2229,7 +2229,7 @@
       "post": {
         "operationId": "createImageGeneration",
         "summary": "Generate image",
-        "description": "Generates a 1024x1024 PNG image encoded as b64_json without logging prompt contents.",
+        "description": "Generates a PNG image encoded as b64_json without logging prompt contents.",
         "tags": [
           "Audio & Media"
         ],
@@ -3381,7 +3381,7 @@
       "post": {
         "operationId": "createVideoGeneration",
         "summary": "Generate video",
-        "description": "Generates a short 832x480 MP4 clip encoded as b64_json without logging prompt contents.",
+        "description": "Generates an MP4 video clip encoded as b64_json (200 completed or 202 queued) without logging prompt contents.",
         "tags": [
           "Audio & Media"
         ],
@@ -3446,7 +3446,7 @@
           }
         },
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -3455,6 +3455,106 @@
             }
           }
         }
+      }
+    },
+    "/v1/videos/{id}": {
+      "get": {
+        "operationId": "getVideoGeneration",
+        "summary": "Get video generation status",
+        "description": "Returns the current status, progress, or completed MP4 clip for a video generation job.",
+        "tags": [
+          "Audio & Media"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "PqPopAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVideoGenerationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request payload or parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated principal lacks entitlement or cross-tenant access was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource was not found in the authenticated organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backing service or model serving capacity is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Video job identifier returned by POST /v1/videos."
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional public media model identifier (defaults to media)."
+          }
+        ]
       }
     }
   },
@@ -4447,7 +4547,7 @@
         "properties": {
           "model": {
             "type": "string",
-            "description": "Public media model identifier (media)."
+            "description": "Public media model identifier (defaults to media)."
           },
           "prompt": {
             "type": "string",
@@ -4455,7 +4555,7 @@
           },
           "size": {
             "type": "string",
-            "description": "Output resolution; currently \"1024x1024\"."
+            "description": "Output resolution: 1024x1024, 768x768, 1024x1792, 1792x1024, 720x1280, or 1280x720 (defaults to 1024x1024)."
           },
           "n": {
             "type": "integer",
@@ -4469,7 +4569,6 @@
           }
         },
         "required": [
-          "model",
           "prompt"
         ],
         "description": "Request body for POST /v1/images/generations."
@@ -4657,31 +4756,47 @@
         "properties": {
           "model": {
             "type": "string",
-            "description": "Public media model identifier (media)."
+            "description": "Public media model identifier (defaults to media)."
           },
           "prompt": {
             "type": "string",
-            "description": "Video prompt up to 2000 characters."
+            "description": "Video prompt up to 2000 characters (optional when reference_video_b64 is supplied)."
           },
           "size": {
             "type": "string",
-            "description": "Output resolution; currently \"832x480\"."
+            "description": "Output resolution: 832x480, 480x832, 1280x720, 720x1280, 1024x1024, or 768x768 (defaults to 832x480)."
           },
           "seconds": {
             "type": "integer",
             "format": "int32",
             "minimum": 0,
-            "description": "Clip duration in seconds; currently 1."
+            "description": "Clip duration in seconds (1 to 10; defaults to 3)."
           },
           "response_format": {
             "type": "string",
             "description": "Response encoding format; currently \"b64_json\"."
+          },
+          "reference_image_b64": {
+            "type": "string",
+            "description": "Optional base64-encoded reference image for image-to-video or character reference (up to 8 MB)."
+          },
+          "reference_video_b64": {
+            "type": "string",
+            "description": "Optional base64-encoded driving video (MP4/MOV or WebM/MKV, up to 32 MiB decoded)."
+          },
+          "mode": {
+            "type": "string",
+            "description": "Optional generation mode: auto, t2v, i2v, animate, or replace."
+          },
+          "consent_confirmed": {
+            "type": "boolean",
+            "description": "Explicit performer consent confirmation required for animate, replace, or reference_video_b64 requests."
+          },
+          "keep_audio": {
+            "type": "boolean",
+            "description": "Preserve driving video audio track in animate and replace modes (defaults to true)."
           }
         },
-        "required": [
-          "model",
-          "prompt"
-        ],
         "description": "Request body for POST /v1/videos."
       },
       "CreateVideoGenerationResponse": {
@@ -4698,7 +4813,7 @@
           },
           "status": {
             "type": "string",
-            "description": "Completion status: completed."
+            "description": "Job status: queued, in_progress, or completed."
           },
           "seconds": {
             "type": "integer",
@@ -4708,11 +4823,21 @@
           },
           "size": {
             "type": "string",
-            "description": "Rendered video resolution (832x480)."
+            "description": "Rendered video resolution."
           },
           "b64_json": {
             "type": "string",
-            "description": "Base64-encoded MP4 video bytes."
+            "description": "Base64-encoded MP4 video bytes when status is completed."
+          },
+          "progress": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "Completion percentage from 0 to 100 when queued or in progress."
+          },
+          "model": {
+            "type": "string",
+            "description": "Public media model identifier that handled the request."
           }
         },
         "required": [
@@ -4720,10 +4845,9 @@
           "object",
           "status",
           "seconds",
-          "size",
-          "b64_json"
+          "size"
         ],
-        "description": "Response body for POST /v1/videos."
+        "description": "Response body for POST /v1/videos (200 completed or 202 queued/in_progress)."
       },
       "DeleteDeviceRequest": {
         "type": "object",
@@ -5958,6 +6082,76 @@
         ],
         "description": "Response body for GET /v1/vault/records/{record_id}."
       },
+      "GetVideoGenerationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Video job identifier returned by POST /v1/videos."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional public media model identifier (defaults to media)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "description": "Path and query parameters for GET /v1/videos/{id}."
+      },
+      "GetVideoGenerationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Generated video identifier."
+          },
+          "object": {
+            "type": "string",
+            "description": "Object discriminator: video."
+          },
+          "status": {
+            "type": "string",
+            "description": "Job status: queued, in_progress, completed, or failed."
+          },
+          "progress": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "Completion percentage from 0 to 100 when available."
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "Rendered clip length in seconds when available."
+          },
+          "size": {
+            "type": "string",
+            "description": "Rendered video resolution when available."
+          },
+          "model": {
+            "type": "string",
+            "description": "Public media model identifier that handled the request."
+          },
+          "b64_json": {
+            "type": "string",
+            "description": "Base64-encoded MP4 video bytes when status is completed."
+          },
+          "error": {
+            "type": "string",
+            "description": "Sanitized error code when status is failed."
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "status"
+        ],
+        "description": "Response body for GET /v1/videos/{id}."
+      },
       "GrantSelector": {
         "type": "object",
         "additionalProperties": false,
@@ -6924,6 +7118,62 @@
           "audio_transcription": {
             "type": "boolean",
             "description": "True when speech transcription is supported."
+          },
+          "text_input": {
+            "type": "boolean",
+            "description": "True when the model accepts text inputs."
+          },
+          "text_output": {
+            "type": "boolean",
+            "description": "True when the model generates text responses."
+          },
+          "image_input": {
+            "type": "boolean",
+            "description": "True when the model accepts image inputs."
+          },
+          "video_input": {
+            "type": "boolean",
+            "description": "True when the model accepts video inputs."
+          },
+          "video_via_tools": {
+            "type": "boolean",
+            "description": "True when the model invokes video generation through tools."
+          },
+          "audio_input": {
+            "type": "boolean",
+            "description": "True when the model accepts audio inputs."
+          },
+          "audio_duplex": {
+            "type": "boolean",
+            "description": "True when the model supports full duplex audio sessions."
+          },
+          "image_generation": {
+            "type": "boolean",
+            "description": "True when the model generates images."
+          },
+          "video_generation": {
+            "type": "boolean",
+            "description": "True when the model generates videos."
+          },
+          "tool_calling": {
+            "type": "boolean",
+            "description": "True when the model supports structured tool calling."
+          },
+          "video_in": {
+            "type": "boolean",
+            "description": "True when the model accepts reference video inputs."
+          },
+          "video_edit": {
+            "type": "boolean",
+            "description": "True when consented character motion transfer or character replacement is supported."
+          },
+          "motion_transfer": {
+            "type": "boolean",
+            "description": "True when consented character motion transfer is supported."
+          },
+          "character_swap": {
+            "type": "boolean",
+            "description": "True when consented character replacement is supported."
           }
         },
         "required": [
@@ -6932,7 +7182,21 @@
           "video",
           "embedding",
           "rerank",
-          "audio_transcription"
+          "audio_transcription",
+          "text_input",
+          "text_output",
+          "image_input",
+          "video_input",
+          "video_via_tools",
+          "audio_input",
+          "audio_duplex",
+          "image_generation",
+          "video_generation",
+          "tool_calling",
+          "video_in",
+          "video_edit",
+          "motion_transfer",
+          "character_swap"
         ],
         "description": "Supported capability flags for a public model record."
       },
@@ -6992,6 +7256,14 @@
           "can_share": {
             "type": "boolean",
             "description": "Computed eligibility for sharing across organizations."
+          },
+          "capabilities": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelCapabilities"
+              }
+            ],
+            "description": "Dynamic model capability flags."
           }
         },
         "required": [

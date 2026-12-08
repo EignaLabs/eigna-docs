@@ -133,3 +133,42 @@ test("Interactive architecture figures are compiled as React TSX components with
     assert.ok(code.includes("ef-inspector") && code.includes("ef-tabs"), `${name}.tsx must include tabs and inspector`);
   }
 });
+
+test("Platform guides, safety ablation, and /rest route alias are wired in routes and pages", () => {
+  const routesSrc = readFileSync(join(ROOT, "src", "lib", "routes.ts"), "utf8");
+  const appSrc = readFileSync(join(ROOT, "src", "App.tsx"), "utf8");
+  const platformSrc = readFileSync(join(ROOT, "src", "pages", "PlatformGuidesPage.tsx"), "utf8");
+  const securitySrc = readFileSync(join(ROOT, "src", "pages", "SecurityPage.tsx"), "utf8");
+
+  const expectedRoutes = [
+    "/getting-started",
+    "/architecture/specialist-models",
+    "/architecture/cloud-bots",
+    "/architecture/plans",
+    "/security/safety-ablation",
+  ];
+  for (const route of expectedRoutes) {
+    assert.ok(routesSrc.includes(`"${route}"`), `Missing route in src/lib/routes.ts: ${route}`);
+  }
+  assert.ok(routesSrc.includes('p === "/rest"'), "Missing /rest route alias in src/lib/routes.ts");
+  assert.ok(appSrc.includes("PlatformGuidesPage"), "App.tsx must render PlatformGuidesPage");
+  assert.ok(platformSrc.includes("X-Eigna-Direct-Specialist: 1"), "Specialist guide must document X-Eigna-Direct-Specialist: 1");
+  assert.ok(platformSrc.includes("Orchestrator Bot"), "Getting Started guide must document Orchestrator Bot");
+  assert.ok(securitySrc.includes('"/security/safety-ablation"'), "SecurityPage.tsx must render /security/safety-ablation");
+});
+
+test("TSX prose hygiene: zero double-dash prose separators in documentation pages", () => {
+  const hits = [];
+  for (const file of files) {
+    if (extname(file) !== ".tsx") continue;
+    const rel = relative(ROOT, file);
+    if (!rel.startsWith("src/pages/")) continue;
+    const lines = readFileSync(file, "utf8").split("\n");
+    lines.forEach((line, idx) => {
+      if (/\s--\s/.test(line)) {
+        hits.push(`${rel}:${idx + 1}: contains prose "--": ${line.trim()}`);
+      }
+    });
+  }
+  assert.deepEqual(hits, [], `Prose double-dash violations found in TSX pages:\n${hits.join("\n")}`);
+});

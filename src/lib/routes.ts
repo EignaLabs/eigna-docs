@@ -25,7 +25,7 @@ export function normalizePathname(raw: string): string {
 export function resolveTopTab(pathname: string): TopTabId {
   const p = normalizePathname(pathname);
   if (p.startsWith("/security")) return "security";
-  if (p.startsWith("/api-reference")) return "rest";
+  if (p.startsWith("/api-reference") || p === "/rest" || p.startsWith("/rest/")) return "rest";
   if (p.startsWith("/websockets")) return "websockets";
   if (p.startsWith("/protobuf")) return "protobuf";
   if (p.startsWith("/sdks")) return "sdks";
@@ -51,7 +51,16 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
         title: "Overview",
         items: [
           { label: "Introduction", href: "/" },
+          { label: "Getting Started", href: "/getting-started" },
           { label: "System Architecture", href: "/architecture/overview" },
+        ],
+      },
+      {
+        title: "Platform & Models",
+        items: [
+          { label: "Specialist Models & Eigna Base", href: "/architecture/specialist-models" },
+          { label: "Cloud Bots & Device Sync", href: "/architecture/cloud-bots" },
+          { label: "Plans & Dedicated Compute", href: "/architecture/plans" },
         ],
       },
       {
@@ -72,6 +81,7 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
           { label: "Post-Quantum (eigna://)", href: "/security/post-quantum" },
           { label: "Zero-Knowledge Vaults", href: "/security/zero-knowledge-vault" },
           { label: "Privacy Firewall", href: "/security/privacy-firewall" },
+          { label: "Weight-Space Safety Ablation", href: "/security/safety-ablation" },
         ],
       },
     ];
@@ -178,6 +188,38 @@ export function getSearchIndex(): SearchItem[] {
       keywords: "introduction architecture overview eigna bots private models",
     },
     {
+      id: "page-getting-started",
+      title: "Getting Started & Invites",
+      subtitle: "Accepting invites, SSO on app.eigna.ai, Eigna Bots Desktop/Mobile, workspaces, Orchestrator Bot",
+      category: "Page",
+      path: "/getting-started",
+      keywords: "getting started quickstart invite sso onboarding app.eigna.ai bots.eigna.ai workspace orchestrator bot",
+    },
+    {
+      id: "page-specialists",
+      title: "Specialist Models & Eigna Base Router",
+      subtitle: "Always-on Eigna Base, digital pathology, radiology, legal, coding, voice, video, X-Eigna-Direct-Specialist",
+      category: "Page",
+      path: "/architecture/specialist-models",
+      keywords: "eigna base router specialist pathology histopathology radiology legal coding voice video direct specialist header clinical decision support",
+    },
+    {
+      id: "page-cloud-bots",
+      title: "Cloud Bots & Encrypted Cross-Device Sync",
+      subtitle: "Isolated Linux microVMs per Bot, auto-cleanup, local-only cyber enforcement, Desktop/Mobile sync",
+      category: "Page",
+      path: "/architecture/cloud-bots",
+      keywords: "cloud bots microvm linux browser terminal workspace auto cleanup offensive cybersecurity local only encrypted sync desktop mobile",
+    },
+    {
+      id: "page-plans",
+      title: "Plans, Dedicated Compute & Model Ownership",
+      subtitle: "Flat-Bill EUR subscriptions (€0.00/token), dedicated single-tenant GPUs, Unlimited weight downloads",
+      category: "Page",
+      path: "/architecture/plans",
+      keywords: "plans pricing flat bill eur free local pro enterprise dedicated gpu single tenant unlimited weight downloads",
+    },
+    {
       id: "page-arch",
       title: "System Architecture Overview",
       subtitle: "Three isolated protocol rails: eigna://, ACP, and MCP #plugins",
@@ -224,6 +266,14 @@ export function getSearchIndex(): SearchItem[] {
       category: "Page",
       path: "/security/privacy-firewall",
       keywords: "privacy firewall redaction masking fail closed external harness",
+    },
+    {
+      id: "page-safety-ablation",
+      title: "Weight-Space Safety Ablation",
+      subtitle: "Mandatory default weight-space ablation, permanent CBRN removal, verified restricted domains",
+      category: "Page",
+      path: "/security/safety-ablation",
+      keywords: "safety ablation weight space cbrn weapons offensive cybersecurity biomedicine fail closed gate",
     },
     {
       id: "page-rest",

@@ -404,11 +404,18 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
         <div className="flex flex-wrap gap-2.5 pt-1">
           <button
             type="button"
-            onClick={() => onNavigate("/api-reference")}
+            onClick={() => onNavigate("/getting-started")}
             className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90 cursor-pointer"
           >
-            <span>Explore REST API</span>
+            <span>Getting Started</span>
             <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate("/api-reference")}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hairline bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-hairline-strong cursor-pointer"
+          >
+            <span>Explore REST API</span>
           </button>
           <button
             type="button"
@@ -422,10 +429,51 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
             onClick={() => onNavigate("/protobuf")}
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hairline bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-hairline-strong cursor-pointer"
           >
-            <span>Download Protobuf Contracts</span>
+            <span>Protobuf Contracts</span>
           </button>
         </div>
       </header>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold tracking-tight text-ink">Platform &amp; Onboarding Guides</h2>
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          {[
+            {
+              title: "Getting Started & Invites",
+              desc: "Accept an organization invite, sign in with SSO on app.eigna.ai, install Eigna Bots Desktop and Mobile, switch workspaces, and start with the immutable Orchestrator Bot.",
+              href: "/getting-started",
+            },
+            {
+              title: "Specialist Models & Eigna Base",
+              desc: "Always-on Eigna Base routes naturally across digital pathology, radiology, legal, coding, voice, and video specialists while preserving measurements verbatim.",
+              href: "/architecture/specialist-models",
+            },
+            {
+              title: "Cloud Bots & Encrypted Sync",
+              desc: "One isolated Linux microVM per Cloud Bot with interactive browser, terminal, and /workspace, automatic cleanup on delete, and zero-knowledge Desktop/Mobile sync.",
+              href: "/architecture/cloud-bots",
+            },
+            {
+              title: "Safety Ablation & Flat-Bill Plans",
+              desc: "Mandatory weight-space safety ablation (CBRN permanently ablated), Flat-Bill EUR plans at €0.00/token on Eigna models, and dedicated single-tenant GPUs.",
+              href: "/architecture/plans",
+            },
+          ].map((item) => (
+            <button
+              key={item.href}
+              type="button"
+              onClick={() => onNavigate(item.href)}
+              className="group flex flex-col items-start gap-1.5 rounded-2xl border border-hairline bg-surface p-5 text-left transition-colors hover:border-hairline-strong cursor-pointer"
+            >
+              <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+                <span>{item.title}</span>
+                <ArrowRight className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+              </h3>
+              <p className="text-xs leading-relaxed text-ink-secondary">{item.desc}</p>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section className="space-y-3">
         <p className="text-sm leading-relaxed text-ink-secondary">

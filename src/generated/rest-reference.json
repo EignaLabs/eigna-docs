@@ -25,9 +25,9 @@
     }
   },
   "stats": {
-    "pathCount": 33,
-    "operationCount": 41,
-    "schemaCount": 143,
+    "pathCount": 34,
+    "operationCount": 42,
+    "schemaCount": 145,
     "tagCount": 11
   },
   "schemas": {
@@ -1379,10 +1379,10 @@
       "properties": [
         {
           "name": "model",
-          "required": true,
+          "required": false,
           "schema": {
             "type": "string",
-            "description": "Public media model identifier (media)."
+            "description": "Public media model identifier (defaults to media)."
           }
         },
         {
@@ -1398,7 +1398,7 @@
           "required": false,
           "schema": {
             "type": "string",
-            "description": "Output resolution; currently \"1024x1024\"."
+            "description": "Output resolution: 1024x1024, 768x768, 1024x1792, 1792x1024, 720x1280, or 1280x720 (defaults to 1024x1024)."
           }
         },
         {
@@ -1666,18 +1666,18 @@
       "properties": [
         {
           "name": "model",
-          "required": true,
+          "required": false,
           "schema": {
             "type": "string",
-            "description": "Public media model identifier (media)."
+            "description": "Public media model identifier (defaults to media)."
           }
         },
         {
           "name": "prompt",
-          "required": true,
+          "required": false,
           "schema": {
             "type": "string",
-            "description": "Video prompt up to 2000 characters."
+            "description": "Video prompt up to 2000 characters (optional when reference_video_b64 is supplied)."
           }
         },
         {
@@ -1685,7 +1685,7 @@
           "required": false,
           "schema": {
             "type": "string",
-            "description": "Output resolution; currently \"832x480\"."
+            "description": "Output resolution: 832x480, 480x832, 1280x720, 720x1280, 1024x1024, or 768x768 (defaults to 832x480)."
           }
         },
         {
@@ -1694,7 +1694,7 @@
           "schema": {
             "type": "integer",
             "format": "int32",
-            "description": "Clip duration in seconds; currently 1.",
+            "description": "Clip duration in seconds (1 to 10; defaults to 3).",
             "minimum": 0
           }
         },
@@ -1705,12 +1705,52 @@
             "type": "string",
             "description": "Response encoding format; currently \"b64_json\"."
           }
+        },
+        {
+          "name": "reference_image_b64",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Optional base64-encoded reference image for image-to-video or character reference (up to 8 MB)."
+          }
+        },
+        {
+          "name": "reference_video_b64",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Optional base64-encoded driving video (MP4/MOV or WebM/MKV, up to 32 MiB decoded)."
+          }
+        },
+        {
+          "name": "mode",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Optional generation mode: auto, t2v, i2v, animate, or replace."
+          }
+        },
+        {
+          "name": "consent_confirmed",
+          "required": false,
+          "schema": {
+            "type": "boolean",
+            "description": "Explicit performer consent confirmation required for animate, replace, or reference_video_b64 requests."
+          }
+        },
+        {
+          "name": "keep_audio",
+          "required": false,
+          "schema": {
+            "type": "boolean",
+            "description": "Preserve driving video audio track in animate and replace modes (defaults to true)."
+          }
         }
       ]
     },
     "CreateVideoGenerationResponse": {
       "type": "object",
-      "description": "Response body for POST /v1/videos.",
+      "description": "Response body for POST /v1/videos (200 completed or 202 queued/in_progress).",
       "properties": [
         {
           "name": "id",
@@ -1733,7 +1773,7 @@
           "required": true,
           "schema": {
             "type": "string",
-            "description": "Completion status: completed."
+            "description": "Job status: queued, in_progress, or completed."
           }
         },
         {
@@ -1751,15 +1791,33 @@
           "required": true,
           "schema": {
             "type": "string",
-            "description": "Rendered video resolution (832x480)."
+            "description": "Rendered video resolution."
           }
         },
         {
           "name": "b64_json",
-          "required": true,
+          "required": false,
           "schema": {
             "type": "string",
-            "description": "Base64-encoded MP4 video bytes."
+            "description": "Base64-encoded MP4 video bytes when status is completed."
+          }
+        },
+        {
+          "name": "progress",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Completion percentage from 0 to 100 when queued or in progress.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "model",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Public media model identifier that handled the request."
           }
         }
       ]
@@ -3423,6 +3481,110 @@
         }
       ]
     },
+    "GetVideoGenerationRequest": {
+      "type": "object",
+      "description": "Path and query parameters for GET /v1/videos/{id}.",
+      "properties": [
+        {
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Video job identifier returned by POST /v1/videos."
+          }
+        },
+        {
+          "name": "model",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Optional public media model identifier (defaults to media)."
+          }
+        }
+      ]
+    },
+    "GetVideoGenerationResponse": {
+      "type": "object",
+      "description": "Response body for GET /v1/videos/{id}.",
+      "properties": [
+        {
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Generated video identifier."
+          }
+        },
+        {
+          "name": "object",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Object discriminator: video."
+          }
+        },
+        {
+          "name": "status",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Job status: queued, in_progress, completed, or failed."
+          }
+        },
+        {
+          "name": "progress",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Completion percentage from 0 to 100 when available.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "seconds",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rendered clip length in seconds when available.",
+            "minimum": 0
+          }
+        },
+        {
+          "name": "size",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Rendered video resolution when available."
+          }
+        },
+        {
+          "name": "model",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Public media model identifier that handled the request."
+          }
+        },
+        {
+          "name": "b64_json",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Base64-encoded MP4 video bytes when status is completed."
+          }
+        },
+        {
+          "name": "error",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "Sanitized error code when status is failed."
+          }
+        }
+      ]
+    },
     "GrantSelector": {
       "type": "object",
       "description": "Explicit collection write grant selector.",
@@ -4717,6 +4879,118 @@
             "type": "boolean",
             "description": "True when speech transcription is supported."
           }
+        },
+        {
+          "name": "text_input",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model accepts text inputs."
+          }
+        },
+        {
+          "name": "text_output",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model generates text responses."
+          }
+        },
+        {
+          "name": "image_input",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model accepts image inputs."
+          }
+        },
+        {
+          "name": "video_input",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model accepts video inputs."
+          }
+        },
+        {
+          "name": "video_via_tools",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model invokes video generation through tools."
+          }
+        },
+        {
+          "name": "audio_input",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model accepts audio inputs."
+          }
+        },
+        {
+          "name": "audio_duplex",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model supports full duplex audio sessions."
+          }
+        },
+        {
+          "name": "image_generation",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model generates images."
+          }
+        },
+        {
+          "name": "video_generation",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model generates videos."
+          }
+        },
+        {
+          "name": "tool_calling",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model supports structured tool calling."
+          }
+        },
+        {
+          "name": "video_in",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when the model accepts reference video inputs."
+          }
+        },
+        {
+          "name": "video_edit",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when consented character motion transfer or character replacement is supported."
+          }
+        },
+        {
+          "name": "motion_transfer",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when consented character motion transfer is supported."
+          }
+        },
+        {
+          "name": "character_swap",
+          "required": true,
+          "schema": {
+            "type": "boolean",
+            "description": "True when consented character replacement is supported."
+          }
         }
       ]
     },
@@ -4823,6 +5097,15 @@
           "schema": {
             "type": "boolean",
             "description": "Computed eligibility for sharing across organizations."
+          }
+        },
+        {
+          "name": "capabilities",
+          "required": false,
+          "schema": {
+            "type": "ref",
+            "ref": "ModelCapabilities",
+            "description": "Dynamic model capability flags."
           }
         }
       ]
@@ -6547,11 +6830,12 @@
     {
       "name": "Audio & Media",
       "slug": "audio-media",
-      "count": 3,
+      "count": 4,
       "operationIds": [
         "create-transcription",
         "create-image-generation",
-        "create-video-generation"
+        "create-video-generation",
+        "get-video-generation"
       ]
     },
     {
@@ -7228,7 +7512,7 @@
       "path": "/v1/images/generations",
       "tag": "Audio & Media",
       "summary": "Generate image",
-      "description": "Generates a 1024x1024 PNG image encoded as b64_json without logging prompt contents.",
+      "description": "Generates a PNG image encoded as b64_json without logging prompt contents.",
       "security": [
         "BearerAuth",
         "PqPopAuth"
@@ -7244,7 +7528,6 @@
           "ref": "CreateImageGenerationRequest"
         },
         "example": {
-          "model": "eigna://org/acme_01/model/coding-v1",
           "prompt": "How does Eigna verify replay-safe Proof-of-Possession headers?"
         }
       },
@@ -7309,9 +7592,9 @@
         }
       ],
       "examples": {
-        "curl": "curl -X POST \"https://api.eigna.ai/v1/images/generations\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"eigna://org/acme_01/model/coding-v1\",\"prompt\":\"How does Eigna verify replay-safe Proof-of-Possession headers?\"}'",
-        "typescript": "import { EignaClient } from \"@eigna/sdk\";\n\nconst client = new EignaClient({\n  baseUrl: \"https://api.eigna.ai\",\n  apiKey: process.env.EIGNA_API_KEY!,\n});\n\nconst result = await client.createImageGeneration({\n  body: {\n    \"model\": \"eigna://org/acme_01/model/coding-v1\",\n    \"prompt\": \"How does Eigna verify replay-safe Proof-of-Possession headers?\"\n  },\n});\nconsole.log(result);",
-        "python": "import os\nfrom eigna_sdk import EignaClient\n\nclient = EignaClient(\n    base_url=\"https://api.eigna.ai\",\n    api_key=os.environ[\"EIGNA_API_KEY\"],\n)\n\nresult = client.create_image_generation(\n    body={\n      \"model\": \"eigna://org/acme_01/model/coding-v1\",\n      \"prompt\": \"How does Eigna verify replay-safe Proof-of-Possession headers?\"\n    },\n)\nprint(result)",
+        "curl": "curl -X POST \"https://api.eigna.ai/v1/images/generations\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"prompt\":\"How does Eigna verify replay-safe Proof-of-Possession headers?\"}'",
+        "typescript": "import { EignaClient } from \"@eigna/sdk\";\n\nconst client = new EignaClient({\n  baseUrl: \"https://api.eigna.ai\",\n  apiKey: process.env.EIGNA_API_KEY!,\n});\n\nconst result = await client.createImageGeneration({\n  body: {\n    \"prompt\": \"How does Eigna verify replay-safe Proof-of-Possession headers?\"\n  },\n});\nconsole.log(result);",
+        "python": "import os\nfrom eigna_sdk import EignaClient\n\nclient = EignaClient(\n    base_url=\"https://api.eigna.ai\",\n    api_key=os.environ[\"EIGNA_API_KEY\"],\n)\n\nresult = client.create_image_generation(\n    body={\n      \"prompt\": \"How does Eigna verify replay-safe Proof-of-Possession headers?\"\n    },\n)\nprint(result)",
         "rust": "use eigna_sdk::{EignaClient, proto::eigna::v1::CreateImageGenerationRequest};\n\n#[tokio::main]\nasync fn main() -> Result<(), eigna_sdk::Error> {\n    let client = EignaClient::from_env()?; // https://api.eigna.ai\n    let req = CreateImageGenerationRequest::default();\n    let resp = client.create_image_generation(&req).await?;\n    println!(\"{resp:?}\");\n    Ok(())\n}"
       }
     },
@@ -7322,14 +7605,14 @@
       "path": "/v1/videos",
       "tag": "Audio & Media",
       "summary": "Generate video",
-      "description": "Generates a short 832x480 MP4 clip encoded as b64_json without logging prompt contents.",
+      "description": "Generates an MP4 video clip encoded as b64_json (200 completed or 202 queued) without logging prompt contents.",
       "security": [
         "BearerAuth",
         "PqPopAuth"
       ],
       "parameters": [],
       "requestBody": {
-        "required": true,
+        "required": false,
         "contentTypes": [
           "application/json"
         ],
@@ -7339,7 +7622,8 @@
         },
         "example": {
           "model": "eigna://org/acme_01/model/coding-v1",
-          "prompt": "How does Eigna verify replay-safe Proof-of-Possession headers?"
+          "prompt": "How does Eigna verify replay-safe Proof-of-Possession headers?",
+          "size": "example"
         }
       },
       "responses": [
@@ -7406,10 +7690,125 @@
         }
       ],
       "examples": {
-        "curl": "curl -X POST \"https://api.eigna.ai/v1/videos\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"eigna://org/acme_01/model/coding-v1\",\"prompt\":\"How does Eigna verify replay-safe Proof-of-Possession headers?\"}'",
-        "typescript": "import { EignaClient } from \"@eigna/sdk\";\n\nconst client = new EignaClient({\n  baseUrl: \"https://api.eigna.ai\",\n  apiKey: process.env.EIGNA_API_KEY!,\n});\n\nconst result = await client.createVideoGeneration({\n  body: {\n    \"model\": \"eigna://org/acme_01/model/coding-v1\",\n    \"prompt\": \"How does Eigna verify replay-safe Proof-of-Possession headers?\"\n  },\n});\nconsole.log(result);",
-        "python": "import os\nfrom eigna_sdk import EignaClient\n\nclient = EignaClient(\n    base_url=\"https://api.eigna.ai\",\n    api_key=os.environ[\"EIGNA_API_KEY\"],\n)\n\nresult = client.create_video_generation(\n    body={\n      \"model\": \"eigna://org/acme_01/model/coding-v1\",\n      \"prompt\": \"How does Eigna verify replay-safe Proof-of-Possession headers?\"\n    },\n)\nprint(result)",
+        "curl": "curl -X POST \"https://api.eigna.ai/v1/videos\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"eigna://org/acme_01/model/coding-v1\",\"prompt\":\"How does Eigna verify replay-safe Proof-of-Possession headers?\",\"size\":\"example\"}'",
+        "typescript": "import { EignaClient } from \"@eigna/sdk\";\n\nconst client = new EignaClient({\n  baseUrl: \"https://api.eigna.ai\",\n  apiKey: process.env.EIGNA_API_KEY!,\n});\n\nconst result = await client.createVideoGeneration({\n  body: {\n    \"model\": \"eigna://org/acme_01/model/coding-v1\",\n    \"prompt\": \"How does Eigna verify replay-safe Proof-of-Possession headers?\",\n    \"size\": \"example\"\n  },\n});\nconsole.log(result);",
+        "python": "import os\nfrom eigna_sdk import EignaClient\n\nclient = EignaClient(\n    base_url=\"https://api.eigna.ai\",\n    api_key=os.environ[\"EIGNA_API_KEY\"],\n)\n\nresult = client.create_video_generation(\n    body={\n      \"model\": \"eigna://org/acme_01/model/coding-v1\",\n      \"prompt\": \"How does Eigna verify replay-safe Proof-of-Possession headers?\",\n      \"size\": \"example\"\n    },\n)\nprint(result)",
         "rust": "use eigna_sdk::{EignaClient, proto::eigna::v1::CreateVideoGenerationRequest};\n\n#[tokio::main]\nasync fn main() -> Result<(), eigna_sdk::Error> {\n    let client = EignaClient::from_env()?; // https://api.eigna.ai\n    let req = CreateVideoGenerationRequest::default();\n    let resp = client.create_video_generation(&req).await?;\n    println!(\"{resp:?}\");\n    Ok(())\n}"
+      }
+    },
+    {
+      "id": "get-video-generation",
+      "operationId": "getVideoGeneration",
+      "method": "GET",
+      "path": "/v1/videos/{id}",
+      "tag": "Audio & Media",
+      "summary": "Get video generation status",
+      "description": "Returns the current status, progress, or completed MP4 clip for a video generation job.",
+      "security": [
+        "BearerAuth",
+        "PqPopAuth"
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Video job identifier returned by POST /v1/videos.",
+          "schema": {
+            "type": "string"
+          },
+          "example": "doc_01j9rag001"
+        },
+        {
+          "name": "model",
+          "in": "query",
+          "required": false,
+          "description": "Optional public media model identifier (defaults to media).",
+          "schema": {
+            "type": "string"
+          },
+          "example": "eigna://org/acme_01/model/coding-v1"
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "Successful response.",
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "type": "ref",
+            "ref": "GetVideoGenerationResponse"
+          },
+          "example": {
+            "id": "id_01j9eigna001",
+            "object": "eigna.object",
+            "status": "ready"
+          }
+        },
+        {
+          "status": "400",
+          "description": "Invalid request payload or parameter.",
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "type": "ref",
+            "ref": "ErrorResponse"
+          }
+        },
+        {
+          "status": "401",
+          "description": "Missing or invalid credentials.",
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "type": "ref",
+            "ref": "ErrorResponse"
+          }
+        },
+        {
+          "status": "403",
+          "description": "Authenticated principal lacks entitlement or cross-tenant access was refused.",
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "type": "ref",
+            "ref": "ErrorResponse"
+          }
+        },
+        {
+          "status": "404",
+          "description": "Requested resource was not found in the authenticated organization.",
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "type": "ref",
+            "ref": "ErrorResponse"
+          }
+        },
+        {
+          "status": "503",
+          "description": "Backing service or model serving capacity is unavailable.",
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "type": "ref",
+            "ref": "ErrorResponse"
+          }
+        }
+      ],
+      "examples": {
+        "curl": "curl -X GET \"https://api.eigna.ai/v1/videos/doc_01j9rag001?model=eigna%3A%2F%2Forg%2Facme_01%2Fmodel%2Fcoding-v1\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\"",
+        "typescript": "import { EignaClient } from \"@eigna/sdk\";\n\nconst client = new EignaClient({\n  baseUrl: \"https://api.eigna.ai\",\n  apiKey: process.env.EIGNA_API_KEY!,\n});\n\nconst result = await client.getVideoGeneration({\n  id: \"doc_01j9rag001\",\n  model: \"eigna://org/acme_01/model/coding-v1\",\n});\nconsole.log(result);",
+        "python": "import os\nfrom eigna_sdk import EignaClient\n\nclient = EignaClient(\n    base_url=\"https://api.eigna.ai\",\n    api_key=os.environ[\"EIGNA_API_KEY\"],\n)\n\nresult = client.get_video_generation(\n    id=\"doc_01j9rag001\",\n    model=\"eigna://org/acme_01/model/coding-v1\",\n)\nprint(result)",
+        "rust": "use eigna_sdk::{EignaClient, proto::eigna::v1::GetVideoGenerationRequest};\n\n#[tokio::main]\nasync fn main() -> Result<(), eigna_sdk::Error> {\n    let client = EignaClient::from_env()?; // https://api.eigna.ai\n    let req = GetVideoGenerationRequest::default();\n    let resp = client.get_video_generation(&req).await?;\n    println!(\"{resp:?}\");\n    Ok(())\n}"
       }
     },
     {
