@@ -115,6 +115,11 @@ test("Deployment config and brand assets are present and valid", () => {
   assert.equal(deployConfig.outputDirectory, "dist");
   assert.equal(deployConfig.cleanUrls, true);
   assert.ok(Array.isArray(deployConfig.rewrites) && deployConfig.rewrites.length >= 1, "SPA rewrite required");
+  assert.equal(
+    deployConfig.rewrites[0].destination,
+    "/",
+    'With cleanUrls: true, SPA rewrite destination must be "/" so deep client routes return HTTP 200',
+  );
   assert.ok(
     deployConfig.headers.some((h) => h.source === "/contracts/:path*"),
     "Cache-Control header for /contracts/:path* required",

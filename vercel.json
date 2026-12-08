@@ -53,7 +53,7 @@
   "rewrites": [
     {
       "source": "/((?!assets/|contracts/|logo/|favicon\\.svg).*)",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ]
 }
