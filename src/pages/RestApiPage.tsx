@@ -1,16 +1,15 @@
-import { ArrowLeft, Download, Search, ShieldAlert } from "lucide-react";
 import { useMemo, useState } from "react";
-import { restReference } from "@/lib/data";
-import { normalizePathname } from "@/lib/routes";
-import { cn } from "@/lib/utils";
-import { Badge, methodBadgeVariant } from "@/components/ui/badge";
+import { Block, Callout, DownloadLink, PageHead, Section, Table, Term } from "@/components/docs/blocks";
+import { Icon } from "@/components/icons/Icon";
+import { Address, FilterField, ReferencePage, ReferenceRow } from "@/components/reference/Reference";
+import { SchemaTree } from "@/components/reference/SchemaTree";
 import { CodeBlock } from "@/components/ui/code-block";
-import { EndpointCard } from "@/components/reference/EndpointCard";
-
-interface RestApiPageProps {
-  pathname: string;
-  onNavigate: (href: string) => void;
-}
+import { Method } from "@/components/ui/Method";
+import { SlidingThumb } from "@/components/ui/SlidingThumb";
+import { restReference } from "@/lib/data/rest";
+import { tagIcon, tagLabel } from "@/lib/routes";
+import type { RestOperation } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const MEETING_NOTES_CRUD_CURL = `# 1. Create a structured meeting note (transcribes optional base64 audio, discards raw audio immediately)
 curl -X POST "https://api.eigna.ai/v1/meetings/notes" \\
@@ -26,270 +25,206 @@ curl -X GET "https://api.eigna.ai/v1/meetings/notes?limit=25" \\
 curl -X GET "https://api.eigna.ai/v1/meetings/notes/$NOTE_ID" -H "Authorization: Bearer $EIGNA_API_KEY"
 curl -X DELETE "https://api.eigna.ai/v1/meetings/notes/$NOTE_ID" -H "Authorization: Bearer $EIGNA_API_KEY"`;
 
-export function RestApiPage({ pathname, onNavigate }: RestApiPageProps) {
-  const path = normalizePathname(pathname);
-  const singleOpMatch = path.match(/^\/api-reference\/op\/([a-z0-9-]+)$/);
-  const focusedOpId = singleOpMatch?.[1] ?? null;
+export function RestApiPage({ pathname }: { pathname: string }) {
+  const id = pathname.match(/^\/api-reference\/op\/([a-z0-9-]+)$/)?.[1];
+  const operation = id ? restReference.operations.find((o) => o.id === id) : undefined;
+  return operation ? <OperationPage key={operation.id} operation={operation} /> : <EndpointsPage />;
+}
 
-  const [selectedTag, setSelectedTag] = useState<string>("all");
-  const [filterQuery, setFilterQuery] = useState("");
+const STATUS_TONE: Record<string, string> = { "2": "text-mineral", "4": "text-sand", "5": "text-oxide" };
 
-  const focusedOperation = useMemo(
-    () => (focusedOpId ? restReference.operations.find((o) => o.id === focusedOpId) ?? null : null),
-    [focusedOpId],
-  );
+function OperationPage({ operation }: { operation: RestOperation }) {
+  const ok = operation.responses.find((r) => r.status.startsWith("2")) ?? operation.responses[0];
+  return (
+    <ReferencePage
+      title={operation.summary}
+      address={<Address method={operation.method} path={operation.path} full={`${restReference.baseUrl}${operation.path}`} />}
+      lead={operation.description ? <p>{operation.description}</p> : undefined}
+      facts={[
+        ["Authentication", operation.security.includes("BearerAuth") ? "Bearer API key" : "None"],
+        ["Operation", operation.operationId],
+        ["Topic", tagLabel(operation.tag)],
+      ]}
+      aside={
+        <>
+          <CodeBlock
+            title={`Example for ${operation.summary}`}
+            languages
+            maxHeight={420}
+            tabs={[
+              { id: "curl", label: "cURL", language: "bash", code: operation.examples.curl },
+              { id: "typescript", label: "TypeScript", language: "ts", code: operation.examples.typescript },
+              { id: "python", label: "Python", language: "python", code: operation.examples.python },
+              { id: "rust", label: "Rust", language: "rust", code: operation.examples.rust },
+            ]}
+          />
+          {ok?.example ? <CodeBlock title={`Response ${ok.status}`} language="json" code={JSON.stringify(ok.example, null, 2)} maxHeight={340} /> : null}
+        </>
+      }
+    >
+      {operation.parameters.length > 0 ? (
+        <Section id="parameters" title="Parameters">
+          <ul className="m-0 mt-5 list-none p-0" data-reveal="">
+            {operation.parameters.map((p) => (
+              <li key={`${p.in}-${p.name}`} className="border-t border-line py-4">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-[15px] font-[450] text-ink">{p.name}</span>
+                  <span className="text-[13.5px] text-faint">
+                    {p.schema.type} in {p.in}
+                  </span>
+                  {p.required ? <span className="text-[13px] text-sand">Required</span> : null}
+                </div>
+                {p.description ? <p className="mt-1.5 max-w-[46em] text-[14.5px] leading-[1.55] text-soft">{p.description}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
 
-  const filteredOperations = useMemo(() => {
-    const q = filterQuery.trim().toLowerCase();
-    return restReference.operations.filter((op) => {
-      if (selectedTag !== "all" && op.tag !== selectedTag) return false;
-      if (!q) return true;
-      return `${op.method} ${op.path} ${op.summary} ${op.operationId} ${op.tag} ${op.description}`
-        .toLowerCase()
-        .includes(q);
-    });
-  }, [filterQuery, selectedTag]);
+      {operation.requestBody ? (
+        <Section id="request" title="Request body">
+          <Block className="mt-5 border-t border-line">
+            <SchemaTree schema={operation.requestBody.schema} schemas={restReference.schemas} />
+          </Block>
+        </Section>
+      ) : null}
 
-  if (focusedOperation) {
-    const idx = restReference.operations.findIndex((o) => o.id === focusedOperation.id);
-    const prevOp = idx > 0 ? restReference.operations[idx - 1] : null;
-    const nextOp = idx >= 0 && idx < restReference.operations.length - 1 ? restReference.operations[idx + 1] : null;
+      <Section id="response" title="Response">
+        <Block className="mt-5 border-t border-line">
+          <SchemaTree schema={ok?.schema} schemas={restReference.schemas} />
+        </Block>
+      </Section>
 
-    return (
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate("/api-reference")}
-            className="inline-flex items-center gap-1.5 text-xs font-normal text-ink-secondary hover:text-ink cursor-pointer"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to all {restReference.stats.operationCount} REST endpoints</span>
-          </button>
-          <Badge variant="ice">{focusedOperation.tag}</Badge>
-        </div>
-
-        <EndpointCard
-          key={focusedOperation.id}
-          operation={focusedOperation}
-          schemas={restReference.schemas}
-          expandedByDefault
+      <Section id="status" title="Status codes">
+        <Table
+          className="mt-6"
+          widths="18% auto"
+          columns={["Status", "Meaning"]}
+          rows={operation.responses.map((r) => [<span key="s" className={cn("tabular-nums", STATUS_TONE[r.status[0]])}>{r.status}</span>, r.description])}
         />
+      </Section>
+    </ReferencePage>
+  );
+}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5">
-          {prevOp ? (
-            <button
-              type="button"
-              onClick={() => onNavigate(`/api-reference/op/${prevOp.id}`)}
-              className="rounded-[4px] border border-hairline bg-surface px-3.5 py-2 text-left text-xs transition-colors hover:border-hairline-strong cursor-pointer"
-            >
-              <span className="block text-[11px] text-ink-muted">Previous</span>
-              <span className="font-mono font-medium text-ink">
-                {prevOp.method} {prevOp.path}
-              </span>
-            </button>
-          ) : (
-            <span />
-          )}
-          {nextOp ? (
-            <button
-              type="button"
-              onClick={() => onNavigate(`/api-reference/op/${nextOp.id}`)}
-              className="rounded-[4px] border border-hairline bg-surface px-3.5 py-2 text-right text-xs transition-colors hover:border-hairline-strong cursor-pointer"
-            >
-              <span className="block text-[11px] text-ink-muted">Next</span>
-              <span className="font-mono font-medium text-ink">
-                {nextOp.method} {nextOp.path}
-              </span>
-            </button>
-          ) : null}
-        </div>
-      </div>
-    );
-  }
+function EndpointsPage() {
+  const [tag, setTag] = useState("all");
+  const [query, setQuery] = useState("");
+
+  const groups = useMemo(() => {
+    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return restReference.tags
+      .filter((t) => tag === "all" || t.name === tag)
+      .map((t) => ({
+        name: t.name,
+        operations: restReference.operations.filter((op) => {
+          if (op.tag !== t.name) return false;
+          const text = `${op.method} ${op.path} ${op.summary} ${op.operationId} ${op.tag} ${op.description}`.toLowerCase();
+          return terms.every((term) => text.includes(term));
+        }),
+      }))
+      .filter((g) => g.operations.length > 0);
+  }, [query, tag]);
 
   return (
-    <div className="space-y-7">
-      <header className="space-y-3 border-b border-hairline pb-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="ice">OpenAPI 3.1</Badge>
-          <Badge variant="default">{restReference.stats.operationCount} operations</Badge>
-          <Badge variant="default">{restReference.stats.pathCount} paths</Badge>
-          <Badge variant="default">{restReference.stats.schemaCount} schemas</Badge>
-        </div>
-        <h1 className="text-3xl font-light tracking-tight text-ink sm:text-4xl">
-          REST API reference
-        </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">
-          {restReference.summary} Base URL:{" "}
-          <code className="rounded-[3px] border border-hairline bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
-            {restReference.baseUrl}
-          </code>
-          . All client responses enforce <code className="font-mono text-xs text-ink">Cache-Control: no-store</code>{" "}
-          and organization isolation.
+    <>
+      <PageHead
+        title="REST API reference"
+        facts={[
+          ["Base address", restReference.baseUrl],
+          ["Authentication", "Bearer API key over TLS 1.3"],
+          ["Format", "OpenAPI 3.1"],
+        ]}
+      >
+        <p>
+          {restReference.stats.operationCount} public endpoints for models, voice, media, retrieval and MCP. Every response stays
+          inside your organization and is never cached on the way.
         </p>
-      </header>
+      </PageHead>
 
-      {/* Static contract publishing notice */}
-      <div className="flex flex-col gap-3 rounded-[4px] border border-ice-700/30 bg-ice-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-ice-300/30 dark:bg-ice-300/10">
-        <div className="flex items-start gap-3">
-          <ShieldAlert className="mt-0.5 h-4.5 w-4.5 shrink-0 text-ice-700 dark:text-ice-300" />
-          <p className="text-xs leading-relaxed text-ink-secondary">
-            <strong className="font-medium text-ink">Static contract publishing.</strong> The live gateway (
-            <code className="font-mono text-ink">api.eigna.ai</code>) disables{" "}
-            <code className="font-mono text-ink">/swagger</code> and{" "}
-            <code className="font-mono text-ink">/openapi.json</code>. This reference compiles directly from
-            Eigna&rsquo;s verified Protobuf contracts and is served statically from{" "}
-            <code className="font-mono text-ink">docs.eigna.ai/contracts/</code>.
-          </p>
-        </div>
-        <a
-          href="/contracts/eigna-public-rest.openapi.json"
-          download
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline-strong bg-canvas px-3.5 py-1.5 text-xs font-normal text-ink transition-colors hover:bg-surface"
-        >
-          <Download className="h-3.5 w-3.5" />
-          <span>OpenAPI JSON</span>
-        </a>
-      </div>
-
-      {/* Filter bar + domain pills */}
-      <div className="space-y-3">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-          <input
-            type="search"
-            value={filterQuery}
-            onChange={(e) => setFilterQuery(e.target.value)}
-            placeholder="Filter by path, method, operationId, or description..."
-            aria-label="Filter REST API endpoints"
-            className="h-10 w-full rounded-[4px] border border-hairline bg-surface pr-3 pl-9 text-sm text-ink placeholder:text-ink-muted focus:border-hairline-strong focus:outline-none"
-          />
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => setSelectedTag("all")}
-            className={cn(
-              "rounded-full border px-3 py-1 text-xs font-normal transition-colors cursor-pointer",
-              selectedTag === "all"
-                ? "border-hairline-strong bg-surface-elevated text-ink"
-                : "border-hairline bg-surface text-ink-secondary hover:text-ink",
-            )}
-          >
-            All ({restReference.stats.operationCount})
-          </button>
-          {restReference.tags.map((tag) => (
-            <button
-              key={tag.name}
-              type="button"
-              onClick={() => setSelectedTag(tag.name)}
-              className={cn(
-                "rounded-full border px-3 py-1 text-xs font-normal transition-colors cursor-pointer",
-                selectedTag === tag.name
-                  ? "border-hairline-strong bg-surface-elevated text-ink"
-                  : "border-hairline bg-surface text-ink-secondary hover:text-ink",
-              )}
-            >
-              {tag.name} ({tag.count})
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Endpoint list */}
-      <div className="space-y-3">
-        {filteredOperations.length === 0 ? (
-          <div className="rounded-[4px] border border-hairline bg-surface p-8 text-center text-sm text-ink-muted">
-            No REST endpoints match &ldquo;{filterQuery}&rdquo;.
+      <Section id="endpoints" title="Endpoints">
+        <Block className="sticky top-[calc(var(--header)+48px)] z-10 mt-7 -mx-3 bg-canvas px-3 py-3 max-lg:static xl:top-[var(--header)]" reveal={false}>
+          <div className="flex flex-col gap-3">
+            <FilterField value={query} onChange={setQuery} label="Filter the endpoints" placeholder="Filter by path, method or topic" />
+            <div className="scroll-none relative flex overflow-x-auto" data-index="skip">
+              <SlidingThumb watch={tag} />
+              {["all", ...restReference.tags.map((t) => t.name)].map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={tag === name}
+                  data-on={tag === name ? "" : undefined}
+                  onClick={() => setTag(name)}
+                  className={cn("relative h-9 shrink-0 rounded-[10px] border-0 bg-transparent px-3 text-[14px] whitespace-nowrap transition-colors duration-200", tag === name ? "text-ink" : "text-faint hover:text-ink")}
+                >
+                  {name === "all" ? "All" : tagLabel(name)}
+                </button>
+              ))}
+            </div>
           </div>
+        </Block>
+        {groups.length === 0 ? (
+          <p className="t-body py-14">No endpoint matches “{query}”. Try a path such as /v1/models, or a topic.</p>
         ) : (
-          filteredOperations.map((op) => (
-            <EndpointCard
-              key={op.id}
-              operation={op}
-              schemas={restReference.schemas}
-              onSelectOperation={(opId) => onNavigate(`/api-reference/op/${opId}`)}
-            />
+          groups.map((group) => (
+            <div key={group.name} className="mt-9">
+              <h3 className="mb-3 flex items-center gap-3 text-[15px] text-soft">
+                <Icon name={tagIcon(group.name)} size={19} />
+                {tagLabel(group.name)}
+              </h3>
+              <ul className="m-0 list-none border-b border-line p-0" data-reveal="rows">
+                {group.operations.map((op) => (
+                  <ReferenceRow key={op.id} href={`/api-reference/op/${op.id}`} method={op.method} name={op.path} text={op.summary} />
+                ))}
+              </ul>
+            </div>
           ))
         )}
-      </div>
+      </Section>
 
-      {/* Live Meeting Notes CRUD endpoints (shipped in gateway and EignaLabs/eigna-sdks) */}
-      <section className="space-y-3 pt-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-lg font-normal tracking-tight text-ink">
-            Meeting Notes endpoints (<code className="font-mono text-base">/v1/meetings/notes</code>)
-          </h2>
-          <Badge variant="mineral">Live on api.eigna.ai and SDKs</Badge>
-        </div>
-        <p className="text-xs leading-relaxed text-ink-secondary">
-          Bot-free meeting capture routes are live on <code className="font-mono text-ink">api.eigna.ai</code> and
-          supported in TypeScript, Python, and Rust SDKs. Audio input is transcribed and discarded immediately (
-          <code className="font-mono text-ink">audio_discarded: true</code>). Structured text notes stay scoped to your
-          account and organization.
-        </p>
-        <div className="overflow-x-auto rounded-[4px] border border-hairline bg-surface">
-          <table className="w-full min-w-[520px] border-collapse text-left text-xs">
-            <thead className="border-b border-hairline bg-surface-subtle text-xs text-ink-muted">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">Method</th>
-                <th scope="col" className="px-4 py-3 font-medium">Path</th>
-                <th scope="col" className="px-4 py-3 font-medium">Purpose</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline text-ink-secondary">
-              {[
-                ["POST", "/v1/meetings/notes", "Transcribe optional base64 audio (up to 25 MiB) or text transcript and save structured notes."],
-                ["GET", "/v1/meetings/notes", "List meeting notes for the authenticated user and organization (query limit 1..100)."],
-                ["GET", "/v1/meetings/notes/{note_id}", "Fetch one stored meeting note record by ID."],
-                ["DELETE", "/v1/meetings/notes/{note_id}", "Delete a meeting note and return deleted confirmation."],
-              ].map(([method, route, desc]) => (
-                <tr key={`${method}-${route}`}>
-                  <td className="px-4 py-2.5">
-                    <Badge variant={methodBadgeVariant(method)}>{method}</Badge>
-                  </td>
-                  <td className="px-4 py-2.5 font-mono font-medium text-ink">{route}</td>
-                  <td className="px-4 py-2.5">{desc}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <CodeBlock title="Meeting Notes CRUD (cURL)" language="bash" code={MEETING_NOTES_CRUD_CURL} />
-      </section>
+      <Section
+        id="meeting-notes"
+        title="Meeting notes"
+        lead={
+          <p>
+            These routes are live on <Term>api.eigna.ai</Term> and in all three SDKs. Audio is transcribed and deleted at once (
+            <Term>audio_discarded: true</Term>). The text stays with your account and your organization.
+          </p>
+        }
+      >
+        <Table
+          widths="12% 34% auto"
+          columns={["Method", "Path", "What it does"]}
+          rows={[
+            [<Method key="m" name="POST" className="text-[13.5px]" />, <span key="p" className="text-ink">/v1/meetings/notes</span>, "Takes a transcript, or base64 audio up to 25 MiB, and saves structured notes."],
+            [<Method key="m" name="GET" className="text-[13.5px]" />, <span key="p" className="text-ink">/v1/meetings/notes</span>, "Lists your notes, with a limit from 1 to 100."],
+            [<Method key="m" name="GET" className="text-[13.5px]" />, <span key="p" className="text-ink">/v1/meetings/notes/{"{note_id}"}</span>, "Returns one note."],
+            [<Method key="m" name="DELETE" className="text-[13.5px]" />, <span key="p" className="text-ink">/v1/meetings/notes/{"{note_id}"}</span>, "Deletes a note and confirms it."],
+          ]}
+        />
+        <Block>
+          <CodeBlock title="Create, list, fetch and delete" language="bash" code={MEETING_NOTES_CRUD_CURL} />
+        </Block>
+      </Section>
 
-      {/* Standard HTTP Error Status Codes */}
-      <section className="space-y-3 pt-4">
-        <h2 className="text-lg font-normal tracking-tight text-ink">Standard HTTP error status codes</h2>
-        <div className="overflow-x-auto rounded-[4px] border border-hairline bg-surface">
-          <table className="w-full min-w-[520px] border-collapse text-left text-xs">
-            <thead className="border-b border-hairline bg-surface-subtle text-xs text-ink-muted">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">HTTP status</th>
-                <th scope="col" className="px-4 py-3 font-medium">Category</th>
-                <th scope="col" className="px-4 py-3 font-medium">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline text-ink-secondary">
-              {[
-                ["400", "Bad Request", "Check required JSON fields, parameter ranges, and content type."],
-                ["401", "Unauthorized", "Verify your Authorization: Bearer EIGNA_API_KEY credential."],
-                ["403", "Forbidden", "Confirm your organization is entitled to the target model or resource."],
-                ["429", "Too Many Requests", "Back off and retry with exponential jitter. Official SDKs handle this automatically."],
-                ["500 / 503", "Transient Gateway Error", "Retry safely with the same Idempotency-Key header."],
-              ].map(([status, category, action]) => (
-                <tr key={status}>
-                  <td className="px-4 py-3 font-mono font-medium text-ink">{status}</td>
-                  <td className="px-4 py-3 font-medium text-ink">{category}</td>
-                  <td className="px-4 py-3">{action}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
+      <Section id="errors" title="Errors">
+        <Table
+          widths="14% 26% auto"
+          columns={["Status", "Meaning", "What to do"]}
+          rows={[
+            ["400", "Bad request", "Check required fields, value ranges and the content type."],
+            ["401", "Not signed in", <>Check the header <Term>Authorization: Bearer EIGNA_API_KEY</Term>.</>],
+            ["403", "Not allowed", "Make sure your organization may use this model or resource."],
+            ["429", "Too many requests", "Wait and try again with growing, slightly random pauses. The SDKs do this for you."],
+            ["500 and 503", "A short gateway problem", <>Try again with the same <Term>Idempotency-Key</Term>.</>],
+          ]}
+        />
+      </Section>
+
+      <Callout icon="document" title="Where this reference comes from" action={<DownloadLink href="/contracts/eigna-public-rest.openapi.json">OpenAPI file</DownloadLink>}>
+        It is built from the verified Protobuf contracts and published here as a file. The live gateway does not answer on{" "}
+        <Term>/swagger</Term> or <Term>/openapi.json</Term>.
+      </Callout>
+    </>
   );
 }

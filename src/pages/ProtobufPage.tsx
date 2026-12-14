@@ -1,15 +1,11 @@
-import { ArrowLeft, Check, Copy, Download, FileCode2, ShieldCheck } from "lucide-react";
-import { useMemo, useState } from "react";
-import { protoReference } from "@/lib/data";
-import { normalizePathname } from "@/lib/routes";
-import type { ProtoFileSpec } from "@/lib/types";
-import { Badge, methodBadgeVariant } from "@/components/ui/badge";
+import { Block, DownloadLink, PageHead, Section, Table, Term } from "@/components/docs/blocks";
+import { ReferenceRow } from "@/components/reference/Reference";
 import { CodeBlock } from "@/components/ui/code-block";
-
-interface ProtobufPageProps {
-  pathname: string;
-  onNavigate: (href: string) => void;
-}
+import { CopyGlyph } from "@/components/ui/CopyButton";
+import { Method } from "@/components/ui/Method";
+import { useCopy } from "@/lib/clipboard";
+import { protoReference } from "@/lib/data/proto";
+import type { ProtoFileSpec } from "@/lib/types";
 
 const BUF_LOCAL_SNIPPET = `# Download the compiled FileDescriptorSet directly from docs.eigna.ai
 curl -fsSL https://docs.eigna.ai/contracts/eigna-v1.binpb -o eigna-v1.binpb
@@ -42,337 +38,207 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-function ShaPill({ sha256 }: { sha256: string }) {
-  const [copied, setCopied] = useState(false);
-  const copySha = async () => {
-    try {
-      await navigator.clipboard.writeText(sha256);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
-  };
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** A SHA-256 digest: its first characters, the whole of it on the clipboard. */
+function Digest({ sha256 }: { sha256: string }) {
+  const { copied, copy } = useCopy();
   return (
     <button
       type="button"
-      onClick={copySha}
-      title={`Copy full SHA-256: ${sha256}`}
-      className="inline-flex items-center gap-1 rounded-[3px] border border-mineral-700/30 bg-mineral-50 px-2 py-0.5 font-mono text-[10.5px] text-mineral-700 transition-colors hover:border-mineral-700/50 dark:border-mineral-300/35 dark:bg-mineral-300/12 dark:text-mineral-300 cursor-pointer"
+      onClick={() => copy(sha256)}
+      title={sha256}
+      aria-label={`Copy the SHA-256 digest ${sha256}`}
+      className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-[14px] tabular-nums text-soft transition-colors duration-200 hover:text-ink"
     >
-      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-      <span>sha256:{sha256.slice(0, 12)}</span>
+      {sha256.slice(0, 12)}
+      <CopyGlyph copied={copied} size={15} />
     </button>
   );
 }
 
-function ProtoFileDetail({ file, onBack }: { file: ProtoFileSpec; onBack: () => void }) {
+export function ProtobufPage({ pathname }: { pathname: string }) {
+  const id = pathname.match(/^\/protobuf\/([a-z0-9-]+)$/)?.[1];
+  const file = id ? protoReference.files.find((f) => f.id === id) : undefined;
+  return file ? <ProtoFilePage key={file.id} file={file} /> : <ContractsPage />;
+}
+
+function ProtoFilePage({ file }: { file: ProtoFileSpec }) {
   return (
-    <div className="space-y-7">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-normal text-ink-secondary hover:text-ink cursor-pointer"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to all {protoReference.stats.protoFileCount} Protobuf contracts</span>
-        </button>
-        <div className="flex flex-wrap items-center gap-2">
-          <ShaPill sha256={file.sha256} />
-          <a
-            href={file.downloadUrl}
-            download
-            className="inline-flex items-center gap-1.5 rounded-full border border-hairline-strong bg-surface px-3.5 py-1 text-xs font-normal text-ink hover:bg-surface-elevated"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>Download {file.name}</span>
-          </a>
-        </div>
+    <>
+      <PageHead
+        title={file.name}
+        facts={[
+          ["Package", file.packageName],
+          ["Holds", [file.services.length ? count(file.services.length, "service") : "", count(file.messages.length, "message"), file.enums.length ? count(file.enums.length, "enum") : ""].filter(Boolean).join(", ")],
+          ["Size", `${formatBytes(file.bytes)}, ${file.lineCount} lines`],
+          ["SHA-256", <Digest key="d" sha256={file.sha256} />],
+        ]}
+      >
+        <p>{file.leadingComment || `One of the ${protoReference.stats.protoFileCount} files behind every request, event and SDK type.`}</p>
+      </PageHead>
+      <div className="mt-8">
+        <DownloadLink href={file.downloadUrl}>{file.name}</DownloadLink>
       </div>
 
-      <header className="space-y-2 border-b border-hairline pb-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="ice">package {file.packageName}</Badge>
-          <Badge variant="default">{file.services.length} services</Badge>
-          <Badge variant="default">{file.messages.length} messages</Badge>
-          <Badge variant="default">{file.enums.length} enums</Badge>
-          <Badge variant="default">{file.lineCount} lines</Badge>
-        </div>
-        <h1 className="font-mono text-2xl font-normal tracking-tight text-ink sm:text-3xl">
-          {file.file}
-        </h1>
-        {file.leadingComment ? (
-          <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">{file.leadingComment}</p>
-        ) : null}
-      </header>
-
-      {file.services.length > 0 ? (
-        <section className="space-y-3">
-          <h2 className="text-lg font-normal tracking-tight text-ink">Services and RPC bindings</h2>
-          <div className="space-y-3">
-            {file.services.map((svc) => (
-              <div key={svc.name} className="overflow-hidden rounded-[4px] border border-hairline bg-surface">
-                <div className="border-b border-hairline px-4 py-3">
-                  <div className="font-mono text-sm font-medium text-ink">service {svc.name}</div>
-                  {svc.doc ? <p className="mt-0.5 text-xs text-ink-secondary">{svc.doc}</p> : null}
-                </div>
-                <div className="divide-y divide-hairline">
-                  {svc.rpcs.map((rpc) => (
-                    <div key={rpc.name} className="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-medium text-ink">{rpc.name}</span>
-                          <span className="font-mono text-[11px] text-ink-muted">
-                            ({rpc.requestType}) &rarr; ({rpc.responseType})
-                          </span>
-                        </div>
-                        {rpc.doc ? <p className="mt-0.5 text-xs text-ink-secondary">{rpc.doc}</p> : null}
-                      </div>
-                      {rpc.httpMethod && rpc.httpPath ? (
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          <Badge variant={methodBadgeVariant(rpc.httpMethod)}>{rpc.httpMethod}</Badge>
-                          <code className="font-mono text-[11.5px] text-ink">{rpc.httpPath}</code>
-                        </div>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      {file.services.map((service) => (
+        <Section key={service.name} id={`service-${service.name}`} title={service.name} lead={service.doc || undefined}>
+          <Table
+            widths="26% 38% auto"
+            columns={["Call", "Takes and returns", "Route"]}
+            rows={service.rpcs.map((rpc) => [
+              <span key="n">
+                {rpc.name}
+                {rpc.doc ? <span className="mt-1 block text-[14px] font-[350] text-soft">{rpc.doc}</span> : null}
+              </span>,
+              <span key="t" className="[overflow-wrap:anywhere]">{rpc.requestType}, then {rpc.responseType}</span>,
+              rpc.httpMethod && rpc.httpPath ? (
+                <span key="r" className="inline-flex flex-wrap items-baseline gap-x-2.5 [overflow-wrap:anywhere]">
+                  <Method name={rpc.httpMethod} />
+                  <span className="text-ink">{rpc.httpPath}</span>
+                </span>
+              ) : (
+                "Protobuf only"
+              ),
+            ])}
+          />
+        </Section>
+      ))}
 
       {file.messages.length > 0 ? (
-        <section className="space-y-3">
-          <h2 className="text-lg font-normal tracking-tight text-ink">Messages ({file.messages.length})</h2>
-          <div className="space-y-3">
-            {file.messages.map((msg) => (
-              <div
-                key={msg.name}
-                id={`msg-${msg.name}`}
-                className="scroll-mt-20 overflow-hidden rounded-[4px] border border-hairline bg-surface"
-              >
-                <div className="border-b border-hairline px-4 py-3">
-                  <div className="font-mono text-sm font-medium text-ink">{msg.name}</div>
-                  {msg.doc ? <p className="mt-0.5 text-xs text-ink-secondary">{msg.doc}</p> : null}
+        <Section id="messages" title="Messages">
+          {file.messages.map((message) => (
+            <div key={message.name} id={`msg-${message.name}`} className="mt-12 first-of-type:mt-9" data-reveal="">
+              <h3 className="t-h3 [overflow-wrap:anywhere]">{message.name}</h3>
+              {message.doc ? <p className="t-small mt-1.5 max-w-[46em]">{message.doc}</p> : null}
+              {message.fields.length > 0 ? (
+                <Table
+                  className="mt-5"
+                  widths="28% 26% 10% auto"
+                  columns={["Field", "Type", "Number", "What it is"]}
+                  rows={message.fields.map((f) => [
+                    <span key="n" className="[overflow-wrap:anywhere]">{f.name}</span>,
+                    <span key="t" className="text-ice [overflow-wrap:anywhere]">{f.modifier !== "singular" && f.modifier !== "map" ? `${f.modifier} ` : ""}{f.type}</span>,
+                    <span key="i" className="tabular-nums">{f.number}</span>,
+                    f.doc || (f.jsonName !== f.name ? `${f.jsonName} in JSON` : "As named"),
+                  ])}
+                />
+              ) : null}
+              {message.oneofs.map((one) => (
+                <div key={one.name} className="mt-5">
+                  <p className="text-[14.5px] text-soft">One of these, in <Term>{one.name}</Term></p>
+                  <p className="mt-2.5 flex flex-wrap gap-2 text-[14.5px]">
+                    {one.fields.map((f) => (
+                      <Term key={f.number}>{f.type} {f.name} = {f.number}</Term>
+                    ))}
+                  </p>
                 </div>
-                {msg.fields.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[500px] border-collapse text-left text-xs">
-                      <thead className="border-b border-hairline bg-surface-subtle text-xs text-ink-muted">
-                        <tr>
-                          <th scope="col" className="px-4 py-2 font-medium">#</th>
-                          <th scope="col" className="px-4 py-2 font-medium">Field</th>
-                          <th scope="col" className="px-4 py-2 font-medium">Type</th>
-                          <th scope="col" className="px-4 py-2 font-medium">JSON name</th>
-                          <th scope="col" className="px-4 py-2 font-medium">Description</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-hairline text-ink-secondary">
-                        {msg.fields.map((f) => (
-                          <tr key={`${msg.name}-${f.number}`}>
-                            <td className="px-4 py-2 font-mono text-ink-muted">{f.number}</td>
-                            <td className="px-4 py-2 font-mono font-medium text-ink">{f.name}</td>
-                            <td className="px-4 py-2 font-mono text-ice-700 dark:text-ice-300">
-                              {f.modifier !== "singular" && f.modifier !== "map" ? `${f.modifier} ` : ""}
-                              {f.type}
-                            </td>
-                            <td className="px-4 py-2 font-mono text-ink-muted">{f.jsonName}</td>
-                            <td className="px-4 py-2">{f.doc}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : null}
-                {msg.oneofs.map((oo) => (
-                  <div key={oo.name} className="border-t border-hairline bg-surface-subtle/40 px-4 py-3">
-                    <div className="font-mono text-xs font-medium text-ink">oneof {oo.name}</div>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {oo.fields.map((f) => (
-                        <code
-                          key={f.number}
-                          className="rounded-[3px] border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink"
-                        >
-                          {f.type} {f.name} = {f.number}
-                        </code>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          ))}
+        </Section>
       ) : null}
 
       {file.enums.length > 0 ? (
-        <section className="space-y-3">
-          <h2 className="text-lg font-normal tracking-tight text-ink">Enums ({file.enums.length})</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+        <Section id="enums" title="Enums">
+          <div className="mt-9 grid gap-x-10 gap-y-12 sm:grid-cols-2">
             {file.enums.map((en) => (
-              <div key={en.name} className="rounded-[4px] border border-hairline bg-surface p-4">
-                <div className="font-mono text-sm font-medium text-ink">{en.name}</div>
-                {en.doc ? <p className="mt-0.5 text-xs text-ink-secondary">{en.doc}</p> : null}
-                <ul className="mt-3 space-y-1">
+              <div key={en.name} data-reveal="">
+                <h3 className="t-h3 [overflow-wrap:anywhere]">{en.name}</h3>
+                {en.doc ? <p className="t-small mt-1.5">{en.doc}</p> : null}
+                <ul className="m-0 mt-4 list-none p-0 text-[14.5px]">
                   {en.values.map((v) => (
-                    <li key={v.name} className="flex items-center justify-between gap-2 font-mono text-xs">
-                      <span className="text-ink">{v.name}</span>
-                      <span className="text-ink-muted">= {v.number}</span>
+                    <li key={v.name} className="flex items-baseline justify-between gap-4 border-t border-line py-2.5">
+                      <span className="min-w-0 [overflow-wrap:anywhere] text-ink">{v.name}</span>
+                      <span className="tabular-nums text-faint">{v.number}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
           </div>
-        </section>
+        </Section>
       ) : null}
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-normal tracking-tight text-ink">Canonical Proto3 source</h2>
-        <CodeBlock title={file.file} language="protobuf" code={file.source} maxHeightClass="max-h-[620px]" />
-      </section>
-    </div>
+      <Section id="source" title="Source">
+        <Block>
+          <CodeBlock title={file.file} language="protobuf" code={file.source} maxHeight={680} />
+        </Block>
+      </Section>
+    </>
   );
 }
 
-export function ProtobufPage({ pathname, onNavigate }: ProtobufPageProps) {
-  const path = normalizePathname(pathname);
-  const fileMatch = path.match(/^\/protobuf\/([a-z0-9-]+)$/);
-  const focusedId = fileMatch?.[1] ?? null;
+const FORMATS: Record<string, string> = {
+  "sha256-manifest": "Digests of every file",
+  "openapi-3.1": "OpenAPI 3.1",
+  "eigna-realtime-contract-v1": "Realtime contract",
+  "asyncapi-3.0": "AsyncAPI 3.0",
+  "protobuf-file-descriptor-set": "Compiled descriptor",
+  proto3: "proto3",
+};
 
-  const focusedFile = useMemo(
-    () => (focusedId ? protoReference.files.find((f) => f.id === focusedId) ?? null : null),
-    [focusedId],
-  );
-
-  if (focusedFile) {
-    return <ProtoFileDetail file={focusedFile} onBack={() => onNavigate("/protobuf")} />;
-  }
-
+function ContractsPage() {
+  const stats = protoReference.stats;
   return (
-    <div className="space-y-8">
-      <header className="space-y-3 border-b border-hairline pb-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="mineral">{protoReference.protoSchemaVersion}</Badge>
-          <Badge variant="default">{protoReference.stats.protoFileCount} .proto files</Badge>
-          <Badge variant="default">{protoReference.stats.messageCount} messages</Badge>
-          <Badge variant="default">{protoReference.stats.serviceCount} services</Badge>
-        </div>
-        <h1 className="text-3xl font-light tracking-tight text-ink sm:text-4xl">
-          Protobuf contracts and wire guide
-        </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">
-          Every Eigna REST operation, WebSocket envelope, and SDK type compiles from one canonical{" "}
-          <code className="font-mono text-ink">proto3</code> schema set (<code className="font-mono text-ink">eigna.v1</code>).
-          Download the individual <code className="font-mono text-ink">.proto</code> files or the precompiled{" "}
-          <code className="font-mono text-ink">eigna-v1.binpb</code> FileDescriptorSet directly from{" "}
-          <code className="font-mono text-ink">docs.eigna.ai/contracts/</code> with verified SHA-256 digests.
+    <>
+      <PageHead
+        title="Protobuf contracts"
+        facts={[
+          ["Schema", protoReference.protoSchemaVersion],
+          ["Files", String(stats.protoFileCount)],
+          ["Messages", String(stats.messageCount)],
+          ["Services", String(stats.serviceCount)],
+        ]}
+      >
+        <p>
+          Every REST call, realtime event and SDK type comes from one set of proto3 files. Download them, check their digests and
+          generate your own client.
         </p>
-      </header>
+      </PageHead>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-normal tracking-tight text-ink">
-          Local client generation (<code className="font-mono text-lg">buf</code> and Rust <code className="font-mono text-lg">buffa</code>)
-        </h2>
-        <p className="text-xs leading-relaxed text-ink-secondary">
-          Generate typed clients directly from the verified <code className="font-mono text-ink">eigna-v1.binpb</code>{" "}
-          descriptor image with no external schema registry dependency.
-        </p>
-        <CodeBlock
-          tabs={[
-            { id: "buf", label: "buf CLI (local image)", language: "bash", code: BUF_LOCAL_SNIPPET },
-            { id: "buffa", label: "Rust buffa", language: "rust", code: BUFFA_RUST_SNIPPET },
-          ]}
-        />
-      </section>
+      <Section
+        id="generate"
+        title="Generate a client"
+        lead={<p>Everything you need is in the compiled descriptor <Term>eigna-v1.binpb</Term>. No schema registry is involved.</p>}
+      >
+        <Block>
+          <CodeBlock
+            title="Generate a client"
+            tabs={[
+              { id: "buf", label: "With buf", language: "bash", code: BUF_LOCAL_SNIPPET },
+              { id: "buffa", label: "With buffa in Rust", language: "rust", code: BUFFA_RUST_SNIPPET },
+            ]}
+          />
+        </Block>
+      </Section>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-normal tracking-tight text-ink">
-          Browse canonical <code className="font-mono text-lg">.proto</code> files ({protoReference.stats.protoFileCount})
-        </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {protoReference.files.map((file) => (
-            <button
-              key={file.id}
-              type="button"
-              onClick={() => onNavigate(`/protobuf/${file.id}`)}
-              className="group flex flex-col justify-between gap-3 rounded-[4px] border border-hairline bg-surface p-4 text-left transition-colors hover:border-hairline-strong cursor-pointer"
-            >
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-sm font-medium text-ink">
-                    <FileCode2 className="h-4 w-4 text-ice-700 dark:text-ice-300" />
-                    {file.name}
-                  </span>
-                  <span className="font-mono text-[11px] text-ink-muted">{formatBytes(file.bytes)}</span>
-                </div>
-                {file.leadingComment ? (
-                  <p className="line-clamp-2 text-xs leading-relaxed text-ink-secondary">{file.leadingComment}</p>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="default">{file.services.length} svc</Badge>
-                <Badge variant="default">{file.messages.length} msg</Badge>
-                <Badge variant="default">{file.enums.length} enum</Badge>
-                <span className="ml-auto font-mono text-[10.5px] text-mineral-700 dark:text-mineral-300">
-                  sha256:{file.sha256.slice(0, 8)}
-                </span>
-              </div>
-            </button>
+      <Section id="files" title="Read the files">
+        <ul className="m-0 mt-7 list-none border-b border-line p-0" data-reveal="rows">
+          {protoReference.files.map((f) => (
+            <ReferenceRow
+              key={f.id}
+              href={`/protobuf/${f.id}`}
+              name={f.name}
+              text={[f.services.length ? count(f.services.length, "service") : "", count(f.messages.length, "message"), f.enums.length ? count(f.enums.length, "enum") : ""].filter(Boolean).join(", ")}
+            />
           ))}
-        </div>
-      </section>
+        </ul>
+      </Section>
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-normal tracking-tight text-ink">
-            Verified static downloads ({protoReference.downloads.length} artifacts)
-          </h2>
-          <Badge variant="mineral">
-            <ShieldCheck className="h-3 w-3" />
-            SHA-256 verified against manifest.json
-          </Badge>
-        </div>
-
-        <div className="overflow-x-auto rounded-[4px] border border-hairline bg-surface">
-          <table className="w-full min-w-[640px] border-collapse text-left text-xs">
-            <thead className="border-b border-hairline bg-surface-subtle text-xs text-ink-muted">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">Artifact</th>
-                <th scope="col" className="px-4 py-3 font-medium">Format</th>
-                <th scope="col" className="px-4 py-3 font-medium">Size</th>
-                <th scope="col" className="px-4 py-3 font-medium">SHA-256 digest</th>
-                <th scope="col" className="px-4 py-3 font-medium text-right">Download</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline text-ink-secondary">
-              {protoReference.downloads.map((art) => (
-                <tr key={art.path}>
-                  <td className="px-4 py-2.5 font-mono font-medium text-ink">{art.path}</td>
-                  <td className="px-4 py-2.5 font-mono text-[11px]">{art.format}</td>
-                  <td className="px-4 py-2.5 font-mono text-[11px] whitespace-nowrap">{formatBytes(art.bytes)}</td>
-                  <td className="px-4 py-2.5">
-                    <ShaPill sha256={art.sha256} />
-                  </td>
-                  <td className="px-4 py-2.5 text-right">
-                    <a
-                      href={art.downloadUrl}
-                      download
-                      className="inline-flex items-center gap-1 rounded-full border border-hairline bg-canvas px-2.5 py-1 text-[11px] font-normal text-ink hover:border-hairline-strong"
-                    >
-                      <Download className="h-3 w-3" />
-                      <span>Download</span>
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
+      <Section id="downloads" title="Download everything" lead={<p>Compare the SHA-256 digest of a download with <Term>manifest.json</Term> before you build on it.</p>}>
+        <Table
+          widths="35% 19% 11% 21% auto"
+          columns={["File", "Format", "Size", "SHA-256", "Download"]}
+          rows={protoReference.downloads.map((art) => [
+            <span key="f" className="[overflow-wrap:anywhere]">{art.path.replace("proto/eigna/v1/", "")}</span>,
+            FORMATS[art.format] ?? art.format,
+            <span key="s" className="whitespace-nowrap">{formatBytes(art.bytes)}</span>,
+            <Digest key="d" sha256={art.sha256} />,
+            <a key="a" href={art.downloadUrl} download className="link-text">Download</a>,
+          ])}
+        />
+      </Section>
+    </>
   );
 }

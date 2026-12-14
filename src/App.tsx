@@ -1,169 +1,172 @@
-import { useCallback, useEffect, useState } from "react";
-import { normalizePathname, resolveTopTab } from "@/lib/routes";
-import { applyTheme, readInitialTheme, type DocsTheme } from "@/lib/theme";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Assistant } from "@/components/assistant/Assistant";
+import { AssistantContext } from "@/components/assistant/context";
+import { BackToTop } from "@/components/layout/BackToTop";
+import { Footer } from "@/components/layout/Footer";
+import { MobileMenu } from "@/components/layout/MobileMenu";
+import { PageBar } from "@/components/layout/PageBar";
+import { PageNav } from "@/components/layout/PageNav";
+import { SearchContext } from "@/components/layout/search-context";
 import { SearchPalette } from "@/components/layout/SearchPalette";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { Toc } from "@/components/layout/Toc";
 import { TopNav } from "@/components/layout/TopNav";
-import { ArchitecturePage } from "@/pages/ArchitecturePage";
-import { PLATFORM_GUIDE_PATHS, PlatformGuidesPage } from "@/pages/PlatformGuidesPage";
-import { ProtobufPage } from "@/pages/ProtobufPage";
-import { RestApiPage } from "@/pages/RestApiPage";
-import { SdksPage } from "@/pages/SdksPage";
-import { SecurityPage } from "@/pages/SecurityPage";
-import { WebSocketsPage } from "@/pages/WebSocketsPage";
+import { useReveals } from "@/lib/reveal";
+import { useRoute } from "@/lib/router";
+import { documentTitle, findPage, pageMeta, resolveTopTab } from "@/lib/routes";
+import { watchDeviceTheme } from "@/lib/theme";
+import type { TopTabId } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+const HomePage = lazy(() => import("@/pages/HomePage").then((m) => ({ default: m.HomePage })));
+const ArchitecturePage = lazy(() => import("@/pages/ArchitecturePage").then((m) => ({ default: m.ArchitecturePage })));
+const PlatformGuidesPage = lazy(() => import("@/pages/PlatformGuidesPage").then((m) => ({ default: m.PlatformGuidesPage })));
+const SecurityPage = lazy(() => import("@/pages/SecurityPage").then((m) => ({ default: m.SecurityPage })));
+const RestApiPage = lazy(() => import("@/pages/RestApiPage").then((m) => ({ default: m.RestApiPage })));
+const WebSocketsPage = lazy(() => import("@/pages/WebSocketsPage").then((m) => ({ default: m.WebSocketsPage })));
+const ProtobufPage = lazy(() => import("@/pages/ProtobufPage").then((m) => ({ default: m.ProtobufPage })));
+const SdksPage = lazy(() => import("@/pages/SdksPage").then((m) => ({ default: m.SdksPage })));
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
+
+/** The content of a page, without the shell around it. The index generator renders exactly this. */
+export function Page({ pathname }: { pathname: string }) {
+  if (!findPage(pathname)) return <NotFoundPage />;
+  if (pathname === "/") return <HomePage />;
+  switch (resolveTopTab(pathname)) {
+    case "security":
+      return <SecurityPage pathname={pathname} />;
+    case "rest":
+      return <RestApiPage pathname={pathname} />;
+    case "websockets":
+      return <WebSocketsPage pathname={pathname} />;
+    case "protobuf":
+      return <ProtobufPage pathname={pathname} />;
+    case "sdks":
+      return <SdksPage />;
+    default:
+      return pathname.startsWith("/architecture/") && !PLATFORM_GUIDES.has(pathname) ? <ArchitecturePage pathname={pathname} /> : <PlatformGuidesPage pathname={pathname} />;
+  }
+}
+
+const PLATFORM_GUIDES = new Set(["/architecture/specialist-models", "/architecture/cloud-bots", "/architecture/plans"]);
+
+/** A page inside a section: its pages on the left, the text, its outline on the right. */
+function SectionLayout({ tab, pathname, onAsk, onOpenMenu }: { tab: TopTabId; pathname: string; onAsk: () => void; onOpenMenu: () => void }) {
+  // Endpoints and channels put their example where other pages have the outline.
+  const reference = /^\/(api-reference\/op|websockets)\/./.test(pathname);
+  return (
+    <>
+      <PageBar key={pathname} onOpenMenu={onOpenMenu} />
+      <div
+        className={cn(
+          "shell grid grid-cols-[minmax(0,1fr)] gap-x-[clamp(36px,4.2vw,76px)] lg:grid-cols-[244px_minmax(0,1fr)] 2xl:grid-cols-[256px_minmax(0,1fr)]",
+          !reference && "xl:grid-cols-[244px_minmax(0,1fr)_196px] 2xl:grid-cols-[256px_minmax(0,1fr)_208px]",
+        )}
+      >
+        <Sidebar tab={tab} />
+        <div className="min-w-0 pt-10 pb-[var(--chapter)] lg:pt-12">
+          <div key={pathname} id="page-body" className={cn("page-in", !reference && "mx-auto max-w-[860px]")}>
+            <Page pathname={pathname} />
+          </div>
+          <div className={cn(!reference && "mx-auto max-w-[860px]")}>
+            <PageNav />
+          </div>
+        </div>
+        {reference ? null : <Toc key={pathname} onAsk={onAsk} />}
+      </div>
+    </>
+  );
+}
 
 export function App() {
-  const [pathname, setPathname] = useState<string>(() =>
-    typeof window !== "undefined" ? normalizePathname(window.location.pathname) : "/",
-  );
-  const [theme, setTheme] = useState<DocsTheme>(() => readInitialTheme());
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { pathname } = useRoute();
+  const tab = resolveTopTab(pathname);
+  const known = findPage(pathname) !== null;
+  const [searching, setSearching] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [chat, setChat] = useState<{ open: boolean; question?: string; n: number }>({ open: false, n: 0 });
 
-  const activeTab = resolveTopTab(pathname);
-
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+  useEffect(watchDeviceTheme, []);
+  useReveals(pathname);
 
   useEffect(() => {
-    const titles: Record<string, string> = {
-      "/": "Eigna Docs · AI of your own, Bots of your own",
-      "/getting-started": "Getting started · Eigna Docs",
-      "/architecture/overview": "System architecture · Eigna Docs",
-      "/architecture/acp": "Bots and ACP · Eigna Docs",
-      "/architecture/plugins-mcp": "Bots and MCP plugins · Eigna Docs",
-      "/architecture/specialist-models": "Specialist models, Voice and Meeting Notes · Eigna Docs",
-      "/architecture/cloud-bots": "Cloud Bots, Local Control and Sync · Eigna Docs",
-      "/architecture/plans": "Plans and dedicated compute · Eigna Docs",
-      "/security/post-quantum": "Post-quantum security (eigna://) · Eigna Docs",
-      "/security/zero-knowledge-vault": "Zero-knowledge vaults · Eigna Docs",
-      "/security/privacy-firewall": "Privacy firewall · Eigna Docs",
-      "/security/safety-ablation": "Weight-space safety ablation · Eigna Docs",
-      "/api-reference": "REST API reference · Eigna Docs",
-      "/websockets": "WebSockets (/v1/ws) · Eigna Docs",
-      "/protobuf": "Protobuf contracts · Eigna Docs",
-      "/sdks": "Official SDKs · Eigna Docs",
-    };
-    document.title = titles[pathname] ?? "Eigna Docs · Bots, ACP, MCP, Security and API Reference";
-  }, [pathname]);
+    document.title = documentTitle(pathname);
+    document.querySelector('meta[name="description"]')?.setAttribute("content", pageMeta(pathname).description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", `https://docs.eigna.ai${pathname === "/" ? "/" : pathname}`);
+    const robots = document.querySelector('meta[name="robots"]');
+    robots?.setAttribute("content", known ? "index, follow" : "noindex");
+  }, [pathname, known]);
 
-  useEffect(() => {
-    const onPopState = () => {
-      setPathname(normalizePathname(window.location.pathname));
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
+  const openSearch = useCallback(() => {
+    setMenu(false);
+    setSearching(true);
   }, []);
+  const closeSearch = useCallback(() => setSearching(false), []);
+  const openMenu = useCallback(() => setMenu(true), []);
+  const closeMenu = useCallback(() => setMenu(false), []);
+
+  const assistant = useMemo(
+    () => ({
+      isOpen: chat.open,
+      open: (question?: string) => setChat((c) => ({ open: true, question, n: c.n + 1 })),
+      close: () => setChat((c) => ({ ...c, open: false, question: undefined })),
+    }),
+    [chat.open],
+  );
+  const ask = useCallback(() => assistant.open(), [assistant]);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    const onKey = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      const typing = event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName));
+      if ((event.metaKey || event.ctrlKey) && key === "k") {
         event.preventDefault();
-        setSearchOpen((prev) => !prev);
+        setSearching((v) => !v);
+      } else if ((event.metaKey || event.ctrlKey) && key === "i" && !event.shiftKey && !typing) {
+        event.preventDefault();
+        ask();
+      } else if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault();
+        openSearch();
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
-  const navigate = useCallback((href: string) => {
-    const [rawPath, hash] = href.split("#");
-    const nextPath = normalizePathname(rawPath || "/");
-    const targetUrl = hash ? `${nextPath}#${hash}` : nextPath;
-
-    if (window.location.pathname + window.location.hash !== targetUrl) {
-      window.history.pushState(null, "", targetUrl);
-    }
-    setPathname(nextPath);
-
-    if (hash) {
-      window.requestAnimationFrame(() => {
-        const el = document.getElementById(hash);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-      });
-    } else {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  }, []);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ask, openSearch]);
 
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-xs focus:text-canvas"
-      >
-        Skip to main content
-      </a>
-      <TopNav
-        activeTab={activeTab}
-        theme={theme}
-        onNavigate={navigate}
-        onToggleTheme={toggleTheme}
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenMobileMenu={() => setMobileMenuOpen(true)}
-      />
-
-      <div className="mx-auto flex w-full max-w-[1440px] px-4 lg:px-6">
-        <Sidebar
-          activeTab={activeTab}
-          pathname={pathname}
-          mobileOpen={mobileMenuOpen}
-          onCloseMobile={() => setMobileMenuOpen(false)}
-          onNavigate={navigate}
-        />
-
-        <main id="main-content" className="min-w-0 flex-1 py-8 lg:py-10 lg:pl-10">
-          <div className="mx-auto max-w-4xl">
-            {activeTab === "architecture" && PLATFORM_GUIDE_PATHS.has(pathname) ? (
-              <PlatformGuidesPage pathname={pathname} onNavigate={navigate} />
-            ) : activeTab === "architecture" ? (
-              <ArchitecturePage pathname={pathname} onNavigate={navigate} />
-            ) : activeTab === "security" ? (
-              <SecurityPage pathname={pathname} />
-            ) : activeTab === "rest" ? (
-              <RestApiPage pathname={pathname} onNavigate={navigate} />
-            ) : activeTab === "websockets" ? (
-              <WebSocketsPage pathname={pathname} onNavigate={navigate} />
-            ) : activeTab === "protobuf" ? (
-              <ProtobufPage pathname={pathname} onNavigate={navigate} />
+    <SearchContext.Provider value={openSearch}>
+      <AssistantContext.Provider value={assistant}>
+        <a
+          href="#main-content"
+          className="btn btn-sm btn-solid fixed top-4 left-4 z-[70] -translate-y-[200%] transition-transform duration-400 ease-out focus:translate-y-0"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("main-content")?.focus();
+          }}
+        >
+          Skip to the text
+        </a>
+        <TopNav onOpenSearch={openSearch} onOpenMenu={openMenu} menuOpen={menu} />
+        <main id="main-content" tabIndex={-1}>
+          <Suspense fallback={<div className="min-h-dvh" />}>
+            {tab && known ? (
+              <SectionLayout tab={tab} pathname={pathname} onAsk={ask} onOpenMenu={openMenu} />
             ) : (
-              <SdksPage />
+              <div key={pathname} id="page-body" className="page-in">
+                <Page pathname={pathname} />
+              </div>
             )}
-          </div>
-
-          <footer className="mx-auto mt-16 flex max-w-4xl flex-col gap-3 border-t border-hairline pt-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-            <div>Eigna Labs · Public Developer Documentation (docs.eigna.ai)</div>
-            <div className="flex flex-wrap items-center gap-4">
-              <a href="/contracts/manifest.json" className="font-mono hover:text-ink">
-                /contracts/manifest.json
-              </a>
-              <a href="https://eigna.ai" target="_blank" rel="noreferrer" className="hover:text-ink">
-                eigna.ai
-              </a>
-              <a href="https://app.eigna.ai" target="_blank" rel="noreferrer" className="hover:text-ink">
-                app.eigna.ai
-              </a>
-              <a href="https://bots.eigna.ai" target="_blank" rel="noreferrer" className="hover:text-ink">
-                bots.eigna.ai
-              </a>
-              <a href="https://github.com/EignaLabs" target="_blank" rel="noreferrer" className="hover:text-ink">
-                GitHub
-              </a>
-            </div>
-          </footer>
+          </Suspense>
         </main>
-      </div>
-
-      <SearchPalette
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigate={navigate}
-      />
-    </div>
+        <Footer className={tab && known ? "pt-6" : "pt-[clamp(96px,10vw,168px)]"} />
+        <MobileMenu open={menu} onClose={closeMenu} />
+        <SearchPalette open={searching} onClose={closeSearch} />
+        <div className="dock" data-index="skip">
+          <BackToTop hidden={chat.open} />
+          <Assistant open={chat.open} question={chat.question} askedAt={chat.n} onOpen={ask} onClose={assistant.close} />
+        </div>
+      </AssistantContext.Provider>
+    </SearchContext.Provider>
   );
 }

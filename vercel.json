@@ -41,6 +41,15 @@
       ]
     },
     {
+      "source": "/brand/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
       "source": "/contracts/:path*",
       "headers": [
         {
@@ -52,8 +61,14 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|contracts/|logo/|favicon\\.svg).*)",
+      "source": "/((?!api/|assets/|brand/|contracts/|logo/|favicon\\.svg|robots\\.txt|sitemap\\.xml|llms\\.txt).*)",
       "destination": "/"
     }
-  ]
+  ],
+  "functions": {
+    "api/assistant.js": {
+      "maxDuration": 60,
+      "includeFiles": "src/generated/{docs-index,outline}.json"
+    }
+  }
 }

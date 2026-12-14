@@ -1,0 +1,941 @@
+{
+  "stats": {
+    "operations": 20,
+    "paths": 19,
+    "schemas": 62,
+    "channels": 8,
+    "protoFiles": 7,
+    "messages": 79,
+    "services": 4
+  },
+  "operations": [
+    {
+      "id": "create-chat-completion",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "summary": "Create chat completion",
+      "tag": "Inference"
+    },
+    {
+      "id": "create-embedding",
+      "method": "POST",
+      "path": "/v1/embeddings",
+      "summary": "Create embeddings",
+      "tag": "Inference"
+    },
+    {
+      "id": "rerank-documents",
+      "method": "POST",
+      "path": "/v1/rerank",
+      "summary": "Rerank documents",
+      "tag": "Inference"
+    },
+    {
+      "id": "create-response",
+      "method": "POST",
+      "path": "/v1/responses",
+      "summary": "Create response",
+      "tag": "Inference"
+    },
+    {
+      "id": "list-models",
+      "method": "GET",
+      "path": "/v1/models",
+      "summary": "List entitled models",
+      "tag": "Models"
+    },
+    {
+      "id": "create-transcription",
+      "method": "POST",
+      "path": "/v1/audio/transcriptions",
+      "summary": "Transcribe audio",
+      "tag": "Audio & Media"
+    },
+    {
+      "id": "create-image-generation",
+      "method": "POST",
+      "path": "/v1/images/generations",
+      "summary": "Generate image",
+      "tag": "Audio & Media"
+    },
+    {
+      "id": "create-video-generation",
+      "method": "POST",
+      "path": "/v1/videos",
+      "summary": "Generate video",
+      "tag": "Audio & Media"
+    },
+    {
+      "id": "get-video-generation",
+      "method": "GET",
+      "path": "/v1/videos/{id}",
+      "summary": "Get video generation status",
+      "tag": "Audio & Media"
+    },
+    {
+      "id": "run-bot-duplex-voice",
+      "method": "POST",
+      "path": "/v1/bots/voice/duplex",
+      "summary": "Run duplex voice turn",
+      "tag": "Voice"
+    },
+    {
+      "id": "synthesize-bot-speech",
+      "method": "POST",
+      "path": "/v1/bots/voice/speech",
+      "summary": "Synthesize bot speech",
+      "tag": "Voice"
+    },
+    {
+      "id": "list-bot-voices",
+      "method": "GET",
+      "path": "/v1/bots/voices",
+      "summary": "List bot voices",
+      "tag": "Voice"
+    },
+    {
+      "id": "clone-bot-voice",
+      "method": "POST",
+      "path": "/v1/bots/voices/clone",
+      "summary": "Clone bot voice",
+      "tag": "Voice"
+    },
+    {
+      "id": "upload-document",
+      "method": "POST",
+      "path": "/v1/documents",
+      "summary": "Upload document",
+      "tag": "RAG & Documents"
+    },
+    {
+      "id": "delete-document",
+      "method": "DELETE",
+      "path": "/v1/documents/{id}",
+      "summary": "Delete document",
+      "tag": "RAG & Documents"
+    },
+    {
+      "id": "get-document",
+      "method": "GET",
+      "path": "/v1/documents/{id}",
+      "summary": "Get document",
+      "tag": "RAG & Documents"
+    },
+    {
+      "id": "index-document",
+      "method": "POST",
+      "path": "/v1/documents/{id}/index",
+      "summary": "Index document",
+      "tag": "RAG & Documents"
+    },
+    {
+      "id": "query-rag",
+      "method": "POST",
+      "path": "/v1/rag/query",
+      "summary": "Query grounded RAG",
+      "tag": "RAG & Documents"
+    },
+    {
+      "id": "call-mcp",
+      "method": "POST",
+      "path": "/mcp",
+      "summary": "Invoke MCP JSON-RPC endpoint",
+      "tag": "MCP"
+    },
+    {
+      "id": "get-usage",
+      "method": "GET",
+      "path": "/v1/usage",
+      "summary": "Get organization usage summary",
+      "tag": "Usage"
+    }
+  ],
+  "channels": [
+    {
+      "id": "organization-events",
+      "channel": "organization.events",
+      "eventType": "event.envelope",
+      "direction": "subscribe",
+      "group": "Organization Events",
+      "summary": "Ordered organization-scoped event envelope on /v1/ws"
+    },
+    {
+      "id": "organization-events-inference-progress",
+      "channel": "organization.events.inference_progress",
+      "eventType": "inference.progress",
+      "direction": "subscribe",
+      "group": "Organization Events",
+      "summary": "Inference request progress transition"
+    },
+    {
+      "id": "organization-events-model-load",
+      "channel": "organization.events.model_load",
+      "eventType": "model.load",
+      "direction": "subscribe",
+      "group": "Organization Events",
+      "summary": "Model weight load status update"
+    },
+    {
+      "id": "organization-events-token",
+      "channel": "organization.events.token",
+      "eventType": "token",
+      "direction": "subscribe",
+      "group": "Organization Events",
+      "summary": "Incremental inference token emission"
+    },
+    {
+      "id": "session-control-error",
+      "channel": "session.control.error",
+      "eventType": "session.error",
+      "direction": "subscribe",
+      "group": "Session Control",
+      "summary": "Structured WebSocket session error frame"
+    },
+    {
+      "id": "session-control-heartbeat",
+      "channel": "session.control.heartbeat",
+      "eventType": "session.heartbeat",
+      "direction": "subscribe",
+      "group": "Session Control",
+      "summary": "Realtime session liveness heartbeat frame"
+    },
+    {
+      "id": "session-control-subscribe",
+      "channel": "session.control.subscribe",
+      "eventType": "session.subscribe",
+      "direction": "publish",
+      "group": "Session Control",
+      "summary": "Client subscription filter frame"
+    },
+    {
+      "id": "session-control-subscribe-ack",
+      "channel": "session.control.subscribe_ack",
+      "eventType": "session.subscribed",
+      "direction": "subscribe",
+      "group": "Session Control",
+      "summary": "Server subscription acknowledgment frame"
+    }
+  ],
+  "protos": [
+    {
+      "id": "annotations",
+      "name": "annotations.proto",
+      "messages": 2,
+      "services": 0,
+      "enums": 0,
+      "bytes": 1987
+    },
+    {
+      "id": "audio-media",
+      "name": "audio_media.proto",
+      "messages": 19,
+      "services": 1,
+      "enums": 1,
+      "bytes": 16535
+    },
+    {
+      "id": "common",
+      "name": "common.proto",
+      "messages": 7,
+      "services": 0,
+      "enums": 1,
+      "bytes": 5402
+    },
+    {
+      "id": "inference",
+      "name": "inference.proto",
+      "messages": 26,
+      "services": 1,
+      "enums": 0,
+      "bytes": 15829
+    },
+    {
+      "id": "mcp",
+      "name": "mcp.proto",
+      "messages": 3,
+      "services": 1,
+      "enums": 0,
+      "bytes": 2542
+    },
+    {
+      "id": "rag",
+      "name": "rag.proto",
+      "messages": 14,
+      "services": 1,
+      "enums": 0,
+      "bytes": 10394
+    },
+    {
+      "id": "realtime",
+      "name": "realtime.proto",
+      "messages": 8,
+      "services": 0,
+      "enums": 2,
+      "bytes": 6431
+    }
+  ],
+  "toc": {
+    "/": [
+      {
+        "id": "start",
+        "title": "Where do you want to start?"
+      },
+      {
+        "id": "first-call",
+        "title": "Your first call"
+      },
+      {
+        "id": "architecture",
+        "title": "Three rails, kept apart"
+      },
+      {
+        "id": "security",
+        "title": "Private by construction"
+      },
+      {
+        "id": "contracts",
+        "title": "Every contract, as a file"
+      }
+    ],
+    "/getting-started": [
+      {
+        "id": "set-up",
+        "title": "Set up in four steps"
+      },
+      {
+        "id": "where",
+        "title": "Where everything lives"
+      }
+    ],
+    "/architecture/overview": [
+      {
+        "id": "three-rails",
+        "title": "Three rails, kept apart"
+      },
+      {
+        "id": "what-each-rail-does",
+        "title": "What each rail does"
+      },
+      {
+        "id": "access",
+        "title": "What each rail can reach"
+      }
+    ],
+    "/architecture/acp": [
+      {
+        "id": "directions",
+        "title": "Two directions"
+      },
+      {
+        "id": "connect",
+        "title": "Connect in three steps"
+      },
+      {
+        "id": "transports",
+        "title": "Transports"
+      },
+      {
+        "id": "methods",
+        "title": "Methods"
+      }
+    ],
+    "/architecture/plugins-mcp": [
+      {
+        "id": "two-ways",
+        "title": "Two ways to use MCP"
+      },
+      {
+        "id": "plugin-types",
+        "title": "How plugins connect"
+      },
+      {
+        "id": "custom-server",
+        "title": "Add your own MCP server"
+      },
+      {
+        "id": "hosted-server",
+        "title": "Call the hosted MCP server"
+      },
+      {
+        "id": "plugin-safety",
+        "title": "What a plugin can never do"
+      }
+    ],
+    "/architecture/cloud-bots": [
+      {
+        "id": "vm-rule",
+        "title": "Who gets a machine"
+      },
+      {
+        "id": "control",
+        "title": "Control and sync"
+      },
+      {
+        "id": "modes",
+        "title": "The three modes compared"
+      }
+    ],
+    "/architecture/specialist-models": [
+      {
+        "id": "eigna-base",
+        "title": "What Eigna Base does"
+      },
+      {
+        "id": "meeting-notes",
+        "title": "Meeting notes without a bot in the call"
+      },
+      {
+        "id": "domains",
+        "title": "Specialist domains"
+      },
+      {
+        "id": "direct-call",
+        "title": "Call a specialist directly"
+      }
+    ],
+    "/architecture/plans": [
+      {
+        "id": "compare",
+        "title": "Compare the plans"
+      },
+      {
+        "id": "compute-rules",
+        "title": "How compute is handled"
+      }
+    ],
+    "/security/post-quantum": [
+      {
+        "id": "how-it-works",
+        "title": "Sealed before it leaves"
+      },
+      {
+        "id": "layers",
+        "title": "What is protected, and how"
+      },
+      {
+        "id": "authenticate",
+        "title": "Authenticate your app"
+      }
+    ],
+    "/security/zero-knowledge-vault": [
+      {
+        "id": "seal-and-reveal",
+        "title": "Seal, store, reveal"
+      },
+      {
+        "id": "why",
+        "title": "Why Eigna cannot read it"
+      },
+      {
+        "id": "custody",
+        "title": "Who holds what"
+      }
+    ],
+    "/security/privacy-firewall": [
+      {
+        "id": "three-paths",
+        "title": "Three paths, one gate"
+      },
+      {
+        "id": "masking",
+        "title": "Masking that can be undone"
+      },
+      {
+        "id": "rules",
+        "title": "What is masked, what is blocked"
+      }
+    ],
+    "/security/safety-ablation": [
+      {
+        "id": "domains",
+        "title": "Domains and who may use them"
+      },
+      {
+        "id": "pipeline",
+        "title": "From the weights to a release"
+      }
+    ],
+    "/api-reference": [
+      {
+        "id": "endpoints",
+        "title": "Endpoints"
+      },
+      {
+        "id": "meeting-notes",
+        "title": "Meeting notes"
+      },
+      {
+        "id": "errors",
+        "title": "Errors"
+      }
+    ],
+    "/api-reference/op/create-chat-completion": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/create-embedding": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/rerank-documents": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/create-response": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/list-models": [
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/create-transcription": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/create-image-generation": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/create-video-generation": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/get-video-generation": [
+      {
+        "id": "parameters",
+        "title": "Parameters"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/run-bot-duplex-voice": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/synthesize-bot-speech": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/list-bot-voices": [
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/clone-bot-voice": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/upload-document": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/delete-document": [
+      {
+        "id": "parameters",
+        "title": "Parameters"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/get-document": [
+      {
+        "id": "parameters",
+        "title": "Parameters"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/index-document": [
+      {
+        "id": "parameters",
+        "title": "Parameters"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/query-rag": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/call-mcp": [
+      {
+        "id": "request",
+        "title": "Request body"
+      },
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/api-reference/op/get-usage": [
+      {
+        "id": "response",
+        "title": "Response"
+      },
+      {
+        "id": "status",
+        "title": "Status codes"
+      }
+    ],
+    "/websockets": [
+      {
+        "id": "connect",
+        "title": "Connect and stay connected"
+      },
+      {
+        "id": "organization-events",
+        "title": "Organization events"
+      },
+      {
+        "id": "session-control",
+        "title": "Session control"
+      },
+      {
+        "id": "envelope",
+        "title": "The envelope"
+      },
+      {
+        "id": "files",
+        "title": "Take the contract with you"
+      }
+    ],
+    "/websockets/organization-events": [
+      {
+        "id": "payload",
+        "title": "Payload"
+      }
+    ],
+    "/websockets/organization-events-inference-progress": [
+      {
+        "id": "payload",
+        "title": "Payload"
+      }
+    ],
+    "/websockets/organization-events-model-load": [
+      {
+        "id": "payload",
+        "title": "Payload"
+      }
+    ],
+    "/websockets/organization-events-token": [
+      {
+        "id": "payload",
+        "title": "Payload"
+      }
+    ],
+    "/websockets/session-control-error": [
+      {
+        "id": "payload",
+        "title": "Payload"
+      }
+    ],
+    "/websockets/session-control-heartbeat": [
+      {
+        "id": "payload",
+        "title": "Payload"
+      }
+    ],
+    "/websockets/session-control-subscribe": [
+      {
+        "id": "payload",
+        "title": "Payload"
+      }
+    ],
+    "/websockets/session-control-subscribe-ack": [
+      {
+        "id": "payload",
+        "title": "Payload"
+      }
+    ],
+    "/protobuf": [
+      {
+        "id": "generate",
+        "title": "Generate a client"
+      },
+      {
+        "id": "files",
+        "title": "Read the files"
+      },
+      {
+        "id": "downloads",
+        "title": "Download everything"
+      }
+    ],
+    "/protobuf/annotations": [
+      {
+        "id": "messages",
+        "title": "Messages"
+      },
+      {
+        "id": "source",
+        "title": "Source"
+      }
+    ],
+    "/protobuf/audio-media": [
+      {
+        "id": "service-AudioMediaService",
+        "title": "AudioMediaService"
+      },
+      {
+        "id": "messages",
+        "title": "Messages"
+      },
+      {
+        "id": "enums",
+        "title": "Enums"
+      },
+      {
+        "id": "source",
+        "title": "Source"
+      }
+    ],
+    "/protobuf/common": [
+      {
+        "id": "messages",
+        "title": "Messages"
+      },
+      {
+        "id": "enums",
+        "title": "Enums"
+      },
+      {
+        "id": "source",
+        "title": "Source"
+      }
+    ],
+    "/protobuf/inference": [
+      {
+        "id": "service-InferenceService",
+        "title": "InferenceService"
+      },
+      {
+        "id": "messages",
+        "title": "Messages"
+      },
+      {
+        "id": "source",
+        "title": "Source"
+      }
+    ],
+    "/protobuf/mcp": [
+      {
+        "id": "service-McpService",
+        "title": "McpService"
+      },
+      {
+        "id": "messages",
+        "title": "Messages"
+      },
+      {
+        "id": "source",
+        "title": "Source"
+      }
+    ],
+    "/protobuf/rag": [
+      {
+        "id": "service-RagService",
+        "title": "RagService"
+      },
+      {
+        "id": "messages",
+        "title": "Messages"
+      },
+      {
+        "id": "source",
+        "title": "Source"
+      }
+    ],
+    "/protobuf/realtime": [
+      {
+        "id": "messages",
+        "title": "Messages"
+      },
+      {
+        "id": "enums",
+        "title": "Enums"
+      },
+      {
+        "id": "source",
+        "title": "Source"
+      }
+    ],
+    "/sdks": [
+      {
+        "id": "built-in",
+        "title": "What every SDK does for you"
+      },
+      {
+        "id": "rust",
+        "title": "Rust"
+      },
+      {
+        "id": "typescript",
+        "title": "TypeScript"
+      },
+      {
+        "id": "python",
+        "title": "Python"
+      }
+    ]
+  }
+}

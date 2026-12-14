@@ -231,13 +231,3 @@ export interface ProtoReference {
 }
 
 export type TopTabId = "architecture" | "security" | "rest" | "websockets" | "protobuf" | "sdks";
-
-export interface SearchItem {
-  id: string;
-  title: string;
-  subtitle: string;
-  category: "Page" | "REST Endpoint" | "WebSocket" | "Protobuf";
-  badge?: string;
-  path: string;
-  keywords: string;
-}

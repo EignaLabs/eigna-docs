@@ -9,32 +9,35 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir node_modules/.docs-server --emptyOutDir && node scripts/prerender.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
-    "build:figures": "node figures/build-all.mjs",
     "contracts:sync": "node scripts/sync-api-contracts.mjs",
-    "reference:generate": "node scripts/generate-api-reference.mjs",
-    "reference:check": "node scripts/generate-api-reference.mjs --check",
+    "reference:generate": "node scripts/generate-api-reference.mjs && pnpm run index:generate",
+    "reference:check": "node scripts/generate-api-reference.mjs --check && pnpm run index:check",
+    "index:generate": "node scripts/generate-docs-index.mjs",
+    "index:check": "node scripts/generate-docs-index.mjs --check",
     "test": "node --test tests/*.test.mjs",
     "verify": "pnpm run typecheck && pnpm run reference:check && pnpm test && pnpm run build"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@fontsource-variable/onest": "^5.2.5",
-    "@fontsource/ibm-plex-mono": "^5.2.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "tailwind-merge": "^3.3.0"
+    "tailwind-merge": "^3.3.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.7",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.4",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.4.1",
+    "node-html-parser": "^9.0.21",
     "tailwindcss": "^4.1.7",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"

@@ -1,150 +1,112 @@
-import { ExternalLink, X } from "lucide-react";
-import { getSidebarForTab, normalizePathname } from "@/lib/routes";
+import { useEffect, useId, useState } from "react";
+import { Icon } from "@/components/icons/Icon";
+import { Method } from "@/components/ui/Method";
+import { SlidingThumb } from "@/components/ui/SlidingThumb";
+import { Link, useRoute } from "@/lib/router";
+import { getSidebarForTab, normalizePathname, type SidebarGroup, type SidebarLink } from "@/lib/routes";
 import type { TopTabId } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Badge, methodBadgeVariant } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
-interface SidebarProps {
-  activeTab: TopTabId;
-  pathname: string;
-  mobileOpen: boolean;
-  onCloseMobile: () => void;
-  onNavigate: (href: string) => void;
+const isCount = (hint: string) => /^\d+$/.test(hint);
+
+function Row({ item, current, nested, onPick }: { item: SidebarLink; current: string; nested?: boolean; onPick?: () => void }) {
+  const on = !item.href.includes("#") && normalizePathname(item.href) === current;
+  return (
+    <li>
+      <Link
+        href={item.href}
+        onClick={onPick}
+        data-on={on ? "" : undefined}
+        aria-current={on ? "page" : undefined}
+        className={cn(
+          "group relative flex min-h-[38px] items-center gap-3 rounded-[10px] px-3 py-[7px] text-[14.5px] leading-[1.35] transition-colors duration-200",
+          nested && "pl-[42px] text-[14px]",
+          on ? "text-ink" : "text-soft hover:text-ink",
+        )}
+      >
+        {item.icon ? <Icon name={item.icon} size={18} className={cn("transition-colors duration-200", on ? "text-ink" : "text-faint group-hover:text-ink")} /> : null}
+        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.label}</span>
+        {item.hint ? (
+          isCount(item.hint) ? (
+            <span className="text-[12.5px] tabular-nums text-faint">{item.hint}</span>
+          ) : (
+            <Method name={item.hint} className="text-[11.5px]" />
+          )
+        ) : null}
+      </Link>
+    </li>
+  );
 }
 
-function SidebarContent({
-  activeTab,
-  pathname,
-  onNavigate,
-}: {
-  activeTab: TopTabId;
-  pathname: string;
-  onNavigate: (href: string) => void;
-}) {
-  const groups = getSidebarForTab(activeTab);
-  const current = normalizePathname(pathname);
-
+/** A group that folds: the endpoints of one topic. It opens by itself when the open page is one of them. */
+function FoldingGroup({ group, current, onPick }: { group: SidebarGroup; current: string; onPick?: () => void }) {
+  const holds = group.items.some((i) => normalizePathname(i.href) === current);
+  const [open, setOpen] = useState(holds);
+  const id = useId();
+  useEffect(() => {
+    if (holds) setOpen(true);
+  }, [holds]);
   return (
-    <div className="space-y-6 py-5">
-      {groups.map((group) => (
-        <div key={group.title}>
-          <div className="mb-2 px-2.5 text-xs font-medium text-ink-muted">
-            {group.title}
-          </div>
-          <ul className="space-y-0.5">
-            {group.items.map((item) => {
-              const target = normalizePathname(item.href);
-              const isActive = !item.href.includes("#") && current === target;
-              return (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    aria-current={isActive ? "page" : undefined}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(item.href);
-                    }}
-                    className={cn(
-                      "flex items-center justify-between gap-2 rounded-[3px] border px-2.5 py-1.5 text-[13px] transition-colors",
-                      isActive
-                        ? "border-hairline-strong bg-surface font-medium text-ink"
-                        : "border-transparent text-ink-secondary hover:bg-surface hover:text-ink",
-                    )}
-                  >
-                    <span className={cn("min-w-0 truncate", item.mono && "font-mono text-[12px]")}>
-                      {item.label}
-                    </span>
-                    {item.badge ? (
-                      <Badge
-                        variant={methodBadgeVariant(item.badge)}
-                        className="shrink-0 px-1.5 py-0 text-[10px]"
-                      >
-                        {item.badge}
-                      </Badge>
-                    ) : null}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+        className={cn(
+          "group flex min-h-[38px] w-full items-center gap-3 rounded-[10px] border-0 bg-transparent px-3 py-[7px] text-left text-[14.5px] leading-[1.35] transition-colors duration-200",
+          holds ? "text-ink" : "text-soft hover:text-ink",
+        )}
+      >
+        {group.icon ? <Icon name={group.icon} size={18} className={cn("transition-colors duration-200", holds ? "text-ink" : "text-faint group-hover:text-ink")} /> : null}
+        <span className="flex-1">{group.title}</span>
+        <Icon name="chevron-down" size={16} className={cn("text-faint transition-transform duration-500 ease-out", !open && "-rotate-90")} />
+      </button>
+      <div id={id} className="fold" data-open={open ? "" : undefined}>
+        <ul className="m-0 list-none p-0">
+          {group.items.map((item) => (
+            <Row key={item.href} item={item} current={current} nested onPick={onPick} />
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
 
-export function Sidebar({
-  activeTab,
-  pathname,
-  mobileOpen,
-  onCloseMobile,
-  onNavigate,
-}: SidebarProps) {
+/** The pages of one section. Used beside the page and inside the phone menu. */
+export function SectionNav({ tab, onPick }: { tab: TopTabId; onPick?: () => void }) {
+  const { pathname } = useRoute();
+  const groups = getSidebarForTab(tab);
   return (
-    <>
-      {/* Desktop persistent left rail */}
-      <aside
-        aria-label="Section navigation"
-        className="doc-scroll hidden w-64 shrink-0 border-r border-hairline pr-3 lg:sticky lg:top-14 lg:block lg:h-[calc(100dvh-3.5rem)] lg:overflow-y-auto xl:w-72"
-      >
-        <SidebarContent activeTab={activeTab} pathname={pathname} onNavigate={onNavigate} />
-      </aside>
+    <div className="relative">
+      <SlidingThumb watch={pathname} />
+      <div className="relative">
+        {groups.map((group, n) =>
+          group.icon ? (
+            <FoldingGroup key={group.title} group={group} current={pathname} onPick={onPick} />
+          ) : (
+            <div key={group.title} className={cn(n > 0 && "mt-8", groups[n + 1]?.icon && "mb-1")}>
+              <p className="mb-1.5 px-3 text-[13px] text-faint">{group.title}</p>
+              <ul className="m-0 list-none p-0">
+                {group.items.map((item) => (
+                  <Row key={item.href} item={item} current={pathname} onPick={onPick} />
+                ))}
+              </ul>
+            </div>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
 
-      {/* Mobile slide-over drawer (<lg) */}
-      {mobileOpen ? (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <button
-            type="button"
-            aria-label="Close navigation menu"
-            onClick={onCloseMobile}
-            className="fixed inset-0 bg-graphite/70 backdrop-blur-xs"
-          />
-          <div className="relative z-10 flex h-full w-[min(86vw,320px)] flex-col border-r border-hairline-strong bg-canvas">
-            <div className="flex h-14 items-center justify-between border-b border-hairline px-4">
-              <span className="text-xs font-medium text-ink-secondary">
-                Navigation
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={onCloseMobile}
-                aria-label="Close navigation drawer"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-            <div className="doc-scroll flex-1 overflow-y-auto px-3">
-              <SidebarContent
-                activeTab={activeTab}
-                pathname={pathname}
-                onNavigate={(href) => {
-                  onCloseMobile();
-                  onNavigate(href);
-                }}
-              />
-            </div>
-            <div className="flex items-center justify-between border-t border-hairline px-4 py-3 text-xs text-ink-secondary">
-              <a href="https://bots.eigna.ai" target="_blank" rel="noreferrer" className="hover:text-ink">
-                bots.eigna.ai
-              </a>
-              <a href="https://github.com/EignaLabs" target="_blank" rel="noreferrer" className="hover:text-ink">
-                GitHub
-              </a>
-              <a
-                href="https://app.eigna.ai"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-ink"
-              >
-                app.eigna.ai
-                <ExternalLink className="h-3 w-3" />
-              </a>
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </>
+export function Sidebar({ tab }: { tab: TopTabId }) {
+  return (
+    <aside aria-label="Pages in this section" className="hidden lg:block">
+      {/* the rows reach 12 px past the logo's edge, so their icons stand exactly under it */}
+      <div className="scroll-thin sticky top-[var(--header)] -ml-3 h-[calc(100dvh-var(--header))] overflow-y-auto overscroll-contain pt-9 pr-2 pb-16">
+        <SectionNav key={tab} tab={tab} />
+      </div>
+    </aside>
   );
 }

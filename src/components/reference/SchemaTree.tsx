@@ -1,195 +1,109 @@
-import { ChevronDown, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { Icon } from "@/components/icons/Icon";
 import type { SchemaNode } from "@/lib/types";
-import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
-interface SchemaTreeProps {
-  schema: SchemaNode | null | undefined;
-  schemas: Record<string, SchemaNode>;
-  defaultExpanded?: boolean;
+type Schemas = Record<string, SchemaNode>;
+
+function typeLabel(node: SchemaNode, schemas: Schemas): string {
+  if (node.type === "ref" && node.ref) return schemas[node.ref]?.enum ? `enum ${node.ref}` : node.ref;
+  if (node.type === "array" && node.items) return `list of ${typeLabel(node.items, schemas)}`;
+  if (node.type === "oneOf") return "one of several";
+  return node.format ? `${node.type}, ${node.format}` : node.type;
 }
 
-function formatTypeLabel(node: SchemaNode, schemas: Record<string, SchemaNode>): string {
-  if (node.type === "ref" && node.ref) {
-    const target = schemas[node.ref];
-    if (target?.enum) return `enum (${node.ref})`;
-    return node.ref;
-  }
-  if (node.type === "array" && node.items) {
-    return `${formatTypeLabel(node.items, schemas)}[]`;
-  }
-  if (node.format) return `${node.type} (${node.format})`;
-  return node.type;
+function resolve(node: SchemaNode, schemas: Schemas, seen: Set<string>): { node: SchemaNode; ref?: string; recursive?: boolean } {
+  if (node.type !== "ref" || !node.ref) return { node };
+  if (seen.has(node.ref)) return { node, ref: node.ref, recursive: true };
+  const target = schemas[node.ref];
+  return target ? { node: { ...target, description: node.description || target.description }, ref: node.ref } : { node };
 }
 
-function resolveNode(
-  node: SchemaNode,
-  schemas: Record<string, SchemaNode>,
-  seen: Set<string>,
-): { resolved: SchemaNode; refName?: string; recursive?: boolean } {
-  if (node.type === "ref" && node.ref) {
-    if (seen.has(node.ref)) {
-      return { resolved: node, refName: node.ref, recursive: true };
-    }
-    const target = schemas[node.ref];
-    if (target) {
-      return {
-        resolved: { ...target, description: node.description || target.description },
-        refName: node.ref,
-      };
-    }
-  }
-  return { resolved: node };
-}
-
-function SchemaRow({
-  name,
-  required,
-  node,
-  schemas,
-  depth,
-  seen,
-}: {
+interface RowProps {
   name?: string;
   required?: boolean;
   node: SchemaNode;
-  schemas: Record<string, SchemaNode>;
+  schemas: Schemas;
   depth: number;
   seen: Set<string>;
-}) {
-  const { resolved, refName, recursive } = resolveNode(node, schemas, seen);
-  const childSeen = refName ? new Set([...seen, refName]) : seen;
+}
 
-  const expandableChildren =
-    !recursive &&
-    ((resolved.properties && resolved.properties.length > 0) ||
-      (resolved.type === "array" && resolved.items && (resolved.items.type === "ref" || resolved.items.properties)) ||
-      (resolved.variants && resolved.variants.length > 0));
-
-  const [expanded, setExpanded] = useState(depth < 1);
+function Row({ name, required, node: raw, schemas, depth, seen }: RowProps) {
+  const { node, ref, recursive } = resolve(raw, schemas, seen);
+  const within = ref ? new Set([...seen, ref]) : seen;
+  const items = node.type === "array" && node.items && (node.items.type === "ref" || node.items.properties) ? resolve(node.items, schemas, within) : null;
+  const children = recursive ? [] : (node.properties ?? items?.node.properties ?? []);
+  const variants = recursive ? [] : (node.variants ?? []);
+  const opens = children.length > 0 || variants.length > 0;
+  const [open, setOpen] = useState(false);
+  const childSeen = items?.ref ? new Set([...within, items.ref]) : within;
 
   return (
-    <div className={depth > 0 ? "border-l border-hairline pl-3.5" : ""}>
-      <div className="py-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {expandableChildren ? (
-            <button
-              type="button"
-              onClick={() => setExpanded((v) => !v)}
-              aria-expanded={expanded}
-              className="inline-flex items-center gap-1 font-mono text-[12.5px] font-medium text-ink hover:text-ice-300 cursor-pointer"
-            >
-              {expanded ? (
-                <ChevronDown className="h-3.5 w-3.5 text-ink-muted" />
-              ) : (
-                <ChevronRight className="h-3.5 w-3.5 text-ink-muted" />
-              )}
-              <span>{name || refName || "object"}</span>
-            </button>
-          ) : name ? (
-            <span className="font-mono text-[12.5px] font-medium text-ink">{name}</span>
-          ) : null}
-
-          <Badge variant="default" className="text-[10.5px]">
-            {formatTypeLabel(node, schemas)}
-          </Badge>
-
-          {required ? (
-            <Badge variant="amber" className="text-[10px]">
-              required
-            </Badge>
-          ) : null}
-
-          {resolved.nullable ? (
-            <Badge variant="default" className="text-[10px]">
-              nullable
-            </Badge>
-          ) : null}
-
-          {recursive ? (
-            <span className="font-mono text-[11px] text-ink-muted">recursive ref</span>
-          ) : null}
+    <li className="border-t border-line first:border-t-0">
+      <div className="py-4">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-[15px] font-[450] [overflow-wrap:anywhere] text-ink">{name ?? ref ?? "Value"}</span>
+          <span className="text-[13.5px] text-faint">{typeLabel(raw, schemas)}</span>
+          {required ? <span className="text-[13px] text-sand">Required</span> : null}
+          {node.nullable ? <span className="text-[13px] text-faint">Can be null</span> : null}
+          {recursive ? <span className="text-[13px] text-faint">Same shape as above</span> : null}
         </div>
-
-        {resolved.description ? (
-          <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{resolved.description}</p>
-        ) : null}
-
-        {resolved.enum && resolved.enum.length > 0 ? (
-          <div className="mt-1.5 flex flex-wrap items-center gap-1">
-            <span className="text-[11px] text-ink-muted">Allowed:</span>
-            {resolved.enum.map((val) => (
-              <code
-                key={String(val)}
-                className="rounded border border-hairline bg-surface-subtle px-1.5 py-0.5 font-mono text-[11px] text-ink"
-              >
-                {String(val)}
+        {node.description ? <p className="mt-1.5 max-w-[46em] text-[14.5px] leading-[1.55] text-soft">{node.description}</p> : null}
+        {node.enum?.length ? (
+          <p className="mt-2 flex flex-wrap gap-1.5 text-[13.5px]">
+            {node.enum.map((v) => (
+              <code key={String(v)} className="term font-sans">
+                {String(v)}
               </code>
             ))}
-          </div>
+          </p>
+        ) : null}
+        {opens ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            data-index="skip"
+            className="mt-2.5 inline-flex items-center gap-2 border-0 bg-transparent p-0 text-[13.5px] text-faint transition-colors duration-200 hover:text-ink"
+          >
+            <Icon name="chevron-down" size={15} className={cn("transition-transform duration-500 ease-out", !open && "-rotate-90")} />
+            {open ? "Hide" : "Show"} {children.length ? `${children.length} ${children.length === 1 ? "field" : "fields"}` : `${variants.length} variants`}
+          </button>
         ) : null}
       </div>
-
-      {expandableChildren && expanded ? (
-        <div className="mt-0.5 space-y-0.5">
-          {resolved.properties?.map((prop) => (
-            <SchemaRow
-              key={prop.name}
-              name={prop.name}
-              required={prop.required}
-              node={prop.schema}
-              schemas={schemas}
-              depth={depth + 1}
-              seen={childSeen}
-            />
-          ))}
-          {resolved.type === "array" && resolved.items ? (
-            <SchemaRow
-              name="[item]"
-              node={resolved.items}
-              schemas={schemas}
-              depth={depth + 1}
-              seen={childSeen}
-            />
-          ) : null}
-          {resolved.variants?.map((variant, idx) => (
-            <SchemaRow
-              key={idx}
-              name={`variant_${idx + 1}`}
-              node={variant}
-              schemas={schemas}
-              depth={depth + 1}
-              seen={childSeen}
-            />
-          ))}
+      {opens ? (
+        <div className="fold" data-open={open ? "" : undefined}>
+          {open || depth < 1 ? (
+            <ul className="m-0 ml-1.5 list-none border-l border-line p-0 pl-5">
+              {children.map((p) => (
+                <Row key={p.name} name={p.name} required={p.required} node={p.schema} schemas={schemas} depth={depth + 1} seen={childSeen} />
+              ))}
+              {variants.map((v, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: variants have no name of their own
+                <Row key={i} name={v.ref ?? `Variant ${i + 1}`} node={v} schemas={schemas} depth={depth + 1} seen={within} />
+              ))}
+            </ul>
+          ) : (
+            <span />
+          )}
         </div>
       ) : null}
-    </div>
+    </li>
   );
 }
 
-export function SchemaTree({ schema, schemas, defaultExpanded = true }: SchemaTreeProps) {
-  if (!schema) {
-    return <p className="text-xs text-ink-muted">Empty payload.</p>;
-  }
-  const { resolved, refName } = resolveNode(schema, schemas, new Set());
-  if (resolved.properties && resolved.properties.length > 0 && defaultExpanded) {
-    const seen = refName ? new Set([refName]) : new Set<string>();
-    return (
-      <div className="divide-y divide-hairline">
-        {resolved.properties.map((prop) => (
-          <SchemaRow
-            key={prop.name}
-            name={prop.name}
-            required={prop.required}
-            node={prop.schema}
-            schemas={schemas}
-            depth={0}
-            seen={seen}
-          />
-        ))}
-      </div>
-    );
-  }
-  return <SchemaRow node={schema} schemas={schemas} depth={0} seen={new Set()} />;
+/** A schema as a list of fields. What is nested stays folded until it is asked for. */
+export function SchemaTree({ schema, schemas }: { schema: SchemaNode | null | undefined; schemas: Schemas }) {
+  if (!schema) return <p className="t-small">No body.</p>;
+  const { node, ref } = resolve(schema, schemas, new Set());
+  const seen = new Set<string>(ref ? [ref] : []);
+  return (
+    <ul className="m-0 list-none p-0">
+      {node.properties?.length ? (
+        node.properties.map((p) => <Row key={p.name} name={p.name} required={p.required} node={p.schema} schemas={schemas} depth={0} seen={seen} />)
+      ) : (
+        <Row node={schema} schemas={schemas} depth={0} seen={new Set()} />
+      )}
+    </ul>
+  );
 }

@@ -1,0 +1,308 @@
+/* Motion of the docs: lines rise as they are read, rows arrive one after another, marks slide to where you are.
+   Everything is visible without JavaScript; the hidden start states only apply once html.motion is set. */
+
+@keyframes rise {
+  from {
+    transform: translateY(118%);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* titles: every word clips its own rise; the clip reaches below the baseline, so g, y and p are never cut */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.08em 0.04em 0.24em;
+  margin: -0.08em -0.04em -0.24em;
+  vertical-align: top;
+}
+.word > span {
+  display: inline-block;
+  animation: rise 1100ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 46ms + var(--d, 0ms));
+}
+.appear {
+  animation: appear 900ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* reveals on scroll (see lib/reveal.ts) */
+html.motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+}
+html.motion [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 800ms var(--ease-out),
+    transform 900ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+/* a list: the block stands still, its rows arrive one after another and their hairlines draw */
+html.motion [data-reveal="rows"] {
+  opacity: 1;
+  transform: none;
+}
+html.motion [data-reveal="rows"] > * {
+  opacity: 0;
+  transform: translateY(16px);
+}
+html.motion [data-reveal="rows"].is-in > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 900ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* a page turn: the old page goes at once, the new one settles */
+.page-in {
+  animation: fade 420ms var(--ease-out) both;
+}
+
+/* the light that runs along the header while the next page loads */
+.turn-light {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--light-soft) 40%, var(--light) 60%, transparent);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: opacity 400ms var(--ease-out);
+}
+.turn-light[data-on] {
+  opacity: 1;
+  transform: scaleX(0.82);
+  transition:
+    opacity 200ms var(--ease-out) 120ms,
+    transform 2400ms var(--ease-out) 120ms;
+}
+
+/* things that open: their height follows the content */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 460ms var(--ease-out),
+    visibility 0s linear 460ms;
+}
+.fold[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 560ms var(--ease-out),
+    visibility 0s;
+}
+.fold > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* light and dark: the new mode opens through one crossing of the Eigna symbol, from the switch */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.mode-turn::view-transition-new(root) {
+  animation: mode-open 760ms var(--ease-io) both;
+}
+@keyframes mode-open {
+  from {
+    clip-path: polygon(
+      var(--mx) var(--my),
+      var(--mx) var(--my),
+      var(--mx) var(--my),
+      var(--mx) var(--my)
+    );
+  }
+  to {
+    clip-path: polygon(
+      var(--mx) calc(var(--my) - var(--mr)),
+      calc(var(--mx) + var(--mr)) var(--my),
+      var(--mx) calc(var(--my) + var(--mr)),
+      calc(var(--mx) - var(--mr)) var(--my)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* the Figure in the footer: the light runs through its crossings from the top */
+.footer-figure path {
+  fill: color-mix(in srgb, var(--ink) 12%, transparent);
+  transition:
+    fill 900ms var(--ease-out),
+    transform 900ms var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.footer-figure.is-lit path {
+  fill: var(--ink);
+}
+.footer-figure path:nth-child(2) {
+  transition-delay: 70ms;
+}
+.footer-figure path:nth-child(3) {
+  transition-delay: 140ms;
+}
+.footer-figure path:nth-child(4) {
+  transition-delay: 210ms;
+}
+.footer-figure path:nth-child(5) {
+  transition-delay: 280ms;
+}
+.footer-figure path:nth-child(6) {
+  transition-delay: 350ms;
+}
+.footer-figure path:nth-child(7) {
+  transition-delay: 420ms;
+}
+.footer-figure:hover path {
+  transform: scaleX(1.12);
+}
+
+/* the phone menu: the sheet fades in, its rows follow */
+.menu-sheet[open] {
+  animation: fade 320ms var(--ease-out) both;
+}
+.menu-sheet[open] .menu-row {
+  animation: appear 640ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 42ms + 60ms);
+}
+
+/* the 404: the crossings close towards the middle one and open again */
+@keyframes closing {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scaleX(var(--s, 1));
+  }
+}
+.closing path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: closing 5.6s var(--ease-io) infinite;
+}
+.closing path:nth-child(odd) {
+  --s: 0.72;
+}
+.closing path:nth-child(even) {
+  --s: 0.9;
+  animation-delay: 160ms;
+}
+
+/* ------------------------------------------------------------------ search
+   A solid sheet over a deep, blurred page. A line of light draws across its top edge, the sheet settles from a little
+   above, and the results arrive one after another. The same opening as on eigna.ai. */
+.search {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: min(14dvh, 140px) 16px 16px;
+  border: 0;
+  background: color-mix(in srgb, var(--bg-0) 80%, transparent);
+  color: var(--ink);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.search[open] {
+  animation: fade 360ms var(--ease-out) both;
+  backdrop-filter: saturate(1.2) blur(22px);
+  -webkit-backdrop-filter: saturate(1.2) blur(22px);
+}
+.search::backdrop {
+  background: transparent;
+}
+.search-box {
+  position: relative;
+  width: min(760px, 100%);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--bg-1);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 60px 140px -50px rgba(0, 0, 0, 0.6);
+}
+@keyframes search-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-18px) scale(0.965);
+  }
+}
+.search[open] .search-box {
+  transform-origin: 50% 0;
+  animation: search-in 760ms var(--ease-out) 40ms both;
+}
+.search-light {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--light-soft) 30%, var(--light) 50%, var(--light-soft) 70%, transparent);
+  box-shadow: var(--glow);
+  opacity: 0.7;
+}
+.search[open] .search-light {
+  animation: draw-x 1100ms var(--ease-out) 160ms both;
+}
+.search[open] .search-item {
+  animation: appear 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 24ms + 60ms);
+}
+.search[data-closing] {
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+}
+.search[data-closing] .search-box {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.985);
+  animation: none;
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+html:has(.search[open]) {
+  overflow: hidden;
+}
+@media (max-width: 40rem) {
+  .search {
+    padding: 12px;
+  }
+}

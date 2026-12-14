@@ -1,169 +1,88 @@
-import { ExternalLink, Menu, Moon, Search, Sun } from "lucide-react";
-import { TOP_TABS } from "@/lib/routes";
-import type { DocsTheme } from "@/lib/theme";
-import type { TopTabId } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { DocsBrand } from "@/components/brand/Brand";
+import { Icon } from "@/components/icons/Icon";
+import { ThemeToggle } from "@/components/layout/ThemeSwitch";
+import { SlidingThumb } from "@/components/ui/SlidingThumb";
+import { Link, useRoute } from "@/lib/router";
+import { findPage, resolveTopTab, TOP_TABS } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 
-interface TopNavProps {
-  activeTab: TopTabId;
-  theme: DocsTheme;
-  onNavigate: (href: string) => void;
-  onToggleTheme: () => void;
-  onOpenSearch: () => void;
-  onOpenMobileMenu: () => void;
+/** The shortcut as this device writes it. */
+export function useShortcut(key: string): string {
+  const [label, setLabel] = useState(`⌘${key}`);
+  useEffect(() => {
+    if (!/mac|iphone|ipad/i.test(navigator.platform)) setLabel(`Ctrl ${key}`);
+  }, [key]);
+  return label;
 }
 
-export function TopNav({
-  activeTab,
-  theme,
-  onNavigate,
-  onToggleTheme,
-  onOpenSearch,
-  onOpenMobileMenu,
-}: TopNavProps) {
+export function TopNav({ onOpenSearch, onOpenMenu, menuOpen }: { onOpenSearch: () => void; onOpenMenu: () => void; menuOpen: boolean }) {
+  const { pathname, pending } = useRoute();
+  const active = findPage(pathname) ? resolveTopTab(pathname) : null;
+  const [scrolled, setScrolled] = useState(false);
+  const shortcut = useShortcut("K");
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 lg:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={onOpenMobileMenu}
-            aria-label="Open navigation menu"
-            className="lg:hidden"
-          >
-            <Menu className="h-4.5 w-4.5" />
-          </Button>
+    <header className="sticky top-0 z-40 bg-[color-mix(in_srgb,var(--bg-0)_94%,transparent)] backdrop-blur-xl backdrop-saturate-150">
+      <div className="shell grid h-[var(--header)] grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <Link href="/" className="inline-flex min-h-11 items-center justify-self-start rounded-[10px]" aria-label="Eigna Docs, start page">
+          <DocsBrand />
+        </Link>
 
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate("/");
-            }}
-            className="flex shrink-0 items-center gap-2.5 rounded-[3px]"
-          >
-            <img
-              src={theme === "dark" ? "/logo/dark.svg" : "/logo/light.svg"}
-              alt="Eigna"
-              className="h-5 w-auto"
-            />
-            <span className="rounded-[3px] border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[11px] font-normal text-ink-secondary">
-              Docs
-            </span>
-          </a>
+        <nav aria-label="Sections" className="relative hidden items-center lg:flex">
+          <SlidingThumb watch={active} className="rounded-[12px]" />
+          {TOP_TABS.map((tab) => {
+            const on = tab.id === active;
+            return (
+              <Link
+                key={tab.id}
+                href={tab.href}
+                data-on={on ? "" : undefined}
+                aria-current={on ? "true" : undefined}
+                className={cn(
+                  "group relative inline-flex h-10 items-center gap-2 rounded-[12px] px-3 text-[14.5px] whitespace-nowrap transition-colors duration-200 xl:px-3.5",
+                  on ? "text-ink" : "text-soft hover:text-ink",
+                )}
+              >
+                <Icon name={tab.icon} size={17} className="hidden transition-transform duration-500 ease-out group-hover:-translate-y-px xl:block" />
+                {tab.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-          <nav aria-label="Primary documentation sections" className="hidden items-center gap-1 pl-3 xl:flex">
-            {TOP_TABS.map((tab) => {
-              const active = tab.id === activeTab;
-              return (
-                <a
-                  key={tab.id}
-                  href={tab.href}
-                  aria-current={active ? "page" : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(tab.href);
-                  }}
-                  className={cn(
-                    "rounded-full px-3 py-1.5 text-[13px] font-normal transition-colors whitespace-nowrap",
-                    active
-                      ? "border border-hairline-strong bg-surface text-ink"
-                      : "border border-transparent text-ink-secondary hover:text-ink",
-                  )}
-                >
-                  {tab.label}
-                </a>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex items-center gap-1 justify-self-end sm:gap-1.5">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex h-8 items-center gap-2 rounded-[3px] border border-hairline bg-surface px-2.5 text-xs text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink cursor-pointer"
-            aria-label="Search documentation"
+            aria-label="Search the docs"
+            className="group hidden h-10 w-[176px] items-center gap-2.5 rounded-[12px] border-0 bg-fill px-3 text-left text-[14px] text-faint transition-colors duration-200 hover:bg-fill-2 hover:text-ink 2xl:flex"
           >
-            <Search className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Search docs, ACP, MCP, API...</span>
-            <kbd className="hidden rounded-[2px] border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink-muted sm:inline">
-              ⌘K
-            </kbd>
+            <Icon name="search" size={17} />
+            <span className="flex-1">Search</span>
+            <span className="text-[12.5px]">{shortcut}</span>
           </button>
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={onToggleTheme}
-            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-            title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-          >
-            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </Button>
-
-          <div className="hidden items-center gap-1 border-l border-hairline pl-2 md:flex">
-            <a
-              href="https://bots.eigna.ai"
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full px-2.5 py-1 text-xs font-normal text-ink-secondary transition-colors hover:text-ink"
-            >
-              Eigna Bots
-            </a>
-            <a
-              href="https://github.com/EignaLabs"
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full px-2.5 py-1 text-xs font-normal text-ink-secondary transition-colors hover:text-ink"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://app.eigna.ai"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-ink px-3 text-xs font-normal text-canvas transition-opacity hover:opacity-90"
-            >
-              <span>Open App</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </div>
+          <button type="button" onClick={onOpenSearch} aria-label="Search the docs" className="icon-btn 2xl:hidden">
+            <Icon name="search" size={19} />
+          </button>
+          <ThemeToggle />
+          <a href="https://app.eigna.ai" target="_blank" rel="noopener" className="btn btn-sm btn-solid ml-1.5 hidden sm:inline-flex">
+            Open the app
+          </a>
+          <button type="button" onClick={onOpenMenu} aria-label="Open the menu" aria-expanded={menuOpen} className="icon-btn lg:hidden">
+            <Icon name="menu" size={20} />
+          </button>
         </div>
       </div>
-
-      {/* Tablet and mobile tab strip so all sections stay one tap away */}
-      <nav
-        aria-label="Documentation section tabs"
-        className="doc-scroll flex items-center gap-1 overflow-x-auto border-t border-hairline px-4 py-1.5 xl:hidden"
-      >
-        {TOP_TABS.map((tab) => {
-          const active = tab.id === activeTab;
-          return (
-            <a
-              key={tab.id}
-              href={tab.href}
-              aria-current={active ? "page" : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(tab.href);
-              }}
-              className={cn(
-                "shrink-0 rounded-full px-2.5 py-1 text-xs font-normal transition-colors whitespace-nowrap",
-                active
-                  ? "border border-hairline-strong bg-surface text-ink"
-                  : "border border-transparent text-ink-secondary hover:text-ink",
-              )}
-            >
-              {tab.label}
-            </a>
-          );
-        })}
-      </nav>
+      <span aria-hidden="true" className={cn("absolute inset-x-0 bottom-0 h-px bg-line transition-opacity duration-400", scrolled ? "opacity-100" : "opacity-0")} />
+      <span aria-hidden="true" className="turn-light" data-on={pending ? "" : undefined} />
     </header>
   );
 }

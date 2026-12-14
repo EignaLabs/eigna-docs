@@ -1,7 +1,8 @@
-import { ExternalLink, Package, ShieldCheck, Terminal } from "lucide-react";
-import { protoReference, realtimeReference, restReference } from "@/lib/data";
-import { Badge } from "@/components/ui/badge";
+import { Callout, PageHead, Points, Section, Term } from "@/components/docs/blocks";
+import { GitHubMark } from "@/components/icons/Icon";
 import { CodeBlock } from "@/components/ui/code-block";
+import { Link } from "@/lib/router";
+import { outline } from "@/lib/outline";
 
 const RUST_INSTALL = `cargo add eigna-sdk buffa tokio --features tokio/full`;
 
@@ -115,96 +116,66 @@ print(note.id, note.audio_discarded)`;
 
 export function SdksPage() {
   return (
-    <div className="space-y-9">
-      <header className="space-y-3 border-b border-hairline pb-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="mineral">EignaLabs/eigna-sdks</Badge>
-          <Badge variant="default">Rust · eigna-sdk</Badge>
-          <Badge variant="default">TypeScript · @eigna/sdk</Badge>
-          <Badge variant="default">Python · eigna-sdk</Badge>
-        </div>
-        <h1 className="text-3xl font-light tracking-tight text-ink sm:text-4xl">
-          Official SDKs
-        </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">
-          Official Eigna SDKs compile locally from the verified{" "}
-          <code className="font-mono text-ink">eigna.v1</code> public Protobuf contracts (
-          {protoReference.stats.protoFileCount} <code className="font-mono text-ink">.proto</code> files,{" "}
-          {restReference.stats.operationCount} REST operations, Meeting Notes CRUD, and{" "}
-          {realtimeReference.stats.channelCount} WebSocket channels) with automatic{" "}
-          <code className="font-mono text-ink">Idempotency-Key</code> headers and bounded retries.
+    <>
+      <PageHead
+        title="Official SDKs"
+        facts={[
+          ["Rust", "eigna-sdk"],
+          ["TypeScript", "@eigna/sdk"],
+          ["Python", "eigna-sdk"],
+        ]}
+      >
+        <p>
+          One set of contracts, three languages. Every SDK is built from the <Term>eigna.v1</Term> Protobuf files and covers{" "}
+          {outline.stats.operations} REST operations, meeting notes and {outline.stats.channels} WebSocket channels.
         </p>
-        <div className="pt-1">
-          <a
-            href="https://github.com/EignaLabs/eigna-sdks"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline-strong bg-surface px-3.5 text-xs font-normal text-ink transition-colors hover:bg-surface-elevated"
-          >
-            <Package className="h-3.5 w-3.5" />
-            <span>View EignaLabs/eigna-sdks on GitHub</span>
-            <ExternalLink className="h-3 w-3" />
+      </PageHead>
+
+      <Section id="built-in" title="What every SDK does for you">
+        <Points
+          columns={3}
+          items={[
+            { icon: "key", title: "Signs in", body: <>It sends <Term>Authorization: Bearer EIGNA_API_KEY</Term> over TLS 1.3 and checks request integrity.</> },
+            { icon: "loop", title: "Retries safely", body: <>Calls that change something carry a UUID v4 <Term>Idempotency-Key</Term>, and 429 and 5xx errors are tried again.</> },
+            { icon: "schema", title: "Reads without copies", body: <>The Rust SDK compiles all {outline.stats.protoFiles} <Term>.proto</Term> files with buffa, so frames on <Term>/v1/ws</Term> are read in place.</> },
+          ]}
+        />
+      </Section>
+
+      <Section id="rust" title="Rust" lead="REST, Protobuf views without copies, and realtime events.">
+        <div className="mt-8 grid gap-4">
+          <CodeBlock title="Install" language="bash" code={RUST_INSTALL} />
+          <CodeBlock title="First calls in Rust" language="rust" code={RUST_QUICKSTART} maxHeight={640} />
+        </div>
+      </Section>
+
+      <Section id="typescript" title="TypeScript" lead="No runtime dependencies. REST, meeting notes and realtime events.">
+        <div className="mt-8 grid gap-4">
+          <CodeBlock title="Install" language="bash" code={TS_INSTALL} />
+          <CodeBlock title="First calls in TypeScript" language="ts" code={TS_QUICKSTART} maxHeight={640} />
+        </div>
+      </Section>
+
+      <Section id="python" title="Python" lead="Python 3.10 or newer, standard library only. REST and meeting notes.">
+        <div className="mt-8 grid gap-4">
+          <CodeBlock title="Install" language="bash" code={PY_INSTALL} />
+          <CodeBlock title="First calls in Python" language="python" code={PY_QUICKSTART} maxHeight={640} />
+        </div>
+      </Section>
+
+      <Callout
+        icon="code"
+        title="The source is open to read"
+        action={
+          <a href="https://github.com/EignaLabs/eigna-sdks" target="_blank" rel="noopener" className="btn btn-sm btn-quiet">
+            <GitHubMark size={16} />
+            eigna-sdks
           </a>
-        </div>
-      </header>
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[
-          {
-            icon: ShieldCheck,
-            title: "Bearer auth over TLS 1.3",
-            desc: "Every SDK authenticates with Authorization: Bearer EIGNA_API_KEY over TLS 1.3 with built-in request integrity.",
-          },
-          {
-            icon: Terminal,
-            title: "Idempotent retries built in",
-            desc: "Mutating POST, PUT, PATCH, and DELETE calls attach UUID v4 Idempotency-Key headers and retry transient 429 and 5xx errors.",
-          },
-          {
-            icon: Package,
-            title: "Zero-copy Rust views",
-            desc: `The Rust SDK compiles all ${protoReference.stats.protoFileCount} public .proto files with buffa for zero-copy MessageView decoding on /v1/ws.`,
-          },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <div key={item.title} className="rounded-[4px] border border-hairline bg-surface p-4">
-              <div className="flex items-center gap-2 text-xs font-medium text-ink">
-                <Icon className="h-4 w-4 text-ice-700 dark:text-ice-300" />
-                <span>{item.title}</span>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{item.desc}</p>
-            </div>
-          );
-        })}
-      </div>
-
-      <section id="rust" className="scroll-mt-20 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xl font-normal tracking-tight text-ink">Rust (eigna-sdk)</h2>
-          <Badge variant="sand">buffa</Badge>
-        </div>
-        <CodeBlock title="Install" language="bash" code={RUST_INSTALL} />
-        <CodeBlock title="REST, Protobuf zero-copy views, and WebSockets (Rust)" language="rust" code={RUST_QUICKSTART} />
-      </section>
-
-      <section id="typescript" className="scroll-mt-20 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xl font-normal tracking-tight text-ink">TypeScript (@eigna/sdk)</h2>
-          <Badge variant="ice">Zero runtime dependencies</Badge>
-        </div>
-        <CodeBlock title="Install (pnpm)" language="bash" code={TS_INSTALL} />
-        <CodeBlock title="REST, Meeting Notes, and WebSockets (TypeScript)" language="ts" code={TS_QUICKSTART} />
-      </section>
-
-      <section id="python" className="scroll-mt-20 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xl font-normal tracking-tight text-ink">Python (eigna-sdk)</h2>
-          <Badge variant="mineral">Python 3.10+ stdlib</Badge>
-        </div>
-        <CodeBlock title="Install (uv)" language="bash" code={PY_INSTALL} />
-        <CodeBlock title="REST and Meeting Notes (Python)" language="python" code={PY_QUICKSTART} />
-      </section>
-    </div>
+        }
+      >
+        Issues, releases and every generated client are in one repository. For the endpoints behind the methods, see the{" "}
+        <Link href="/api-reference" className="link-text">REST API reference</Link>.
+      </Callout>
+    </>
   );
 }
