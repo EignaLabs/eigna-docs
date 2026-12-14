@@ -137,7 +137,20 @@ export function App() {
           </div>
 
           <footer className="mx-auto mt-16 flex max-w-4xl flex-col gap-3 border-t border-hairline pt-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-            <div>Eigna Labs · Public Developer Documentation (docs.eigna.ai)</div>
+            <div className="grid gap-2">
+              <div>© {new Date().getFullYear()} Eigna Labs, Inc. Developer documentation.</div>
+              <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
+                <a href="https://www.eigna.ai/legal/privacy" className="hover:text-ink">
+                  Privacy
+                </a>
+                <a href="https://www.eigna.ai/legal/terms" className="hover:text-ink">
+                  Terms
+                </a>
+                <a href="https://www.eigna.ai/legal/imprint" className="hover:text-ink">
+                  Imprint
+                </a>
+              </nav>
+            </div>
             <div className="flex flex-wrap items-center gap-4">
               <a href="/contracts/manifest.json" className="font-mono hover:text-ink">
                 /contracts/manifest.json
