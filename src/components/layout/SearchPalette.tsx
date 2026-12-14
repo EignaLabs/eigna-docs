@@ -77,7 +77,7 @@ export function SearchPalette({ open, onClose, onNavigate }: SearchPaletteProps)
         }
         pressedOutsideRef.current = false;
       }}
-      className="m-auto mt-[10vh] w-[min(640px,calc(100vw-24px))] rounded-2xl border border-hairline-strong bg-surface p-0 text-ink shadow-2xl"
+      className="m-auto mt-[10vh] w-[min(640px,calc(100vw-24px))] rounded-[4px] border border-hairline-strong bg-canvas p-0 text-ink"
     >
       <h1 id="search-palette-title" className="sr-only">
         Search Eigna documentation
@@ -134,8 +134,8 @@ export function SearchPalette({ open, onClose, onNavigate }: SearchPaletteProps)
                     onMouseEnter={() => setSelectedIndex(idx)}
                     onClick={() => pick(item.path)}
                     className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer",
-                      active ? "bg-surface-elevated ring-1 ring-hairline-strong" : "hover:bg-surface-subtle",
+                      "flex w-full items-center justify-between gap-3 rounded-[3px] border px-3 py-2.5 text-left transition-colors cursor-pointer",
+                      active ? "border-hairline-strong bg-surface" : "border-transparent hover:bg-surface",
                     )}
                   >
                     <div className="min-w-0">

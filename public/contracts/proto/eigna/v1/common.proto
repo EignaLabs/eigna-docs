@@ -160,6 +160,24 @@ message ModelCapabilities {
   bool character_swap = 20 [json_name = "character_swap"];
 }
 
+// Provider-sanitized hardware and quantization telemetry for a public model record.
+message ModelHardwareTelemetry {
+  // Sanitized GPU product name (never a cloud provider or data center name).
+  string gpu_name = 1 [json_name = "gpu_name"];
+  // Sanitized Eigna machine identifier.
+  string machine_id = 2 [json_name = "machine_id"];
+  // Active VRAM used by the loaded model in gigabytes, when known.
+  optional double vram_used_gb = 3 [json_name = "vram_used_gb"];
+  // Total GPU VRAM capacity in gigabytes, when known.
+  optional double vram_total_gb = 4 [json_name = "vram_total_gb"];
+  // Normalized weight precision label (FP32, BF16, FP16, FP8, INT8, FP4, INT4, Sub-Quant).
+  string precision = 5 [json_name = "precision"];
+  // Effective bits per weight.
+  double bits_per_weight = 6 [json_name = "bits_per_weight"];
+  // Canonical quantization slug (fp32, bf16, fp16, fp8, int8, fp4, int4, sub-quant).
+  string quantization = 7 [json_name = "quantization"];
+}
+
 // Public model record summary included in capability responses.
 message CapabilityModelSummary {
   // Public Eigna model identifier.

@@ -163,7 +163,7 @@ export function FigureArchitecture() {
       <figure className="ef-card" data-mode={active.id}>
         <div className="ef-header">
           <div className="ef-title-wrap">
-            <span className="ef-eyebrow">FIG 01 · THREE-LAYER ARCHITECTURE</span>
+            <span className="ef-eyebrow">Figure 01 · Three-layer architecture</span>
             <span className="ef-title">How Eigna Connects</span>
           </div>
           <span className="ef-status-pill" data-tone={active.tone}>

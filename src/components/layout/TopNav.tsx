@@ -23,7 +23,7 @@ export function TopNav({
   onOpenMobileMenu,
 }: TopNavProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 lg:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <Button
@@ -43,19 +43,19 @@ export function TopNav({
               e.preventDefault();
               onNavigate("/");
             }}
-            className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-300/60 rounded-md"
+            className="flex shrink-0 items-center gap-2.5 rounded-[3px]"
           >
             <img
               src={theme === "dark" ? "/logo/dark.svg" : "/logo/light.svg"}
               alt="Eigna"
               className="h-5 w-auto"
             />
-            <span className="rounded-md border border-hairline bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-ink-secondary">
-              docs
+            <span className="rounded-[3px] border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[11px] font-normal text-ink-secondary">
+              Docs
             </span>
           </a>
 
-          <nav aria-label="Primary documentation sections" className="hidden items-center gap-0.5 pl-3 xl:flex">
+          <nav aria-label="Primary documentation sections" className="hidden items-center gap-1 pl-3 xl:flex">
             {TOP_TABS.map((tab) => {
               const active = tab.id === activeTab;
               return (
@@ -68,10 +68,10 @@ export function TopNav({
                     onNavigate(tab.href);
                   }}
                   className={cn(
-                    "rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap",
+                    "rounded-full px-3 py-1.5 text-[13px] font-normal transition-colors whitespace-nowrap",
                     active
-                      ? "bg-surface-elevated text-ink ring-1 ring-hairline-strong"
-                      : "text-ink-secondary hover:bg-surface-subtle hover:text-ink",
+                      ? "border border-hairline-strong bg-surface text-ink"
+                      : "border border-transparent text-ink-secondary hover:text-ink",
                   )}
                 >
                   {tab.label}
@@ -85,12 +85,12 @@ export function TopNav({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex h-8 items-center gap-2 rounded-lg border border-hairline bg-surface px-2.5 text-xs text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink cursor-pointer"
+            className="inline-flex h-8 items-center gap-2 rounded-[3px] border border-hairline bg-surface px-2.5 text-xs text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink cursor-pointer"
             aria-label="Search documentation"
           >
             <Search className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Search docs, endpoints, protos...</span>
-            <kbd className="hidden rounded border border-hairline bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-ink-muted sm:inline">
+            <span className="hidden sm:inline">Search docs, ACP, MCP, API...</span>
+            <kbd className="hidden rounded-[2px] border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink-muted sm:inline">
               ⌘K
             </kbd>
           </button>
@@ -108,18 +108,18 @@ export function TopNav({
 
           <div className="hidden items-center gap-1 border-l border-hairline pl-2 md:flex">
             <a
-              href="https://eigna.ai"
+              href="https://bots.eigna.ai"
               target="_blank"
               rel="noreferrer"
-              className="rounded-md px-2 py-1 text-xs font-medium text-ink-secondary transition-colors hover:text-ink"
+              className="rounded-full px-2.5 py-1 text-xs font-normal text-ink-secondary transition-colors hover:text-ink"
             >
-              eigna.ai
+              Eigna Bots
             </a>
             <a
               href="https://github.com/EignaLabs"
               target="_blank"
               rel="noreferrer"
-              className="rounded-md px-2 py-1 text-xs font-medium text-ink-secondary transition-colors hover:text-ink"
+              className="rounded-full px-2.5 py-1 text-xs font-normal text-ink-secondary transition-colors hover:text-ink"
             >
               GitHub
             </a>
@@ -127,7 +127,7 @@ export function TopNav({
               href="https://app.eigna.ai"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-7 items-center gap-1 rounded-md bg-ink px-2.5 text-xs font-medium text-canvas transition-opacity hover:opacity-90"
+              className="inline-flex h-7 items-center gap-1 rounded-full bg-ink px-3 text-xs font-normal text-canvas transition-opacity hover:opacity-90"
             >
               <span>Open App</span>
               <ExternalLink className="h-3 w-3" />
@@ -136,7 +136,7 @@ export function TopNav({
         </div>
       </div>
 
-      {/* Tablet secondary tab bar (visible between md and xl so all 6 tabs stay 1 click away) */}
+      {/* Tablet and mobile tab strip so all sections stay one tap away */}
       <nav
         aria-label="Documentation section tabs"
         className="doc-scroll flex items-center gap-1 overflow-x-auto border-t border-hairline px-4 py-1.5 xl:hidden"
@@ -153,10 +153,10 @@ export function TopNav({
                 onNavigate(tab.href);
               }}
               className={cn(
-                "shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap",
+                "shrink-0 rounded-full px-2.5 py-1 text-xs font-normal transition-colors whitespace-nowrap",
                 active
-                  ? "bg-surface-elevated text-ink ring-1 ring-hairline-strong"
-                  : "text-ink-secondary hover:bg-surface-subtle hover:text-ink",
+                  ? "border border-hairline-strong bg-surface text-ink"
+                  : "border border-transparent text-ink-secondary hover:text-ink",
               )}
             >
               {tab.label}

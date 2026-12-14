@@ -1,0 +1,133 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+
+// Commercial-safe open-weight base model option available during authenticated onboarding.
+message OnboardingBaseModel {
+  // Canonical open-weight repository identifier.
+  string id = 1 [json_name = "id"];
+  // Human-readable display name.
+  string name = 2 [json_name = "name"];
+  // Model family label.
+  string family = 3 [json_name = "family"];
+  // Icon key used for UI badge rendering.
+  string icon_key = 4 [json_name = "icon_key"];
+  // Approximate total parameter count in billions.
+  double param_billions = 5 [json_name = "param_billions"];
+  // Supported context window length in tokens.
+  uint32 context_tokens = 6 [json_name = "context_tokens"];
+  // Commercial-safe license identifier.
+  string license = 7 [json_name = "license"];
+  // Primary capability modality such as text, multimodal, image, video, audio, 3d, or time_series.
+  string modality = 8 [json_name = "modality"];
+  // Onboarding pack kinds supported by this base model.
+  repeated string supported_kinds = 9 [json_name = "supported_kinds"];
+  // Minimum dedicated GPU memory in GB required for serving.
+  uint32 min_run_vram_gb = 10 [json_name = "min_run_vram_gb"];
+  // Minimum dedicated GPU memory in GB required for training.
+  uint32 min_train_vram_gb = 11 [json_name = "min_train_vram_gb"];
+  // True when this base model is the primary recommendation for the selected kinds.
+  bool recommended = 12 [json_name = "recommended"];
+  // Optional short explanation when highlighted for the selected kinds.
+  optional string recommendation_reason = 13 [json_name = "recommendation_reason"];
+  // Relative dedicated GPU cost tier: economy, standard, performance, or flagship.
+  string cost_tier = 14 [json_name = "cost_tier"];
+  // Concise description of the base model strengths and GPU sizing profile.
+  string summary = 15 [json_name = "summary"];
+}
+
+// Request parameters for GET /v1/onboarding/base-models.
+message ListOnboardingBaseModelsRequest {
+  // Optional comma-separated list of up to 12 onboarding pack kinds used to rank recommendations.
+  optional string kinds = 1 [json_name = "kinds"];
+}
+
+// Response body for GET /v1/onboarding/base-models.
+message ListOnboardingBaseModelsResponse {
+  // Object discriminator: onboarding_base_models.
+  string object = 1 [json_name = "object"];
+  // Validated onboarding pack kinds used to compute the ranking.
+  repeated string selected_kinds = 2 [json_name = "selected_kinds"];
+  // Canonical identifier of the primary recommended base model.
+  string recommended_model_id = 3 [json_name = "recommended_model_id"];
+  // Short summary explaining the primary recommendation for the selected kinds.
+  string recommendation_summary = 4 [json_name = "recommendation_summary"];
+  // Commercial-safe open-weight base models ordered by relevance to selected_kinds.
+  repeated OnboardingBaseModel models = 5 [json_name = "models"];
+}
+
+// Request body for POST /v1/onboarding/model-creations.
+message StartOnboardingModelCreationRequest {
+  // Client-generated UUIDv4 idempotency key for this start operation.
+  string request_id = 1 [json_name = "request_id"];
+  // Expected saved onboarding first-visit revision for optimistic concurrency.
+  int64 expected_first_visit_revision = 2 [json_name = "expected_first_visit_revision"];
+  // Expected priced quote digest returned by onboarding run options.
+  string expected_quote_id = 3 [json_name = "expected_quote_id"];
+  // Optional human-readable name for the new organization model.
+  optional string model_name = 4 [json_name = "model_name"];
+  // Optional commercial-safe base model identifier from GET /v1/onboarding/base-models. Defaults to the kind-aware recommendation when omitted.
+  optional string base_model_id = 5 [json_name = "base_model_id"];
+}
+
+// Response body for POST /v1/onboarding/model-creations.
+message StartOnboardingModelCreationResponse {
+  // Object discriminator: model_creation.accepted.
+  string object = 1 [json_name = "object"];
+  // Accepted model creation UUID.
+  string creation_id = 2 [json_name = "creation_id"];
+  // Owning organization identifier.
+  string org_id = 3 [json_name = "org_id"];
+  // Echoed client idempotency request UUID.
+  string request_id = 4 [json_name = "request_id"];
+  // Accepted operation name (start or retry).
+  string operation = 5 [json_name = "operation"];
+  // Prior creation revision for retries; absent on initial start.
+  optional int64 prior_revision = 6 [json_name = "prior_revision"];
+  // Saved onboarding first-visit revision bound at admission.
+  int64 first_visit_revision = 7 [json_name = "first_visit_revision"];
+  // Priced quote digest bound at admission.
+  string quote_id = 8 [json_name = "quote_id"];
+  // Accepted creation revision.
+  int64 revision = 9 [json_name = "revision"];
+  // Accepted creation attempt number.
+  int64 attempt = 10 [json_name = "attempt"];
+  // Unix timestamp in milliseconds when admission was recorded.
+  int64 recorded_at = 11 [json_name = "recorded_at"];
+  // Resolved commercial-safe open-weight base model identifier bound to this creation.
+  optional string base_model_id = 12 [json_name = "base_model_id"];
+}
+
+// Authenticated onboarding base model catalog and model creation admission service.
+service OnboardingService {
+  // List commercial-safe open-weight base models ranked for the requested onboarding kinds.
+  rpc ListOnboardingBaseModels(ListOnboardingBaseModelsRequest) returns (ListOnboardingBaseModelsResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/onboarding/base-models"
+      operation_id: "listOnboardingBaseModels"
+      summary: "List onboarding base models"
+      description: "Returns commercial-safe open-weight base models with GPU VRAM requirements and deterministic kind-aware recommendations for authenticated onboarding."
+      tag: "Onboarding"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Admit a new organization model creation with an optional commercial-safe starting base model.
+  rpc StartOnboardingModelCreation(StartOnboardingModelCreationRequest) returns (StartOnboardingModelCreationResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/onboarding/model-creations"
+      operation_id: "startOnboardingModelCreation"
+      summary: "Start onboarding model creation"
+      description: "Admits a tenant-scoped model creation bound to the saved onboarding quote and an optional commercial-safe starting base model identifier."
+      tag: "Onboarding"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 202
+    };
+  }
+}

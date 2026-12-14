@@ -13,44 +13,43 @@ interface WebSocketsPageProps {
   onNavigate: (href: string) => void;
 }
 
-const WS_CONNECT_TS = `import { connectEignaRealtime } from "@eigna/sdk";
+const WS_CONNECT_TS = `import { EignaClient } from "@eigna/sdk";
 
 // Authenticate with Bearer or X-Eigna-PQ-Auth headers over TLS 1.3 (X25519MLKEM768)
-const stream = await connectEignaRealtime({
-  url: "wss://api.eigna.ai/v1/ws",
-  apiKey: process.env.EIGNA_API_KEY!,
-  encoding: "protobuf", // or "json" for canonical proto3 JSON
-  channels: ["organization.events"],
+const client = new EignaClient({
+  baseUrl: "https://api.eigna.ai",
+  apiKey: process.env.EIGNA_API_KEY,
+  pqAuthHeader: process.env.EIGNA_PQ_AUTH,
 });
 
+const realtime = client.realtime();
 let lastSequence = 0n;
-for await (const envelope of stream) {
-  if (envelope.sequence <= lastSequence) continue; // enforce monotonic ordering
-  lastSequence = envelope.sequence;
-  console.log(envelope.orgId, envelope.sequence, envelope.event);
-}`;
 
-const WS_CONNECT_PY = `import asyncio, os
-from eigna_sdk import EignaRealtimeClient
+realtime.channels.organizationEventsToken({
+  onMessage: (frame) => {
+    const seq = BigInt(frame.sequence ?? 0);
+    if (seq <= lastSequence) return; // enforce monotonic ordering
+    lastSequence = seq;
+    console.log(frame.org_id, seq, frame);
+  },
+});
 
-async def main() -> None:
-    async with EignaRealtimeClient(
-        url="wss://api.eigna.ai/v1/ws",
-        api_key=os.environ["EIGNA_API_KEY"],
-        encoding="protobuf",
-    ) as ws:
-        await ws.subscribe(["organization.events"])
-        last_seq = 0
-        async for env in ws:
-            if env.sequence <= last_seq:
-                continue
-            last_seq = env.sequence
-            print(env.org_id, env.sequence, env.event_type)
+realtime.connect();`;
 
-asyncio.run(main())`;
+const WS_CONNECT_PY = `import os
+from eigna_sdk import EignaClient
+
+client = EignaClient(
+    base_url="https://api.eigna.ai",
+    api_key=os.environ.get("EIGNA_API_KEY"),
+    pq_auth_header=os.environ.get("EIGNA_PQ_AUTH"),
+)
+
+# Inspect canonical realtime channel metadata and connect via WebSocket client
+print(client.realtime_url())`;
 
 const WS_CONNECT_RUST = `use buffa::MessageView;
-use eigna_sdk::proto::eigna::v1::EventEnvelopeView;
+use eigna_sdk::proto::__buffa::view::EventEnvelopeView;
 
 /// Zero-copy binary Protobuf frame decoding on wss://api.eigna.ai/v1/ws
 pub fn decode_ws_frame(bytes: &[u8], last_seq: &mut u64) -> Result<(), buffa::DecodeError> {
@@ -78,14 +77,14 @@ function ChannelCard({
   return (
     <article
       id={channel.id}
-      className="scroll-mt-20 overflow-hidden rounded-2xl border border-hairline bg-surface transition-colors hover:border-hairline-strong"
+      className="scroll-mt-20 overflow-hidden rounded-[4px] border border-hairline bg-surface transition-colors hover:border-hairline-strong"
     >
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={methodBadgeVariant(dirBadge)}>{dirBadge}</Badge>
             {expandedByDefault ? (
-              <h1 className="break-all font-mono text-lg font-semibold text-ink sm:text-xl">{channel.channel}</h1>
+              <h1 className="break-all font-mono text-lg font-medium text-ink sm:text-xl">{channel.channel}</h1>
             ) : (
               <code className="break-all font-mono text-[13px] font-medium text-ink">{channel.channel}</code>
             )}
@@ -95,14 +94,14 @@ function ChannelCard({
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <code className="rounded-md border border-hairline bg-surface-subtle px-2 py-0.5 font-mono text-[11px] text-ink-secondary">
+          <code className="rounded-[3px] border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink-secondary">
             {channel.protoMessage}
           </code>
           {!expandedByDefault ? (
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="rounded-lg border border-hairline bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink hover:border-hairline-strong cursor-pointer"
+              className="rounded-full border border-hairline bg-canvas px-3 py-1 text-xs font-normal text-ink hover:border-hairline-strong cursor-pointer"
             >
               {open ? "Hide" : "Inspect"}
             </button>
@@ -111,7 +110,7 @@ function ChannelCard({
             <button
               type="button"
               onClick={() => onSelect(channel.id)}
-              className="rounded-lg border border-hairline px-2.5 py-1 text-xs font-medium text-ink-secondary hover:border-hairline-strong hover:text-ink cursor-pointer"
+              className="rounded-full border border-hairline px-3 py-1 text-xs font-normal text-ink-secondary hover:border-hairline-strong hover:text-ink cursor-pointer"
             >
               Permalink
             </button>
@@ -122,16 +121,16 @@ function ChannelCard({
       {open ? (
         <div className="grid gap-6 border-t border-hairline bg-surface-subtle/35 p-4 sm:p-5 xl:grid-cols-12">
           <div className="min-w-0 space-y-3 xl:col-span-6">
-            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              Payload Schema ({channel.shortMessage})
+            <h4 className="text-xs font-medium text-ink-muted">
+              Payload schema ({channel.shortMessage})
             </h4>
-            <div className="rounded-xl border border-hairline bg-surface px-3.5 py-1.5">
+            <div className="rounded-[4px] border border-hairline bg-canvas px-3.5 py-1.5">
               <SchemaTree schema={channel.schema} schemas={realtimeReference.schemas} />
             </div>
           </div>
           <div className="min-w-0 space-y-4 xl:col-span-6">
             <CodeBlock
-              title="Proto3 JSON Frame"
+              title="Proto3 JSON frame"
               language="json"
               code={JSON.stringify(channel.exampleFrame, null, 2)}
               maxHeightClass="max-h-[240px]"
@@ -173,12 +172,12 @@ export function WebSocketsPage({ pathname, onNavigate }: WebSocketsPageProps) {
           <button
             type="button"
             onClick={() => onNavigate("/websockets")}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-normal text-ink-secondary hover:text-ink cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to all {realtimeReference.stats.channelCount} WebSocket channels</span>
           </button>
-          <Badge variant="accent">{focusedChannel.group}</Badge>
+          <Badge variant="ice">{focusedChannel.group}</Badge>
         </div>
 
         <ChannelCard channel={focusedChannel} expandedByDefault />
@@ -190,34 +189,33 @@ export function WebSocketsPage({ pathname, onNavigate }: WebSocketsPageProps) {
     <div className="space-y-8">
       <header className="space-y-3 border-b border-hairline pb-6">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="emerald">AsyncAPI 3.0</Badge>
-          <Badge variant="default">{realtimeReference.stats.channelCount} Channels</Badge>
-          <Badge variant="default">Protobuf + Proto3 JSON</Badge>
+          <Badge variant="mineral">AsyncAPI 3.0</Badge>
+          <Badge variant="default">{realtimeReference.stats.channelCount} channels</Badge>
+          <Badge variant="default">Protobuf and Proto3 JSON</Badge>
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-          WebSockets (<code className="font-mono">/v1/ws</code>) &amp; Realtime Streams
+        <h1 className="text-3xl font-light tracking-tight text-ink sm:text-4xl">
+          WebSockets (<code className="font-mono">/v1/ws</code>) and realtime streams
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">
           {realtimeReference.description} Connect directly to{" "}
-          <code className="rounded border border-hairline bg-surface-subtle px-1.5 py-0.5 font-mono text-xs text-ink">
+          <code className="rounded-[3px] border border-hairline bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
             {realtimeReference.transport.url}
           </code>{" "}
-          using either binary Protobuf (<code className="font-mono text-xs text-ink">realtime.proto</code>) or canonical
+          using binary Protobuf (<code className="font-mono text-xs text-ink">realtime.proto</code>) or canonical
           proto3 JSON.
         </p>
       </header>
 
-      {/* Transport metrics strip */}
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ["Endpoint", [realtimeReference.transport.url]],
-          ["Heartbeat / Idle Timeout", [`${realtimeReference.transport.heartbeatIntervalSeconds}s / ${realtimeReference.transport.idleTimeoutSeconds}s`]],
-          ["Max Control Frame", [`${realtimeReference.transport.maxFrameBytes} bytes`]],
-          ["Wire Encodings", realtimeReference.transport.contentTypes],
+          ["Heartbeat / idle timeout", [`${realtimeReference.transport.heartbeatIntervalSeconds}s / ${realtimeReference.transport.idleTimeoutSeconds}s`]],
+          ["Max control frame", [`${realtimeReference.transport.maxFrameBytes} bytes`]],
+          ["Wire encodings", realtimeReference.transport.contentTypes],
         ].map(([label, lines]) => (
-          <div key={label as string} className="rounded-xl border border-hairline bg-surface p-3.5">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">{label as string}</div>
-            <div className="mt-1 space-y-0.5 font-mono text-xs font-medium text-ink">
+          <div key={label as string} className="rounded-[4px] border border-hairline bg-surface p-3.5">
+            <div className="text-xs font-medium text-ink-muted">{label as string}</div>
+            <div className="mt-1 space-y-0.5 font-mono text-xs font-normal text-ink">
               {(lines as string[]).map((line) => (
                 <div key={line} className="break-words">
                   {line}
@@ -228,15 +226,14 @@ export function WebSocketsPage({ pathname, onNavigate }: WebSocketsPageProps) {
         ))}
       </section>
 
-      {/* Connection & auth guide */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Connecting, Ordering &amp; Reconnects</h2>
+          <h2 className="text-xl font-normal tracking-tight text-ink">Connecting, ordering, and reconnects</h2>
           <div className="flex flex-wrap gap-2">
             <a
               href="/contracts/eigna-realtime.asyncapi.json"
               download
-              className="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-hairline-strong"
+              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-normal text-ink hover:border-hairline-strong"
             >
               <Download className="h-3.5 w-3.5" />
               <span>AsyncAPI JSON</span>
@@ -244,7 +241,7 @@ export function WebSocketsPage({ pathname, onNavigate }: WebSocketsPageProps) {
             <a
               href="/contracts/proto/eigna/v1/realtime.proto"
               download
-              className="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-hairline-strong"
+              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-normal text-ink hover:border-hairline-strong"
             >
               <Download className="h-3.5 w-3.5" />
               <span>realtime.proto</span>
@@ -253,9 +250,9 @@ export function WebSocketsPage({ pathname, onNavigate }: WebSocketsPageProps) {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-hairline bg-surface p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-ink">
-              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+          <div className="rounded-[4px] border border-hairline bg-surface p-4">
+            <div className="flex items-center gap-2 text-xs font-medium text-ink">
+              <ShieldCheck className="h-4 w-4 text-mineral-700 dark:text-mineral-300" />
               <span>Authentication</span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
@@ -263,10 +260,10 @@ export function WebSocketsPage({ pathname, onNavigate }: WebSocketsPageProps) {
               <code className="font-mono text-ink">X-Eigna-PQ-Auth</code> headers during the WebSocket upgrade handshake.
             </p>
           </div>
-          <div className="rounded-xl border border-hairline bg-surface p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-ink">
-              <Radio className="h-4 w-4 text-sky-400" />
-              <span>Monotonic Sequence Tracking</span>
+          <div className="rounded-[4px] border border-hairline bg-surface p-4">
+            <div className="flex items-center gap-2 text-xs font-medium text-ink">
+              <Radio className="h-4 w-4 text-ice-700 dark:text-ice-300" />
+              <span>Monotonic sequence tracking</span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
               Every <code className="font-mono text-ink">EventEnvelope</code> carries a strictly increasing{" "}
@@ -274,10 +271,10 @@ export function WebSocketsPage({ pathname, onNavigate }: WebSocketsPageProps) {
               <code className="font-mono text-ink">sequence &lt;= last_seen</code> during reconnect replay.
             </p>
           </div>
-          <div className="rounded-xl border border-hairline bg-surface p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-ink">
-              <Radio className="h-4 w-4 text-amber-400" />
-              <span>Heartbeat &amp; Backoff</span>
+          <div className="rounded-[4px] border border-hairline bg-surface p-4">
+            <div className="flex items-center gap-2 text-xs font-medium text-ink">
+              <Radio className="h-4 w-4 text-sand-700 dark:text-sand-300" />
+              <span>Heartbeat and backoff</span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
               Expect <code className="font-mono text-ink">session.heartbeat</code> every{" "}
@@ -296,21 +293,19 @@ export function WebSocketsPage({ pathname, onNavigate }: WebSocketsPageProps) {
         />
       </section>
 
-      {/* EventEnvelope schema */}
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold tracking-tight text-ink">
-          Envelope Contract (<code className="font-mono text-lg">{realtimeReference.envelope.protoMessage}</code>)
+        <h2 className="text-xl font-normal tracking-tight text-ink">
+          Envelope contract (<code className="font-mono text-lg">{realtimeReference.envelope.protoMessage}</code>)
         </h2>
-        <div className="rounded-2xl border border-hairline bg-surface px-4 py-2">
+        <div className="rounded-[4px] border border-hairline bg-surface px-4 py-2">
           <SchemaTree schema={realtimeReference.envelope.schema} schemas={realtimeReference.schemas} />
         </div>
       </section>
 
-      {/* All 15 channels */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">
-            Channels &amp; Event Variants ({realtimeReference.stats.channelCount})
+          <h2 className="text-xl font-normal tracking-tight text-ink">
+            Channels and event variants ({realtimeReference.stats.channelCount})
           </h2>
           <div className="flex flex-wrap gap-1.5">
             {(["all", "Organization Events", "Session Control"] as const).map((grp) => (
@@ -319,7 +314,7 @@ export function WebSocketsPage({ pathname, onNavigate }: WebSocketsPageProps) {
                 type="button"
                 onClick={() => setGroupFilter(grp)}
                 className={cn(
-                  "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  "rounded-full border px-3 py-1 text-xs font-normal transition-colors cursor-pointer",
                   groupFilter === grp
                     ? "border-hairline-strong bg-surface-elevated text-ink"
                     : "border-hairline bg-surface text-ink-secondary hover:text-ink",

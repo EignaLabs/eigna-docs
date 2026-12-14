@@ -1,0 +1,271 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+
+// Supported 1-click browser OAuth plugin providers.
+enum PluginOauthProvider {
+  // Unspecified OAuth plugin provider.
+  PLUGIN_OAUTH_PROVIDER_UNSPECIFIED = 0;
+  // Gmail plugin provider (gmail).
+  PLUGIN_OAUTH_PROVIDER_GMAIL = 1;
+  // GitHub plugin provider (github).
+  PLUGIN_OAUTH_PROVIDER_GITHUB = 2;
+  // Slack plugin provider (slack).
+  PLUGIN_OAUTH_PROVIDER_SLACK = 3;
+  // Linear plugin provider (linear).
+  PLUGIN_OAUTH_PROVIDER_LINEAR = 4;
+  // Stripe plugin provider (stripe).
+  PLUGIN_OAUTH_PROVIDER_STRIPE = 5;
+  // Google Calendar plugin provider (google-calendar).
+  PLUGIN_OAUTH_PROVIDER_GOOGLE_CALENDAR = 6;
+  // Google Drive plugin provider (google-drive).
+  PLUGIN_OAUTH_PROVIDER_GOOGLE_DRIVE = 7;
+  // Google Sheets plugin provider (google-sheets).
+  PLUGIN_OAUTH_PROVIDER_GOOGLE_SHEETS = 8;
+  // Unified Google Workspace 1-click bundle provider (google-workspace).
+  PLUGIN_OAUTH_PROVIDER_GOOGLE_WORKSPACE = 9;
+}
+
+// Public metadata and configuration status for a single OAuth plugin provider.
+message PluginOauthProviderInfo {
+  // Stable lowercase provider slug (gmail, google-calendar, google-drive, google-sheets, google-workspace, github, slack, linear, or stripe).
+  PluginOauthProvider slug = 1 [json_name = "slug"];
+  // Human-readable provider display name.
+  string name = 2 [json_name = "name"];
+  // True when both server-side OAuth client credentials are configured on the gateway.
+  bool configured = 3 [json_name = "configured"];
+  // Registered gateway OAuth callback URL for this provider. All Google Workspace slugs share the canonical Gmail callback URL.
+  string callback_url = 4 [json_name = "callback_url"];
+  // OAuth permission scopes requested during browser authorization.
+  repeated string scopes = 5 [json_name = "scopes"];
+}
+
+// Request for GET /v1/plugins/oauth/providers.
+message ListPluginOauthProvidersRequest {}
+
+// Response body for GET /v1/plugins/oauth/providers.
+message ListPluginOauthProvidersResponse {
+  // Supported OAuth plugin providers and their server-side configuration state.
+  repeated PluginOauthProviderInfo providers = 1 [json_name = "providers"];
+}
+
+// Request for POST /v1/plugins/oauth/{provider}/start.
+message StartPluginOauthRequest {
+  // Target OAuth plugin provider path parameter.
+  PluginOauthProvider provider = 1 [json_name = "provider"];
+  // Validated local loopback URI (port >= 1024) or exact eigna-bots://oauth/callback mobile deep link.
+  string redirect_uri = 2 [json_name = "redirect_uri"];
+  // Optional user-supplied multi-account label (such as personal or work) persisted across the OAuth handoff.
+  optional string account_label = 3 [json_name = "account_label"];
+}
+
+// Response body for POST /v1/plugins/oauth/{provider}/start.
+message StartPluginOauthResponse {
+  // Provider authorization URL to open in the system browser.
+  string authorize_url = 1 [json_name = "authorize_url"];
+  // High-entropy single-use OAuth state token bound to the initiating organization and user.
+  string state = 2 [json_name = "state"];
+  // Lifetime in seconds before the pending OAuth state expires (600 seconds).
+  uint64 expires_in_secs = 3 [json_name = "expires_in_secs"];
+}
+
+// Request parameters for GET /v1/plugins/oauth/{provider}/callback.
+message HandlePluginOauthCallbackRequest {
+  // OAuth plugin provider path parameter matching the initiated session or canonical Google callback slug.
+  PluginOauthProvider provider = 1 [json_name = "provider"];
+  // Single-use OAuth state token issued by POST /v1/plugins/oauth/{provider}/start.
+  string state = 2 [json_name = "state"];
+  // Authorization code returned by the OAuth provider upon user approval.
+  optional string code = 3 [json_name = "code"];
+  // OAuth error code returned by the provider when authorization is cancelled or denied.
+  optional string error = 4 [json_name = "error"];
+  // Optional provider error description accompanying an OAuth error response.
+  optional string error_description = 5 [json_name = "error_description"];
+}
+
+// Redirect handoff summary for GET /v1/plugins/oauth/{provider}/callback (302 Found).
+message HandlePluginOauthCallbackResponse {
+  // Target redirect Location URL pointing to the validated client redirect_uri.
+  string location = 1 [json_name = "location"];
+  // OAuth plugin provider slug carried in the redirect query string.
+  PluginOauthProvider provider = 2 [json_name = "provider"];
+  // One-time handoff code appended to Location on successful authorization.
+  optional string handoff_code = 3 [json_name = "handoff_code"];
+  // Verified or custom external account label appended to Location on successful authorization.
+  optional string account = 4 [json_name = "account"];
+  // Sanitized error code appended to Location when authorization fails.
+  optional string error = 5 [json_name = "error"];
+  // Verified external account email address when reported by the provider userinfo endpoint.
+  optional string account_email = 6 [json_name = "account_email"];
+}
+
+// Request body for POST /v1/plugins/oauth/exchange.
+message ExchangePluginOauthHandoffRequest {
+  // One-time 244-bit handoff code received at the client redirect_uri from the OAuth callback.
+  string handoff_code = 1 [json_name = "handoff_code"];
+}
+
+// Response body for POST /v1/plugins/oauth/exchange.
+message ExchangePluginOauthHandoffResponse {
+  // OAuth plugin provider slug.
+  PluginOauthProvider provider = 1 [json_name = "provider"];
+  // Provider OAuth access token to store inside the client Zero-Knowledge Vault.
+  string access_token = 2 [json_name = "access_token"];
+  // Provider OAuth refresh token when issued by the provider.
+  optional string refresh_token = 3 [json_name = "refresh_token"];
+  // Access token lifetime in seconds when reported by the provider.
+  optional uint64 expires_in_secs = 4 [json_name = "expires_in_secs"];
+  // Granted OAuth scope string when reported by the provider.
+  optional string scope = 5 [json_name = "scope"];
+  // Account label for multi-account Vault storage (custom label or verified external identifier).
+  string account_label = 6 [json_name = "account_label"];
+  // Verified external account email address when reported by the provider userinfo endpoint.
+  optional string account_email = 7 [json_name = "account_email"];
+}
+
+// Request for POST /v1/plugins/oauth/{provider}/exchange.
+message ExchangePluginOauthProviderHandoffRequest {
+  // Expected OAuth plugin provider path parameter verified against the stored handoff bundle.
+  PluginOauthProvider provider = 1 [json_name = "provider"];
+  // One-time 244-bit handoff code received at the client redirect_uri from the OAuth callback.
+  string handoff_code = 2 [json_name = "handoff_code"];
+}
+
+// Response body for POST /v1/plugins/oauth/{provider}/exchange.
+message ExchangePluginOauthProviderHandoffResponse {
+  // OAuth plugin provider slug.
+  PluginOauthProvider provider = 1 [json_name = "provider"];
+  // Provider OAuth access token to store inside the client Zero-Knowledge Vault.
+  string access_token = 2 [json_name = "access_token"];
+  // Provider OAuth refresh token when issued by the provider.
+  optional string refresh_token = 3 [json_name = "refresh_token"];
+  // Access token lifetime in seconds when reported by the provider.
+  optional uint64 expires_in_secs = 4 [json_name = "expires_in_secs"];
+  // Granted OAuth scope string when reported by the provider.
+  optional string scope = 5 [json_name = "scope"];
+  // Account label for multi-account Vault storage (custom label or verified external identifier).
+  string account_label = 6 [json_name = "account_label"];
+  // Verified external account email address when reported by the provider userinfo endpoint.
+  optional string account_email = 7 [json_name = "account_email"];
+}
+
+// Request for POST /v1/plugins/oauth/{provider}/refresh.
+message RefreshPluginOauthTokenRequest {
+  // OAuth plugin provider path parameter.
+  PluginOauthProvider provider = 1 [json_name = "provider"];
+  // Previously issued provider refresh token to exchange server-side.
+  string refresh_token = 2 [json_name = "refresh_token"];
+  // Optional multi-account email address echoed back in the refreshed bundle.
+  optional string account_email = 3 [json_name = "account_email"];
+  // Optional multi-account label echoed back in the refreshed bundle.
+  optional string account_label = 4 [json_name = "account_label"];
+}
+
+// Response body for POST /v1/plugins/oauth/{provider}/refresh.
+message RefreshPluginOauthTokenResponse {
+  // Fresh provider OAuth access token.
+  string access_token = 1 [json_name = "access_token"];
+  // Rotated provider refresh token when returned by the provider.
+  optional string refresh_token = 2 [json_name = "refresh_token"];
+  // Access token lifetime in seconds when reported by the provider.
+  optional uint64 expires_in_secs = 3 [json_name = "expires_in_secs"];
+  // Granted OAuth scope string when reported by the provider.
+  optional string scope = 4 [json_name = "scope"];
+  // Pass-through multi-account email address when supplied on the refresh request.
+  optional string account_email = 5 [json_name = "account_email"];
+  // Pass-through multi-account label when supplied on the refresh request.
+  optional string account_label = 6 [json_name = "account_label"];
+}
+
+// 1-click browser OAuth broker service for Eigna Bots plugins.
+service PluginOauthService {
+  // List supported OAuth plugin providers and whether each provider is configured on the gateway.
+  rpc ListPluginOauthProviders(ListPluginOauthProvidersRequest) returns (ListPluginOauthProvidersResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/plugins/oauth/providers"
+      operation_id: "listPluginOauthProviders"
+      summary: "List OAuth plugin providers"
+      description: "Returns supported 1-click browser OAuth plugin providers, requested scopes, registered callback URLs, and server-side configuration availability."
+      tag: "Plugin OAuth"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Start a browser OAuth authorization flow with PKCE and strict redirect_uri validation.
+  rpc StartPluginOauth(StartPluginOauthRequest) returns (StartPluginOauthResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/plugins/oauth/{provider}/start"
+      operation_id: "startPluginOauth"
+      summary: "Start plugin OAuth flow"
+      description: "Validates redirect_uri against the loopback and mobile deep-link allowlist, stores a 600-second state bound to the authenticated organization and user, and returns the provider authorization URL."
+      tag: "Plugin OAuth"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Complete a browser OAuth callback from the external provider and redirect with a one-time handoff code.
+  rpc HandlePluginOauthCallback(HandlePluginOauthCallbackRequest) returns (HandlePluginOauthCallbackResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/plugins/oauth/{provider}/callback"
+      operation_id: "handlePluginOauthCallback"
+      summary: "Handle plugin OAuth callback"
+      description: "Consumes the single-use OAuth state, exchanges the authorization code server-side using Eigna's OAuth client credentials, verifies the account profile, stores a 60-second one-time handoff code, and redirects (302 Found) to the validated client redirect_uri."
+      tag: "Plugin OAuth"
+      auth: "none"
+      success_status: 302
+    };
+  }
+
+  // Redeem a one-time OAuth handoff code for the verified provider token bundle.
+  rpc ExchangePluginOauthHandoff(ExchangePluginOauthHandoffRequest) returns (ExchangePluginOauthHandoffResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/plugins/oauth/exchange"
+      operation_id: "exchangePluginOauthHandoff"
+      summary: "Exchange plugin OAuth handoff code"
+      description: "Atomically verifies tenant and user ownership of a one-time handoff code and returns the provider access token, optional refresh token, expiry, scope, account label, and verified account email without burning codes belonging to another account."
+      tag: "Plugin OAuth"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Redeem a one-time OAuth handoff code while asserting the expected plugin provider slug.
+  rpc ExchangePluginOauthProviderHandoff(ExchangePluginOauthProviderHandoffRequest) returns (ExchangePluginOauthProviderHandoffResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/plugins/oauth/{provider}/exchange"
+      operation_id: "exchangePluginOauthProviderHandoff"
+      summary: "Exchange provider-scoped plugin OAuth handoff code"
+      description: "Atomically verifies tenant, user, and provider ownership of a one-time handoff code and returns the token bundle with verified account email and multi-account label."
+      tag: "Plugin OAuth"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Refresh an expired plugin OAuth access token server-side using Eigna's OAuth client credentials.
+  rpc RefreshPluginOauthToken(RefreshPluginOauthTokenRequest) returns (RefreshPluginOauthTokenResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/plugins/oauth/{provider}/refresh"
+      operation_id: "refreshPluginOauthToken"
+      summary: "Refresh plugin OAuth token"
+      description: "Exchanges a provider refresh token server-side using Eigna's OAuth credentials and returns a fresh access token bundle."
+      tag: "Plugin OAuth"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+}

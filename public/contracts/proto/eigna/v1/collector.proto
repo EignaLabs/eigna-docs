@@ -322,6 +322,20 @@ message GetAutoLearningStatusResponse {
   bool full_weights_only = 8 [json_name = "full_weights_only"];
   // Latest recorded cycle for this model when present.
   optional AutoLearningCycle latest_cycle = 9 [json_name = "latest_cycle"];
+  // Last promoted version, defaulting to the initial version.
+  string current_version = 10 [json_name = "current_version"];
+  // All observations since promotion, including those awaiting feedback.
+  int64 observations_since_last_version = 11 [json_name = "observations_since_last_version"];
+  // Accepted observations required to evaluate a candidate.
+  int64 next_version_threshold = 12 [json_name = "next_version_threshold"];
+  // Most recent observation batch timestamp in UTC, absent before first ingest.
+  optional string latest_batch_at = 13 [json_name = "latest_batch_at"];
+  // Collection enabled for this organization and model.
+  bool auto_learning_enabled = 14 [json_name = "auto_learning_enabled"];
+  // Shareable observations since promotion.
+  int64 shareable_count = 15 [json_name = "shareable_count"];
+  // Private observations since promotion.
+  int64 private_only_count = 16 [json_name = "private_only_count"];
 }
 
 // Request body for POST /v1/auto-learning/evaluate.

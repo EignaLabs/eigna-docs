@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+
+// Three-color hex brand theme palette (#RRGGBB) applied to an organization workspace.
+message BrandThemePalette {
+  // Primary brand color in #RRGGBB hexadecimal notation.
+  string primary = 1 [json_name = "primary"];
+  // Accent highlight color in #RRGGBB hexadecimal notation.
+  string accent = 2 [json_name = "accent"];
+  // Surface background color in #RRGGBB hexadecimal notation.
+  string bg = 3 [json_name = "bg"];
+}
+
+// Request for GET /v1/settings/theme.
+message GetBrandThemeRequest {}
+
+// Response body for GET /v1/settings/theme.
+message GetBrandThemeResponse {
+  // Verified organization identifier derived from server session authority.
+  string org_id = 1 [json_name = "org_id"];
+  // Saved organization brand palette, or null when unset.
+  optional BrandThemePalette theme = 2 [json_name = "theme"];
+}
+
+// Request body for PUT /v1/settings/theme using optimistic concurrency via expected.
+message PutBrandThemeRequest {
+  // New brand palette to save, or null to reset to default styling.
+  optional BrandThemePalette theme = 1 [json_name = "theme"];
+  // Previously observed brand palette for optimistic compare-and-swap (null when currently unset).
+  optional BrandThemePalette expected = 2 [json_name = "expected"];
+}
+
+// Response body for PUT /v1/settings/theme.
+message PutBrandThemeResponse {
+  // Verified organization identifier derived from server session authority.
+  string org_id = 1 [json_name = "org_id"];
+  // Persisted organization brand palette, or null when reset.
+  optional BrandThemePalette theme = 2 [json_name = "theme"];
+}
+
+// Organization brand theming settings service.
+service SettingsService {
+  // Read the authenticated organization's saved brand theme palette.
+  rpc GetBrandTheme(GetBrandThemeRequest) returns (GetBrandThemeResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/settings/theme"
+      operation_id: "getBrandTheme"
+      summary: "Get organization brand theme"
+      description: "Returns the saved three-color brand palette for the authenticated organization session."
+      tag: "Settings"
+      auth: "session"
+      success_status: 200
+    };
+  }
+
+  // Update or reset the authenticated organization's brand theme palette with compare-and-swap conflict detection.
+  rpc PutBrandTheme(PutBrandThemeRequest) returns (PutBrandThemeResponse) {
+    option (http) = {
+      method: "PUT"
+      path: "/v1/settings/theme"
+      operation_id: "putBrandTheme"
+      summary: "Update organization brand theme"
+      description: "Persists or clears the organization brand theme palette using optimistic concurrency (returns 409 on conflict)."
+      tag: "Settings"
+      auth: "session"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+}

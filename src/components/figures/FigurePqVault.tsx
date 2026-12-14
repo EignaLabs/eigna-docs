@@ -194,7 +194,7 @@ export function FigurePqVault() {
       <figure className="ef-card" data-mode={active.id}>
         <div className="ef-header">
           <div className="ef-title-wrap">
-            <span className="ef-eyebrow">FIG 02 · ZERO-KNOWLEDGE VAULT</span>
+            <span className="ef-eyebrow">Figure 02 · Zero-knowledge vault</span>
             <span className="ef-title">Zero-Knowledge Vault & Passkey Custody</span>
           </div>
           <span className="ef-status-pill" data-tone={active.tone}>

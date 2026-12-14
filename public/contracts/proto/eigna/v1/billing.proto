@@ -1,0 +1,252 @@
+syntax = "proto3";
+
+package eigna.v1;
+
+import "eigna/v1/annotations.proto";
+
+// Operational capacity and quota limits included in a Cloud subscription tier.
+message CloudPlanLimits {
+  // Maximum simultaneous isolated per-bot Cloud microVMs.
+  uint32 max_cloud_vms = 1 [json_name = "max_cloud_vms"];
+  // Monthly active Cloud microVM compute hour cap.
+  uint32 monthly_vm_hours_cap = 2 [json_name = "monthly_vm_hours_cap"];
+  // Sustained concurrent inference request limit.
+  uint32 sustained_concurrency = 3 [json_name = "sustained_concurrency"];
+  // Short-window burst concurrent inference request limit.
+  uint32 burst_concurrency = 4 [json_name = "burst_concurrency"];
+  // Maximum inference requests per minute.
+  uint32 rpm_cap = 5 [json_name = "rpm_cap"];
+  // Monthly specialist training GPU hour cap.
+  uint32 monthly_training_gpu_hours_cap = 6 [json_name = "monthly_training_gpu_hours_cap"];
+  // Monthly flat-bill price in EUR cents excluding VAT, or omitted for custom enterprise pricing.
+  optional uint64 price_eur_cents = 7 [json_name = "price_eur_cents"];
+  // True when listed amounts exclude VAT.
+  bool excl_vat = 8 [json_name = "excl_vat"];
+  // True when an included dedicated 48 GB GPU allocation is permitted on the tier.
+  bool allow_included_dedicated_48gb = 9 [json_name = "allow_included_dedicated_48gb"];
+}
+
+// Public subscription plan entry returned by GET /v1/billing/cloud/catalog.
+message CloudBillingPlan {
+  // Stable plan slug such as pro, enterprise_s, enterprise_m, enterprise_l, or enterprise_xl.
+  string plan = 1 [json_name = "plan"];
+  // Human-readable plan display name.
+  string display_name = 2 [json_name = "display_name"];
+  // Monthly flat-bill price in EUR cents excluding VAT when self-serve pricing applies.
+  optional uint64 price_eur_cents = 3 [json_name = "price_eur_cents"];
+  // True when prices exclude VAT.
+  bool excl_vat = 4 [json_name = "excl_vat"];
+  // True when the plan uses custom enterprise sales pricing.
+  bool custom_pricing = 5 [json_name = "custom_pricing"];
+  // True when self-serve checkout is currently configured and enabled for this plan.
+  bool checkout_available = 6 [json_name = "checkout_available"];
+  // Plan quota and concurrency limits.
+  CloudPlanLimits limits = 7 [json_name = "limits"];
+}
+
+// Optional monthly infrastructure add-on entry returned by GET /v1/billing/cloud/catalog.
+message CloudBillingAddon {
+  // Stable add-on slug such as dedicated_gpu_80gb, dedicated_gpu_141gb, or extra_bot_vm.
+  string addon = 1 [json_name = "addon"];
+  // Human-readable add-on display name.
+  string display_name = 2 [json_name = "display_name"];
+  // Monthly price in EUR cents excluding VAT.
+  uint64 price_eur_cents = 3 [json_name = "price_eur_cents"];
+  // True when the price excludes VAT.
+  bool excl_vat = 4 [json_name = "excl_vat"];
+  // Recurring billing interval (month).
+  string billing_interval = 5 [json_name = "billing_interval"];
+  // True when checkout is configured for this add-on.
+  bool checkout_available = 6 [json_name = "checkout_available"];
+}
+
+// Request for GET /v1/billing/cloud/catalog.
+message GetCloudBillingCatalogRequest {}
+
+// Response body for GET /v1/billing/cloud/catalog.
+message GetCloudBillingCatalogResponse {
+  // Object discriminator: billing.cloud.catalog.
+  string object = 1 [json_name = "object"];
+  // Settlement currency code (eur).
+  string currency = 2 [json_name = "currency"];
+  // True when catalog prices exclude VAT.
+  bool excl_vat = 3 [json_name = "excl_vat"];
+  // Recurring billing interval (month).
+  string billing_interval = 4 [json_name = "billing_interval"];
+  // Available Cloud subscription tiers.
+  repeated CloudBillingPlan plans = 5 [json_name = "plans"];
+  // Available monthly add-ons.
+  repeated CloudBillingAddon addons = 6 [json_name = "addons"];
+}
+
+// Request body for POST /v1/billing/cloud/checkout.
+message CreateCloudCheckoutRequest {
+  // Self-serve plan slug: pro, enterprise_s, enterprise_m, or enterprise_l.
+  string plan = 1 [json_name = "plan"];
+  // Optional customer email for self-serve guest checkout.
+  optional string email = 2 [json_name = "email"];
+  // Optional company name (up to 128 characters) for guest workspace provisioning.
+  optional string company_name = 3 [json_name = "company_name"];
+  // Optional same-origin redirect URL after successful checkout completion.
+  optional string success_url = 4 [json_name = "success_url"];
+  // Optional same-origin redirect URL if the customer cancels checkout.
+  optional string cancel_url = 5 [json_name = "cancel_url"];
+}
+
+// Response body for POST /v1/billing/cloud/checkout.
+message CreateCloudCheckoutResponse {
+  // Hosted subscription checkout URL to redirect the customer to.
+  string checkout_url = 1 [json_name = "checkout_url"];
+  // Opaque checkout session identifier used to poll completion status.
+  string session_id = 2 [json_name = "session_id"];
+  // Selected subscription plan slug.
+  string plan = 3 [json_name = "plan"];
+  // Monthly flat-bill amount in EUR cents excluding VAT.
+  uint64 amount_eur_cents = 4 [json_name = "amount_eur_cents"];
+  // ISO-4217 currency code (eur).
+  string currency = 5 [json_name = "currency"];
+  // True indicating the amount excludes VAT.
+  bool excl_vat = 6 [json_name = "excl_vat"];
+}
+
+// Query parameters for GET /v1/billing/cloud/checkout/status.
+message GetCloudCheckoutStatusRequest {
+  // Checkout session identifier returned by POST /v1/billing/cloud/checkout.
+  string session_id = 1 [json_name = "session_id"];
+}
+
+// Response body for GET /v1/billing/cloud/checkout/status.
+message GetCloudCheckoutStatusResponse {
+  // Checkout completion status: paid, pending, or expired.
+  string status = 1 [json_name = "status"];
+  // Subscribed plan slug.
+  string plan = 2 [json_name = "plan"];
+  // Human-readable plan display name.
+  string display_name = 3 [json_name = "display_name"];
+  // Monthly flat-bill amount in EUR cents excluding VAT.
+  uint64 amount_eur_cents = 4 [json_name = "amount_eur_cents"];
+  // ISO-4217 currency code (eur).
+  string currency = 5 [json_name = "currency"];
+  // Subscriber email when known from the completed checkout session.
+  optional string email = 6 [json_name = "email"];
+  // Provisioned or matched organization identifier once payment is verified.
+  optional string org_id = 7 [json_name = "org_id"];
+  // True when paid checkout unlocked workspace admission.
+  bool waitlist_approved = 8 [json_name = "waitlist_approved"];
+  // True when the recurring Cloud subscription is active.
+  bool subscription_active = 9 [json_name = "subscription_active"];
+}
+
+// Request for GET /v1/billing/cloud/status.
+message GetCloudBillingStatusRequest {}
+
+// Response body for GET /v1/billing/cloud/status describing the active Cloud entitlement and trial status.
+message GetCloudBillingStatusResponse {
+  // Authenticated organization identifier.
+  string org_id = 1 [json_name = "org_id"];
+  // Effective Cloud subscription tier slug such as free, pro, enterprise_s, enterprise_m, enterprise_l, enterprise_xl, or unlimited.
+  string plan = 2 [json_name = "plan"];
+  // Human-readable display name for the active plan tier.
+  string display_name = 3 [json_name = "display_name"];
+  // True when the workspace holds an active unlimited plan grant.
+  bool is_unlimited = 4 [json_name = "is_unlimited"];
+  // True when the active grant is a finite-duration zero-card trial or partner evaluation.
+  bool is_trial = 5 [json_name = "is_trial"];
+  // Origin of the active plan grant such as stripe, trial, partner, manual, balance, or unlimited.
+  optional string grant_source = 6 [json_name = "grant_source"];
+  // RFC-3339 UTC timestamp when the active trial ends, present when is_trial is true.
+  optional string trial_ends_at = 7 [json_name = "trial_ends_at"];
+  // Whole days remaining in the active trial (ceiling, at least 1 while active, 0 if expired).
+  optional uint32 trial_days_remaining = 8 [json_name = "trial_days_remaining"];
+  // True when the workspace has a linked Stripe billing profile eligible for the self-serve Customer Portal.
+  bool has_stripe_billing = 9 [json_name = "has_stripe_billing"];
+  // Effective operational limits for the active Cloud plan tier.
+  CloudPlanLimits limits = 10 [json_name = "limits"];
+}
+
+// Request body for POST /v1/billing/cloud/portal.
+message CreateCloudBillingPortalSessionRequest {
+  // Optional allowlisted return URL on app.eigna.ai, bots.eigna.ai, eigna.ai, or local loopback; defaults to https://app.eigna.ai/billing/cloud.
+  optional string return_url = 1 [json_name = "return_url"];
+}
+
+// Response body for POST /v1/billing/cloud/portal.
+message CreateCloudBillingPortalSessionResponse {
+  // Hosted Stripe Customer Billing Portal URL for managing payment methods, invoices, and subscription lifecycle.
+  string portal_url = 1 [json_name = "portal_url"];
+}
+
+// Cloud flat-bill subscription catalog, billing status, self-serve checkout, and Customer Portal service.
+service BillingService {
+  // Read the public EUR flat-bill Cloud subscription catalog and add-on pricing.
+  rpc GetCloudBillingCatalog(GetCloudBillingCatalogRequest) returns (GetCloudBillingCatalogResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/billing/cloud/catalog"
+      operation_id: "getCloudBillingCatalog"
+      summary: "Get Cloud billing catalog"
+      description: "Returns the public EUR flat-bill Cloud subscription plans, operational caps, and monthly add-on pricing."
+      tag: "Billing"
+      auth: "none"
+      success_status: 200
+    };
+  }
+
+  // Read the authenticated organization's effective Cloud plan, trial countdown, and Stripe billing portal eligibility.
+  rpc GetCloudBillingStatus(GetCloudBillingStatusRequest) returns (GetCloudBillingStatusResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/billing/cloud/status"
+      operation_id: "getCloudBillingStatus"
+      summary: "Get Cloud billing status"
+      description: "Returns the authenticated organization's active Cloud plan tier, trial countdown metadata, operational limits, and whether a self-serve Stripe billing profile is linked."
+      tag: "Billing"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Create a hosted flat-bill Cloud subscription checkout session for signed-in or guest buyers.
+  rpc CreateCloudCheckout(CreateCloudCheckoutRequest) returns (CreateCloudCheckoutResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/billing/cloud/checkout"
+      operation_id: "createCloudCheckout"
+      summary: "Create Cloud subscription checkout"
+      description: "Creates a hosted subscription checkout session for a Cloud tier; binds to the organization when authenticated or starts self-serve guest checkout otherwise."
+      tag: "Billing"
+      auth: "none"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Poll and finalize the payment and workspace admission status of a Cloud checkout session.
+  rpc GetCloudCheckoutStatus(GetCloudCheckoutStatusRequest) returns (GetCloudCheckoutStatusResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/billing/cloud/checkout/status"
+      operation_id: "getCloudCheckoutStatus"
+      summary: "Get Cloud checkout status"
+      description: "Verifies server-side checkout session completion and returns subscription activation and workspace admission status."
+      tag: "Billing"
+      auth: "none"
+      success_status: 200
+    };
+  }
+
+  // Create a hosted Stripe Customer Billing Portal session for a paying workspace.
+  rpc CreateCloudBillingPortalSession(CreateCloudBillingPortalSessionRequest) returns (CreateCloudBillingPortalSessionResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/billing/cloud/portal"
+      operation_id: "createCloudBillingPortalSession"
+      summary: "Create Cloud billing portal session"
+      description: "Creates a hosted Stripe Customer Portal session so paying subscribers can manage payment methods, download PDF invoices, or update and cancel subscriptions."
+      tag: "Billing"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+}

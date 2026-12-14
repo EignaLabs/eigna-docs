@@ -150,7 +150,140 @@ message GetVideoGenerationResponse {
   optional string error = 9 [json_name = "error"];
 }
 
-// Metered speech transcription, image generation, and video generation service.
+// Request body for POST /v1/bots/avatar.
+message GenerateBotAvatarRequest {
+  // Visual description of the bot avatar emblem (1 to 300 characters).
+  string prompt = 1 [json_name = "prompt"];
+}
+
+// Response body for POST /v1/bots/avatar.
+message GenerateBotAvatarResponse {
+  // Base64-encoded square PNG avatar bytes.
+  string image_b64 = 1 [json_name = "image_b64"];
+  // Output image media type (image/png).
+  string mime_type = 2 [json_name = "mime_type"];
+  // Public Eigna media model identifier that rendered the avatar.
+  string model = 3 [json_name = "model"];
+}
+
+// Voice profile entry returned by GET /v1/bots/voices.
+message BotVoiceSummary {
+  // Authorized voice identifier (built-in or organization-scoped cloned voice).
+  string id = 1 [json_name = "id"];
+  // Human-readable display name for the voice.
+  string name = 2 [json_name = "name"];
+  // Voice origin: builtin or cloned.
+  string origin = 3 [json_name = "origin"];
+  // Primary spoken language label.
+  string language = 4 [json_name = "language"];
+  // Short descriptive summary of the voice tone.
+  string description = 5 [json_name = "description"];
+}
+
+// Request for GET /v1/bots/voices.
+message ListBotVoicesRequest {}
+
+// Response body for GET /v1/bots/voices.
+message ListBotVoicesResponse {
+  // Object discriminator: list.
+  string object = 1 [json_name = "object"];
+  // Public duplex voice conversation model identifier.
+  string model = 2 [json_name = "model"];
+  // Public speech synthesis engine identifier.
+  string voice_engine = 3 [json_name = "voice_engine"];
+  // Built-in studio voices and cloned voices belonging exclusively to the authenticated organization.
+  repeated BotVoiceSummary voices = 4 [json_name = "voices"];
+}
+
+// Request body for POST /v1/bots/voices/clone.
+message CloneBotVoiceRequest {
+  // Human-readable voice label (1 to 64 characters).
+  string name = 1 [json_name = "name"];
+  // Base64-encoded reference audio clip or audio data URI (1 KiB to 8 MiB decoded).
+  string audio_b64 = 2 [json_name = "audio_b64"];
+  // Optional transcript matching the reference audio clip (up to 1000 characters).
+  optional string ref_text = 3 [json_name = "ref_text"];
+  // Optional language hint (up to 32 characters).
+  optional string language = 4 [json_name = "language"];
+}
+
+// Response body for POST /v1/bots/voices/clone.
+message CloneBotVoiceResponse {
+  // Deterministic organization-scoped cloned voice identifier.
+  string id = 1 [json_name = "id"];
+  // Stored display name for the cloned voice.
+  string name = 2 [json_name = "name"];
+  // Voice origin discriminator: cloned.
+  string origin = 3 [json_name = "origin"];
+  // Assigned language label for the cloned voice.
+  string language = 4 [json_name = "language"];
+  // Public speech synthesis engine identifier.
+  string voice_engine = 5 [json_name = "voice_engine"];
+}
+
+// Request body for POST /v1/bots/voice/speech.
+message SynthesizeBotSpeechRequest {
+  // Plain text to synthesize into spoken audio (1 to 1200 characters).
+  string text = 1 [json_name = "text"];
+  // Optional authorized voice identifier (defaults to eigna-aria).
+  optional string voice_id = 2 [json_name = "voice_id"];
+  // Optional language hint (up to 32 characters).
+  optional string language = 3 [json_name = "language"];
+  // Optional speaking rate multiplier between 0.5 and 1.5.
+  optional double speed = 4 [json_name = "speed"];
+}
+
+// Response body for POST /v1/bots/voice/speech.
+message SynthesizeBotSpeechResponse {
+  // Base64-encoded WAV audio payload.
+  string audio_b64 = 1 [json_name = "audio_b64"];
+  // Audio media type (audio/wav).
+  string mime_type = 2 [json_name = "mime_type"];
+  // Authorized voice identifier used for synthesis.
+  string voice_id = 3 [json_name = "voice_id"];
+  // Public speech synthesis engine identifier.
+  string voice_engine = 4 [json_name = "voice_engine"];
+}
+
+// Conversation message supplied to POST /v1/bots/voice/duplex.
+message DuplexVoiceMessage {
+  // Speaker role: user or assistant.
+  string role = 1 [json_name = "role"];
+  // Spoken turn text (1 to 4000 characters).
+  string content = 2 [json_name = "content"];
+}
+
+// Request body for POST /v1/bots/voice/duplex.
+message RunBotDuplexVoiceRequest {
+  // Optional bot display name included in the spoken persona prompt (up to 80 characters).
+  optional string bot_name = 1 [json_name = "bot_name"];
+  // Optional behavioral instructions for the bot (up to 1000 characters).
+  optional string instructions = 2 [json_name = "instructions"];
+  // Optional authorized voice identifier (defaults to eigna-aria).
+  optional string voice_id = 3 [json_name = "voice_id"];
+  // Optional language hint (up to 32 characters).
+  optional string language = 4 [json_name = "language"];
+  // Ordered conversation turns (1 to 20 messages).
+  repeated DuplexVoiceMessage messages = 5 [json_name = "messages"];
+}
+
+// Response body for POST /v1/bots/voice/duplex.
+message RunBotDuplexVoiceResponse {
+  // Generated spoken reply text.
+  string text = 1 [json_name = "text"];
+  // Base64-encoded WAV audio rendering of the reply.
+  string audio_b64 = 2 [json_name = "audio_b64"];
+  // Audio media type (audio/wav).
+  string mime_type = 3 [json_name = "mime_type"];
+  // Authorized voice identifier used to synthesize the reply.
+  string voice_id = 4 [json_name = "voice_id"];
+  // Public duplex voice conversation model identifier.
+  string model = 5 [json_name = "model"];
+  // Public speech synthesis engine identifier.
+  string voice_engine = 6 [json_name = "voice_engine"];
+}
+
+// Metered speech transcription, image generation, video generation, and bot voice service.
 service AudioMediaService {
   // Transcribe spoken audio through Eigna-hosted speech models with server-enforced metering.
   rpc CreateTranscription(CreateTranscriptionRequest) returns (CreateTranscriptionResponse) {
@@ -206,6 +339,80 @@ service AudioMediaService {
       summary: "Get video generation status"
       description: "Returns the current status, progress, or completed MP4 clip for a video generation job."
       tag: "Audio & Media"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Generate a custom bot emblem avatar image.
+  rpc GenerateBotAvatar(GenerateBotAvatarRequest) returns (GenerateBotAvatarResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/bots/avatar"
+      operation_id: "generateBotAvatar"
+      summary: "Generate bot avatar"
+      description: "Generates a square dark studio PNG avatar image for a bot from a short text prompt."
+      tag: "Bots & Voice"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // List built-in studio voices and cloned voices owned by the authenticated organization.
+  rpc ListBotVoices(ListBotVoicesRequest) returns (ListBotVoicesResponse) {
+    option (http) = {
+      method: "GET"
+      path: "/v1/bots/voices"
+      operation_id: "listBotVoices"
+      summary: "List bot voices"
+      description: "Lists built-in Eigna studio voices together with cloned voices strictly isolated to the authenticated organization."
+      tag: "Bots & Voice"
+      auth: "bearer_or_pq"
+      success_status: 200
+    };
+  }
+
+  // Clone a custom organization-scoped voice from a short reference audio clip.
+  rpc CloneBotVoice(CloneBotVoiceRequest) returns (CloneBotVoiceResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/bots/voices/clone"
+      operation_id: "cloneBotVoice"
+      summary: "Clone bot voice"
+      description: "Creates a zero-shot cloned voice scoped with a deterministic organization prefix from a reference audio sample."
+      tag: "Bots & Voice"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 201
+    };
+  }
+
+  // Synthesize spoken WAV audio using an authorized built-in or organization-cloned voice.
+  rpc SynthesizeBotSpeech(SynthesizeBotSpeechRequest) returns (SynthesizeBotSpeechResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/bots/voice/speech"
+      operation_id: "synthesizeBotSpeech"
+      summary: "Synthesize bot speech"
+      description: "Converts plain text into base64-encoded WAV speech using a built-in or organization-authorized voice."
+      tag: "Bots & Voice"
+      auth: "bearer_or_pq"
+      content_type: "application/json"
+      success_status: 200
+    };
+  }
+
+  // Run a full-duplex spoken conversation turn returning both text and synthesized WAV audio.
+  rpc RunBotDuplexVoice(RunBotDuplexVoiceRequest) returns (RunBotDuplexVoiceResponse) {
+    option (http) = {
+      method: "POST"
+      path: "/v1/bots/voice/duplex"
+      operation_id: "runBotDuplexVoice"
+      summary: "Run duplex voice turn"
+      description: "Generates a concise spoken reply and synthesizes WAV audio in one full-duplex bot voice turn."
+      tag: "Bots & Voice"
       auth: "bearer_or_pq"
       content_type: "application/json"
       success_status: 200

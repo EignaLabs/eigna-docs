@@ -13,10 +13,10 @@ interface EndpointCardProps {
   onSelectOperation?: (opId: string) => void;
 }
 
-function authBadgeLabel(scheme: string): { label: string; variant: "emerald" | "sky" | "amber" | "default" } {
-  if (scheme === "PqPopAuth") return { label: "X-Eigna-PQ-Auth", variant: "emerald" };
-  if (scheme === "BearerAuth") return { label: "Bearer", variant: "sky" };
-  if (scheme === "SessionCookieAuth") return { label: "Session Cookie", variant: "amber" };
+function authBadgeLabel(scheme: string): { label: string; variant: "mineral" | "ice" | "sand" | "default" } {
+  if (scheme === "PqPopAuth") return { label: "X-Eigna-PQ-Auth", variant: "mineral" };
+  if (scheme === "BearerAuth") return { label: "Bearer", variant: "ice" };
+  if (scheme === "SessionCookieAuth") return { label: "Session cookie", variant: "sand" };
   return { label: "Public", variant: "default" };
 }
 
@@ -36,7 +36,7 @@ export function EndpointCard({
   return (
     <article
       id={operation.id}
-      className="scroll-mt-20 overflow-hidden rounded-2xl border border-hairline bg-surface transition-colors hover:border-hairline-strong"
+      className="scroll-mt-20 overflow-hidden rounded-[4px] border border-hairline bg-surface transition-colors hover:border-hairline-strong"
     >
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="min-w-0 space-y-1.5">
@@ -78,7 +78,7 @@ export function EndpointCard({
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="rounded-lg border border-hairline bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-hairline-strong cursor-pointer"
+              className="rounded-full border border-hairline bg-canvas px-3 py-1 text-xs font-normal text-ink transition-colors hover:border-hairline-strong cursor-pointer"
             >
               {open ? "Hide spec" : "Inspect"}
             </button>
@@ -87,7 +87,7 @@ export function EndpointCard({
             <button
               type="button"
               onClick={() => onSelectOperation(operation.id)}
-              className="rounded-lg border border-hairline px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink cursor-pointer"
+              className="rounded-full border border-hairline px-3 py-1 text-xs font-normal text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink cursor-pointer"
             >
               Permalink
             </button>
@@ -100,10 +100,10 @@ export function EndpointCard({
           <div className="min-w-0 space-y-5 xl:col-span-6">
             {operation.parameters.length > 0 ? (
               <div>
-                <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                <h4 className="mb-2 text-xs font-medium text-ink-muted">
                   Parameters
                 </h4>
-                <div className="divide-y divide-hairline rounded-xl border border-hairline bg-surface px-3.5">
+                <div className="divide-y divide-hairline rounded-[4px] border border-hairline bg-canvas px-3.5">
                   {operation.parameters.map((param) => (
                     <div key={`${param.in}-${param.name}`} className="py-2.5">
                       <div className="flex flex-wrap items-center gap-2">
@@ -131,25 +131,25 @@ export function EndpointCard({
 
             <div>
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex shrink-0 rounded-lg border border-hairline bg-surface p-0.5">
+                <div className="inline-flex shrink-0 rounded-full border border-hairline bg-canvas p-0.5">
                   {operation.requestBody ? (
                     <button
                       type="button"
                       onClick={() => setSchemaTab("request")}
                       className={cn(
-                        "whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
-                        schemaTab === "request" ? "bg-surface-elevated text-ink shadow-xs" : "text-ink-muted hover:text-ink",
+                        "whitespace-nowrap rounded-full px-3 py-1 text-xs font-normal transition-colors cursor-pointer",
+                        schemaTab === "request" ? "bg-surface text-ink" : "text-ink-muted hover:text-ink",
                       )}
                     >
-                      Request Body
+                      Request body
                     </button>
                   ) : null}
                   <button
                     type="button"
                     onClick={() => setSchemaTab("response")}
                     className={cn(
-                      "whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
-                      schemaTab === "response" ? "bg-surface-elevated text-ink shadow-xs" : "text-ink-muted hover:text-ink",
+                      "whitespace-nowrap rounded-full px-3 py-1 text-xs font-normal transition-colors cursor-pointer",
+                      schemaTab === "response" ? "bg-surface text-ink" : "text-ink-muted hover:text-ink",
                     )}
                   >
                     Response ({primaryResponse?.status ?? "200"})
@@ -160,7 +160,7 @@ export function EndpointCard({
                 </span>
               </div>
 
-              <div className="rounded-xl border border-hairline bg-surface px-3.5 py-1.5">
+              <div className="rounded-[4px] border border-hairline bg-canvas px-3.5 py-1.5">
                 {schemaTab === "request" && operation.requestBody ? (
                   <SchemaTree schema={operation.requestBody.schema} schemas={schemas} />
                 ) : (
@@ -170,16 +170,16 @@ export function EndpointCard({
             </div>
 
             <div>
-              <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Status Codes
+              <h4 className="mb-2 text-xs font-medium text-ink-muted">
+                Status codes
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {operation.responses.map((resp) => (
                   <div
                     key={resp.status}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-surface px-2.5 py-1 text-xs"
+                    className="inline-flex items-center gap-1.5 rounded-[3px] border border-hairline bg-canvas px-2.5 py-1 text-xs"
                   >
-                    <Badge variant={resp.status.startsWith("2") ? "emerald" : resp.status.startsWith("4") ? "amber" : "rose"}>
+                    <Badge variant={resp.status.startsWith("2") ? "mineral" : resp.status.startsWith("4") ? "sand" : "oxide"}>
                       {resp.status}
                     </Badge>
                     <span className="text-ink-secondary">{resp.description}</span>

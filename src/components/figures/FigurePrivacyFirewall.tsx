@@ -279,7 +279,7 @@ export function FigurePrivacyFirewall() {
       <figure className="ef-card" data-mode={active.id}>
         <div className="ef-header">
           <div className="ef-title-wrap">
-            <span className="ef-eyebrow">FIG 03 · PRIVACY FIREWALL</span>
+            <span className="ef-eyebrow">Figure 03 · Privacy firewall</span>
             <span className="ef-title">External Harness Privacy Firewall</span>
           </div>
           <span className="ef-status-pill" data-tone={active.tone}>

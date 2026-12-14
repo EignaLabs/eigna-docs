@@ -10,65 +10,112 @@ interface ArchitecturePageProps {
   onNavigate: (href: string) => void;
 }
 
-const ACP_SEQUENCE = `Eigna Bots (Trusted Client)                   Bot / External Harness (ACP Agent)
-        │                                                       │
-        │ ─── 1. initialize (client caps & protocol ver) ─────▶ │
-        │ ◀── 2. initialize result (agent caps & auth modes) ── │
-        │                                                       │
-        │ ─── 3. session/new (cwd, scoped #plugins) ──────────▶ │
-        │ ◀── 4. session/new result (sessionId) ─────────────── │
-        │                                                       │
-        │ ─── 5. session/prompt (inspected/masked context) ───▶ │
-        │ ◀── 6. session/update (streaming thoughts/diffs) ──── │
-        │ ◀── 7. session/request_permission (tool/exec gate) ── │
-        │ ─── 8. permission decision (allow / deny) ──────────▶ │
-        │ ◀── 9. session/prompt result (stopReason) ─────────── │`;
+const ACP_LOCAL_CONNECT_BASH = `# 1. Read the session token written by Eigna Bots Desktop (mode 0600)
+TOKEN=$(jq -r .token ~/.eigna-bots/acp.json)
 
-const ACP_INITIALIZE_JSON = `{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "initialize",
-  "params": {
-    "protocolVersion": 1,
-    "clientInfo": {
-      "name": "eigna-bots",
-      "version": "1.0.0"
-    },
-    "clientCapabilities": {
-      "fs": {
-        "readTextFile": true,
-        "writeTextFile": true
-      },
-      "terminal": true
-    }
-  }
-}`;
+# 2. Initialize a local ACP v1 session over Unix socket (macOS / Linux)
+printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1,"authToken":"%s"}}\\n' "$TOKEN" \\
+  | nc -U ~/.eigna-bots/acp.sock
 
-const ACP_SESSION_NEW_JSON = `{
+# Optional: run headless over stdio for local scripts
+eigna-bots-desktop --acp`;
+
+const ACP_SESSION_PROMPT_JSON = `// 1. Open a session for a Bot
+{
   "jsonrpc": "2.0",
   "id": 2,
   "method": "session/new",
   "params": {
+    "authToken": "SESSION_TOKEN",
+    "botId": "bot_orchestrator",
     "cwd": "/workspace/acme-payments",
-    "mcpServers": [
-      {
-        "name": "issue-tracker",
-        "uri": "eigna://plugin/issue-tracker"
-      }
-    ]
+    "mcpServers": [{ "name": "linear", "uri": "eigna://plugin/linear" }]
+  }
+}
+
+// 2. Send a prompt (streams session/update notifications)
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "session/prompt",
+  "params": {
+    "authToken": "SESSION_TOKEN",
+    "sessionId": "sess_01",
+    "prompt": [{ "type": "text", "text": "Prepare a Factory plan for payment retries." }]
   }
 }`;
 
-const MCP_TOOLS_CALL_JSON = `{
+const ACP_INSPECT_FACTORY_JSON = `// List Bots, Sub-Bots, and VM ownership
+{ "jsonrpc": "2.0", "id": 4, "method": "eigna/bots", "params": { "authToken": "SESSION_TOKEN" } }
+
+// Read a Bot's Factory graph (.eigna-factory.json)
+{
   "jsonrpc": "2.0",
-  "id": 14,
-  "method": "tools/call",
-  "params": {
-    "name": "list_open_tickets",
-    "arguments": {
-      "project": "ACME-CORE",
-      "limit": 20
+  "id": 5,
+  "method": "eigna/factory",
+  "params": { "authToken": "SESSION_TOKEN", "action": "get", "botId": "bot_orchestrator", "language": "en" }
+}`;
+
+const ACP_COMPUTER_CONTROL_JSON = `// 1. Capture live screen frame, agent cursor, and selection box
+{ "jsonrpc": "2.0", "id": 6, "method": "computer.screen", "params": { "authToken": "SESSION_TOKEN" } }
+
+// 2. Pause agent control immediately when you take over
+{ "jsonrpc": "2.0", "id": 7, "method": "computer.control", "params": { "authToken": "SESSION_TOKEN", "action": "pause_agent" } }
+
+// 3. Send an authorized pointer or keyboard action
+{ "jsonrpc": "2.0", "id": 8, "method": "computer.input", "params": { "authToken": "SESSION_TOKEN", "action": "click", "x": 640, "y": 420 } }`;
+
+const MCP_CLIENT_CONFIG_JSON = `{
+  "mcpServers": {
+    "eigna": {
+      "type": "http",
+      "url": "https://api.eigna.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer EIGNA_API_KEY"
+      }
     }
+  }
+}`;
+
+const MCP_GATEWAY_CALL_CURL = `# 1. List ready models in your organization
+curl -sS -X POST https://api.eigna.ai/mcp \\
+  -H "Authorization: Bearer $EIGNA_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_models","arguments":{}}}'
+
+# 2. Ask one of your organization's Eigna models
+curl -sS -X POST https://api.eigna.ai/mcp \\
+  -H "Authorization: Bearer $EIGNA_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": {
+      "name": "chat",
+      "arguments": {
+        "model": "eigna://org/ORG_ID/model/MODEL_SLUG",
+        "messages": [{ "role": "user", "content": "Check our replay store settings." }]
+      }
+    }
+  }'`;
+
+const MCP_CUSTOM_TOOL_JSON = `{
+  "jsonrpc": "2.0",
+  "id": 10,
+  "result": {
+    "tools": [
+      {
+        "name": "tickets_list_open",
+        "description": "Read open tickets.",
+        "annotations": { "readOnlyHint": true, "destructiveHint": false }
+      },
+      {
+        "name": "tickets_close",
+        "description": "Close a ticket and notify the customer.",
+        "annotations": { "readOnlyHint": false, "destructiveHint": true }
+      }
+    ]
   }
 }`;
 
@@ -79,135 +126,94 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
     return (
       <div className="space-y-8">
         <header className="space-y-3 border-b border-hairline pb-6">
-          <Badge variant="accent">Architecture</Badge>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            System Architecture Overview
+          <Badge variant="ice">Architecture</Badge>
+          <h1 className="text-3xl font-light tracking-tight text-ink sm:text-4xl">
+            System architecture
           </h1>
-          <p className="max-w-3xl text-base leading-relaxed text-ink-secondary">
-            Eigna is engineered around strict separation of authority. Rather than collapsing model calls,
-            agent execution, and third-party tools into one shared trust domain, <strong className="font-semibold text-ink">Eigna Bots</strong> operates
-            as a client-side commutator across three physically distinct protocol rails.
+          <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+            Eigna isolates models, Bots, and external plugins onto three separate rails. Keys never cross between rails.
           </p>
         </header>
 
+        {/* Visual 3-rail strip */}
+        <section className="grid gap-3 sm:grid-cols-3">
+          {[
+            {
+              badge: "eigna://",
+              tone: "mineral" as const,
+              title: "1. Private models",
+              desc: "Post-quantum encrypted chat, specialists, voice, and Vault.",
+              href: "/security/post-quantum",
+            },
+            {
+              badge: "ACP v1",
+              tone: "ice" as const,
+              title: "2. Bots and local apps",
+              desc: "JSON-RPC 2.0 sessions, Factory graphs, screen control, and Privacy Firewall.",
+              href: "/architecture/acp",
+            },
+            {
+              badge: "MCP",
+              tone: "sand" as const,
+              title: "3. External #plugins",
+              desc: "1-click OAuth, QR channels, 1Password op://, and custom Streamable HTTP MCP.",
+              href: "/architecture/plugins-mcp",
+            },
+          ].map((rail) => (
+            <button
+              key={rail.title}
+              type="button"
+              onClick={() => onNavigate(rail.href)}
+              className="group flex flex-col items-start gap-2 rounded-[4px] border border-hairline bg-surface p-4 text-left transition-colors hover:border-hairline-strong cursor-pointer"
+            >
+              <Badge variant={rail.tone}>{rail.badge}</Badge>
+              <h2 className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                <span>{rail.title}</span>
+                <ArrowRight className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+              </h2>
+              <p className="text-xs leading-relaxed text-ink-secondary">{rail.desc}</p>
+            </button>
+          ))}
+        </section>
+
         <FigureArchitecture />
 
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">
-            1. The <code className="font-mono text-lg">eigna://</code> Post-Quantum Model Conduit
-          </h2>
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            When you converse with your organization&rsquo;s private model or invoke a specialized domain pack
-            (coding, legal, business, finance, media, 3D, medicine, sport, security, or verified restricted
-            domains), traffic travels directly over the <code className="font-mono text-ink">eigna://</code> protocol
-            to the sealed <strong className="text-ink">Eigna Model Engine</strong>.
-          </p>
-          <ul className="space-y-2.5 text-sm leading-relaxed text-ink-secondary">
-            <li className="rounded-xl border border-hairline bg-surface p-3.5">
-              <strong className="text-ink">Canonical Resource Addressing:</strong> Every endpoint uses a strict
-              lowercase URI (<code className="font-mono text-xs text-ink">eigna://org/&lt;org_id&gt;/model/&lt;slug&gt;</code>,{" "}
-              <code className="font-mono text-xs text-ink">eigna://base/&lt;slug&gt;</code>,{" "}
-              <code className="font-mono text-xs text-ink">eigna://bot/&lt;bot_id&gt;</code>,{" "}
-              <code className="font-mono text-xs text-ink">eigna://vault/&lt;vault_id&gt;</code>,{" "}
-              <code className="font-mono text-xs text-ink">eigna://plugin/&lt;plugin_id&gt;</code>).
-            </li>
-            <li className="rounded-xl border border-hairline bg-surface p-3.5">
-              <strong className="text-ink">End-to-End Payload Protection:</strong> Text prompts, structured attachments,
-              images, and audio buffers can be sealed inside <code className="font-mono text-xs text-ink">eigna-envelope-v1</code>{" "}
-              envelopes using <code className="font-mono text-xs text-ink">X25519 + ML-KEM-1024</code> hybrid encapsulation
-              and <code className="font-mono text-xs text-ink">Ed25519 + ML-DSA-87</code> composite signatures.
-            </li>
-            <li className="rounded-xl border border-hairline bg-surface p-3.5">
-              <strong className="text-ink">Sealed Execution Surface:</strong> Prompts are authenticated, processed inside
-              your organization&rsquo;s authorized model scope, and returned without leaking tenant context across organizations.
-            </li>
-          </ul>
-        </section>
-
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">
-            2. ACP (Agent Client Protocol) Session Rail
-          </h2>
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            Autonomous <strong className="text-ink">Bots</strong> and external coding harnesses never receive ambient
-            host privileges. <strong className="text-ink">Eigna Bots</strong> connects to them as the trusted{" "}
-            <strong className="text-ink">ACP Client Authority</strong>, governing lifecycle (<code className="font-mono text-xs text-ink">initialize</code>,{" "}
-            <code className="font-mono text-xs text-ink">session/new</code>, <code className="font-mono text-xs text-ink">session/update</code>,{" "}
-            <code className="font-mono text-xs text-ink">session/prompt</code>), explicit permission gates, and automatic
-            Privacy Firewall interposition whenever an external harness is targeted.
-          </p>
-          <button
-            type="button"
-            onClick={() => onNavigate("/architecture/acp")}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-ice-700 hover:underline dark:text-ice-300 cursor-pointer"
-          >
-            Read the full ACP Client Authority specification
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </section>
-
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">
-            3. MCP Side-Port for External <code className="font-mono text-lg">#plugins</code>
-          </h2>
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            Third-party enterprise systems (issue trackers, calendars, repositories, ticketing desks, or internal APIs)
-            attach as <code className="font-mono text-xs text-ink">#plugins</code> on an isolated Model Context Protocol (MCP)
-            side-port with zero access to <code className="font-mono text-xs text-ink">eigna_pq1_...</code> private keys,
-            local Passkey sessions, or zero-knowledge vault decryption material.
-          </p>
-          <button
-            type="button"
-            onClick={() => onNavigate("/architecture/plugins-mcp")}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-ice-700 hover:underline dark:text-ice-300 cursor-pointer"
-          >
-            Read External Plugins via MCP
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </section>
-
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Boundary Isolation Matrix</h2>
-          <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
-            <table className="w-full min-w-[600px] border-collapse text-left text-xs">
-              <thead className="border-b border-hairline bg-surface-subtle text-[11px] uppercase tracking-wider text-ink-muted">
+          <h2 className="text-lg font-normal tracking-tight text-ink">What each rail can access</h2>
+          <div className="overflow-x-auto rounded-[4px] border border-hairline bg-surface">
+            <table className="w-full min-w-[580px] border-collapse text-left text-xs">
+              <thead className="border-b border-hairline bg-surface-subtle text-xs text-ink-muted">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Capability</th>
-                  <th className="px-4 py-3 font-semibold">eigna:// Model Rail</th>
-                  <th className="px-4 py-3 font-semibold">ACP Harness Rail</th>
-                  <th className="px-4 py-3 font-semibold">MCP #plugin Side-Port</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Access</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">eigna:// models</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">ACP Bots</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">MCP #plugins</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline text-ink-secondary">
                 <tr>
-                  <td className="px-4 py-3 font-medium text-ink">Receives unmasked private prompts</td>
-                  <td className="px-4 py-3">Yes (PQ-encrypted)</td>
-                  <td className="px-4 py-3">Only Bots inside eigna://; external harnesses receive masked text</td>
-                  <td className="px-4 py-3">Scoped tool arguments only</td>
+                  <td className="px-4 py-2.5 font-medium text-ink">Unmasked prompts</td>
+                  <td className="px-4 py-2.5">Yes (PQ-encrypted)</td>
+                  <td className="px-4 py-2.5">Bots only; external apps get masked text</td>
+                  <td className="px-4 py-2.5">Scoped tool args only</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-ink">Sees eigna_pq1_... private key</td>
-                  <td className="px-4 py-3">Never (client-held only)</td>
-                  <td className="px-4 py-3">Never</td>
-                  <td className="px-4 py-3">Never</td>
+                  <td className="px-4 py-2.5 font-medium text-ink">Private eigna_pq1 key</td>
+                  <td className="px-4 py-2.5">Never (device only)</td>
+                  <td className="px-4 py-2.5">Never</td>
+                  <td className="px-4 py-2.5">Never</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-ink">Sees raw vault plaintext</td>
-                  <td className="px-4 py-3">Never (client decrypts locally)</td>
-                  <td className="px-4 py-3">Never without explicit local unlock</td>
-                  <td className="px-4 py-3">Never</td>
+                  <td className="px-4 py-2.5 font-medium text-ink">Raw vault plaintext</td>
+                  <td className="px-4 py-2.5">Never</td>
+                  <td className="px-4 py-2.5">Passkey unlock only</td>
+                  <td className="px-4 py-2.5">Never</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-ink">Can execute host commands directly</td>
-                  <td className="px-4 py-3">No</td>
-                  <td className="px-4 py-3">Only after Eigna Bots permission approval</td>
-                  <td className="px-4 py-3">No</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3 font-medium text-ink">Replay-safe PoP verified</td>
-                  <td className="px-4 py-3">Yes (X-Eigna-PQ-Auth)</td>
-                  <td className="px-4 py-3">Session-bound by client authority</td>
-                  <td className="px-4 py-3">Scoped per plugin token</td>
+                  <td className="px-4 py-2.5 font-medium text-ink">Writes and commands</td>
+                  <td className="px-4 py-2.5">No</td>
+                  <td className="px-4 py-2.5">Approval prompt</td>
+                  <td className="px-4 py-2.5">Paused in Needs you</td>
                 </tr>
               </tbody>
             </table>
@@ -221,47 +227,155 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
     return (
       <div className="space-y-8">
         <header className="space-y-3 border-b border-hairline pb-6">
-          <Badge variant="sky">Agent Client Protocol</Badge>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            ACP Client Authority
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="ice">ACP v1 · JSON-RPC 2.0</Badge>
+            <Badge variant="mineral">Local socket and Mobile Remote Computer</Badge>
+          </div>
+          <h1 className="text-3xl font-light tracking-tight text-ink sm:text-4xl">
+            Bots and ACP
           </h1>
-          <p className="max-w-3xl text-base leading-relaxed text-ink-secondary">
-            <strong className="font-semibold text-ink">Eigna Bots</strong> uses the Agent Client Protocol (ACP)
-            over JSON-RPC 2.0 as the uniform boundary between the trusted client workspace and any autonomous{" "}
-            <strong className="font-semibold text-ink">Bot</strong> or external coding harness. Agents propose actions;
-            the client validates policy, enforces the Privacy Firewall, renders live progress, and approves or denies every privileged step.
+          <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+            Connect scripts, local AI apps, or Eigna Bots Mobile to your Bots over JSON-RPC 2.0.
           </p>
         </header>
 
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Session Lifecycle</h2>
-          <CodeBlock title="ACP JSON-RPC 2.0 Session Flow" language="text" code={ACP_SEQUENCE} />
+        {/* Visual 2-direction summary */}
+        <section className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-[4px] border border-hairline bg-surface p-4">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-medium text-ink">Eigna Bots &rarr; Local AI app</h2>
+              <Badge variant="ice">Outbound</Badge>
+            </div>
+            <p className="text-xs leading-relaxed text-ink-secondary">
+              Eigna Bots launches local tools inside your session <code className="font-mono text-ink">cwd</code>, masks
+              secrets with the Privacy Firewall, and requires approval before writes.
+            </p>
+          </div>
+          <div className="rounded-[4px] border border-hairline bg-surface p-4">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-medium text-ink">Mobile / Script &rarr; Eigna Bots Desktop</h2>
+              <Badge variant="mineral">Inbound</Badge>
+            </div>
+            <p className="text-xs leading-relaxed text-ink-secondary">
+              Your phone or script connects to Eigna Bots Desktop to prompt Bots, inspect Factory graphs, and view or
+              control your computer screen.
+            </p>
+          </div>
         </section>
 
+        {/* 3-step visual quickstart */}
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Core ACP Methods</h2>
-          <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
+          <h2 className="text-lg font-normal tracking-tight text-ink">Connect in 3 steps</h2>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              ["01", "Read the session token", "Open ~/.eigna-bots/acp.json (mode 0600) for the active socket and 32-byte token."],
+              ["02", "Send initialize", "Pass X-Eigna-Acp-Token or params.authToken. Invalid tokens fail closed with -32001."],
+              ["03", "Call a Bot or screen", "Use session/new + session/prompt, eigna/factory, or computer.screen."],
+            ].map(([step, title, body]) => (
+              <div key={step} className="rounded-[4px] border border-hairline bg-surface p-4">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-[3px] border border-hairline-strong bg-canvas font-mono text-[11px] text-ink">
+                    {step}
+                  </span>
+                  <h3 className="text-sm font-medium text-ink">{title}</h3>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-ink-secondary">{body}</p>
+              </div>
+            ))}
+          </div>
+
+          <CodeBlock
+            tabs={[
+              { id: "connect", label: "Connect (bash)", language: "bash", code: ACP_LOCAL_CONNECT_BASH },
+              { id: "prompt", label: "Prompt a Bot", language: "json", code: ACP_SESSION_PROMPT_JSON },
+              { id: "factory", label: "Bots and Factory", language: "json", code: ACP_INSPECT_FACTORY_JSON },
+              { id: "screen", label: "Screen control", language: "json", code: ACP_COMPUTER_CONTROL_JSON },
+            ]}
+          />
+          <p className="text-xs text-ink-muted">
+            Replace <code className="font-mono text-ink">SESSION_TOKEN</code> with{" "}
+            <code className="font-mono text-ink">.token</code> from{" "}
+            <code className="font-mono text-ink">~/.eigna-bots/acp.json</code>. A valid call returns{" "}
+            <code className="font-mono text-ink">protocolVersion: 1</code> and{" "}
+            <code className="font-mono text-ink">agentCapabilities.eigna.inspectionMethods</code>.
+          </p>
+        </section>
+
+        {/* Compact Transports table */}
+        <section className="space-y-3">
+          <h2 className="text-lg font-normal tracking-tight text-ink">Transports</h2>
+          <div className="overflow-x-auto rounded-[4px] border border-hairline bg-surface">
             <table className="w-full min-w-[540px] border-collapse text-left text-xs">
-              <thead className="border-b border-hairline bg-surface-subtle text-[11px] uppercase tracking-wider text-ink-muted">
+              <thead className="border-b border-hairline bg-surface-subtle text-xs text-ink-muted">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Method</th>
-                  <th className="px-4 py-3 font-semibold">Direction</th>
-                  <th className="px-4 py-3 font-semibold">Purpose</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Target</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Endpoint</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Security</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline text-ink-secondary">
+                <tr>
+                  <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">macOS and Linux</td>
+                  <td className="px-4 py-2.5 font-mono text-ink whitespace-nowrap">~/.eigna-bots/acp.sock</td>
+                  <td className="px-4 py-2.5">Unix socket (0600) + session token</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">Windows</td>
+                  <td className="px-4 py-2.5 font-mono text-ink whitespace-nowrap">127.0.0.1:PORT</td>
+                  <td className="px-4 py-2.5">Loopback TCP + session token</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">Headless CLI</td>
+                  <td className="px-4 py-2.5 font-mono text-ink whitespace-nowrap">eigna-bots-desktop --acp</td>
+                  <td className="px-4 py-2.5">Line-delimited JSON-RPC over stdio</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">Mobile Remote Computer</td>
+                  <td className="px-4 py-2.5 font-mono text-ink whitespace-nowrap">TAILSCALE_IP:17945</td>
+                  <td className="px-4 py-2.5">Opt-in (EIGNA_ACP_BIND override) + QR token</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Compact Methods table */}
+        <section className="space-y-3">
+          <h2 className="text-lg font-normal tracking-tight text-ink">Methods reference</h2>
+          <div className="overflow-x-auto rounded-[4px] border border-hairline bg-surface">
+            <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+              <thead className="border-b border-hairline bg-surface-subtle text-xs text-ink-muted">
+                <tr>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Method</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Group</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline text-ink-secondary">
                 {[
-                  ["initialize", "Client to Agent", "Negotiates ACP protocol version, filesystem and terminal capabilities, and supported authentication modes."],
-                  ["session/new", "Client to Agent", "Opens a fresh isolated session bound to an explicit working directory (cwd) and an allowlisted list of MCP #plugins."],
-                  ["session/prompt", "Client to Agent", "Delivers the user turn (text, structured blocks, or masked context when targeting an external harness)."],
-                  ["session/update", "Agent to Client", "Streams structured agent output, tool call state transitions, plan updates, and file diffs to the Eigna Bots UI."],
-                  ["session/request_permission", "Agent to Client", "Pauses execution and asks Eigna Bots to approve or refuse a sensitive write, command, or external action."],
-                  ["session/cancel", "Client to Agent", "Immediately aborts an in-flight turn and tears down active subprocesses cleanly."],
-                ].map(([method, dir, desc]) => (
+                  ["initialize", "ACP v1", "Negotiate protocol v1 and list supported capabilities."],
+                  ["session/new", "ACP v1", "Open a session bound to a Bot, cwd, and allowed #plugins."],
+                  ["session/prompt (chat.send)", "ACP v1", "Send a prompt; streams session/update chunks."],
+                  ["session/request_permission", "ACP v1", "Pause until Eigna Bots approves or denies a sensitive action."],
+                  ["session/cancel", "ACP v1", "Abort an active turn and stop child processes."],
+                  ["eigna/status (app.state)", "Inspect", "Read active org, route, models, devices, and cloud quota."],
+                  ["eigna/bots (bots.list)", "Inspect", "List top-level Bots, Sub-Bots, and vm_owner_bot_id."],
+                  ["bots.messages", "Inspect", "Read recent messages for a Bot or Group."],
+                  ["eigna/plugins · eigna/approvals", "Inspect", "List connected plugins or pending Needs you approvals."],
+                  ["eigna/factory", "Workflow", "Read a Bot's Factory graph (.eigna-factory.json) and gates."],
+                  ["eigna/canvas · requestChange", "Canvas", "Inspect artifacts or request a Canvas revision."],
+                  ["computer.screen", "Control", "Capture live local screen frame, cursor, and selection box."],
+                  ["computer.input", "Control", "Send click, move, drag_select, type, key, or scroll."],
+                  ["computer.control", "Control", "Enable, disable, or pause agent control immediately."],
+                ].map(([method, group, desc]) => (
                   <tr key={method}>
-                    <td className="px-4 py-3 font-mono font-medium text-ink">{method}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{dir}</td>
-                    <td className="px-4 py-3">{desc}</td>
+                    <td className="px-4 py-2 font-mono font-medium text-ink whitespace-nowrap">{method}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      <Badge variant={group === "Control" ? "sand" : group === "ACP v1" ? "ice" : "default"}>
+                        {group}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-2">{desc}</td>
                   </tr>
                 ))}
               </tbody>
@@ -269,32 +383,25 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
           </div>
         </section>
 
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Initializing a Scoped ACP Session</h2>
-          <CodeBlock
-            tabs={[
-              { id: "init", label: "initialize", language: "json", code: ACP_INITIALIZE_JSON },
-              { id: "new", label: "session/new", language: "json", code: ACP_SESSION_NEW_JSON },
-            ]}
-          />
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Permission Prompts &amp; Fail-Closed Execution</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              ["1. Workspace Containment Check", "Requested file paths are canonicalized and verified against the session cwd. Path traversal outside the active workspace fails closed."],
-              ["2. Forbidden-Action Policy", "Operations prohibited by organization policy (credential exfiltration, unapproved shell sinks, or restricted directories) are blocked automatically."],
-              ["3. Interactive Approval", "Approved categories present an inspectable diff or command summary in Eigna Bots with single-use allow, session allow, or deny options."],
-              ["4. Local Audit Record", "Every granted or denied permission decision is logged locally with timestamp, session ID, and target scope."],
-            ].map(([title, body]) => (
-              <div key={title} className="rounded-xl border border-hairline bg-surface p-4">
-                <h3 className="text-sm font-semibold text-ink">{title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        {/* Next links */}
+        <div className="flex flex-wrap gap-4 border-t border-hairline pt-4 text-xs">
+          <button
+            type="button"
+            onClick={() => onNavigate("/architecture/plugins-mcp")}
+            className="inline-flex items-center gap-1.5 text-ice-700 hover:underline dark:text-ice-300 cursor-pointer"
+          >
+            Next: Bots and MCP plugins
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate("/security/privacy-firewall")}
+            className="inline-flex items-center gap-1.5 text-ice-700 hover:underline dark:text-ice-300 cursor-pointer"
+          >
+            See Privacy firewall
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
     );
   }
@@ -303,82 +410,162 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
     return (
       <div className="space-y-8">
         <header className="space-y-3 border-b border-hairline pb-6">
-          <Badge variant="default">MCP Side-Port</Badge>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            External Plugins via MCP
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="mineral">Streamable HTTP MCP</Badge>
+            <Badge variant="ice">2025-06-18 and 2025-03-26</Badge>
+          </div>
+          <h1 className="text-3xl font-light tracking-tight text-ink sm:text-4xl">
+            Bots and MCP plugins
           </h1>
-          <p className="max-w-3xl text-base leading-relaxed text-ink-secondary">
-            Eigna connects your workspace and <strong className="font-semibold text-ink">Bots</strong> to external
-            enterprise tools through <strong className="font-semibold text-ink">plugins</strong> (<code className="font-mono text-sm text-ink">#plugins</code>)
-            delivered over the Model Context Protocol (MCP) on an isolated side-port with zero vault key exposure.
+          <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+            Connect external tools to your Bots, or call your Eigna models from any MCP-compatible IDE or agent.
           </p>
         </header>
 
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Canonical Plugin Addressing</h2>
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            Each registered plugin uses a strict lowercase <code className="font-mono text-ink">eigna://plugin/&lt;plugin-slug&gt;</code> URI
-            (for example <code className="font-mono text-xs text-ink">eigna://plugin/issue-tracker</code> or{" "}
-            <code className="font-mono text-xs text-ink">eigna://plugin/enterprise-docs</code>). URI canonicalization rejects
-            path traversal (<code className="font-mono text-xs text-ink">..</code>), uppercase ambiguity, query smuggling, and non-ASCII segments before dispatch.
-          </p>
+        {/* Two clear tracks */}
+        <section className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-[4px] border border-hairline bg-surface p-4">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-medium text-ink">A. Add plugins to your Bots</h2>
+              <Badge variant="mineral">Inside Eigna Bots</Badge>
+            </div>
+            <p className="text-xs leading-relaxed text-ink-secondary">
+              Open <strong className="font-medium text-ink">Settings &rarr; Plugins</strong> to connect 1-click OAuth,
+              QR channels, 1Password <code className="font-mono text-ink">op://</code>, or any custom MCP URL.
+            </p>
+          </div>
+          <div className="rounded-[4px] border border-hairline bg-surface p-4">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-medium text-ink">B. Call Eigna from your IDE or agent</h2>
+              <Badge variant="ice">POST /mcp</Badge>
+            </div>
+            <p className="text-xs leading-relaxed text-ink-secondary">
+              Point any MCP client at <code className="font-mono text-ink">https://api.eigna.ai/mcp</code> with your
+              Bearer key or <code className="font-mono text-ink">X-Eigna-PQ-Auth</code> to call{" "}
+              <code className="font-mono text-ink">list_models</code> and <code className="font-mono text-ink">chat</code>.
+            </p>
+          </div>
         </section>
 
+        {/* Track A: Plugin routes */}
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Isolation Guarantees</h2>
-          <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
-            <table className="w-full min-w-[520px] border-collapse text-left text-xs">
-              <thead className="border-b border-hairline bg-surface-subtle text-[11px] uppercase tracking-wider text-ink-muted">
+          <h2 className="text-lg font-normal tracking-tight text-ink">Plugin connection types</h2>
+          <div className="overflow-x-auto rounded-[4px] border border-hairline bg-surface">
+            <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+              <thead className="border-b border-hairline bg-surface-subtle text-xs text-ink-muted">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Security Property</th>
-                  <th className="px-4 py-3 font-semibold">Guarantee</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Route</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Plugins</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">Write safety</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline text-ink-secondary">
                 <tr>
-                  <td className="px-4 py-3 font-medium text-ink">Vault key exposure</td>
-                  <td className="px-4 py-3">Zero. Plugins never see eigna_pq1_... private keys or WebAuthn Passkey sessions.</td>
+                  <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">1-click OAuth</td>
+                  <td className="px-4 py-2.5">Google Workspace (Gmail, Calendar, Drive, Sheets, Docs, Slides), GitHub, Slack, Linear, Stripe</td>
+                  <td className="px-4 py-2.5">Writes pause in Needs you</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-ink">Raw vault record access</td>
-                  <td className="px-4 py-3">Zero. Encrypted /v1/vault/records ciphertext cannot be read or decrypted by plugins.</td>
+                  <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">1Password Touch ID</td>
+                  <td className="px-4 py-2.5">1Password Desktop app (Connect Server under Advanced)</td>
+                  <td className="px-4 py-2.5">op:// refs only; 0 raw secrets</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-ink">Cross-workspace bleed</td>
-                  <td className="px-4 py-3">Blocked. Each plugin session is bound to one organization and workspace scope.</td>
+                  <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">QR channels</td>
+                  <td className="px-4 py-2.5">Telegram, Personal WhatsApp, Signal</td>
+                  <td className="px-4 py-2.5">QR links only; scans on prompt</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-ink">Unapproved tool calls</td>
-                  <td className="px-4 py-3">Fail closed. Unknown tool names or out-of-scope parameters are rejected before dispatch.</td>
+                  <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">Custom MCP HTTP</td>
+                  <td className="px-4 py-2.5">Any Streamable HTTP 2025-03-26 server (plus Figma, Blender, X, Zernio, Higgsfield, Edel)</td>
+                  <td className="px-4 py-2.5">destructiveHint: true pauses</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </section>
 
+        {/* Track A: 3-step Custom MCP */}
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Declaring a Scoped Plugin Tool Call</h2>
-          <CodeBlock title="POST https://api.eigna.ai/mcp" language="json" code={MCP_TOOLS_CALL_JSON} />
+          <h2 className="text-lg font-normal tracking-tight text-ink">Add a custom MCP server</h2>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              ["01", "Register the URL", "Go to Settings -> Plugins -> Add custom MCP. Set a slug, HTTPS URL, and Bearer token or op:// ref."],
+              ["02", "Discover tools", "Eigna Bots calls initialize and tools/list, then binds the plugin to eigna://plugin/SLUG."],
+              ["03", "Gate writes", "Mark mutating tools with annotations.destructiveHint: true so they pause in Needs you."],
+            ].map(([step, title, body]) => (
+              <div key={step} className="rounded-[4px] border border-hairline bg-surface p-4">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-[3px] border border-hairline-strong bg-canvas font-mono text-[11px] text-ink">
+                    {step}
+                  </span>
+                  <h3 className="text-sm font-medium text-ink">{title}</h3>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-ink-secondary">{body}</p>
+              </div>
+            ))}
+          </div>
+          <CodeBlock title="Example tools/list response with destructiveHint" language="json" code={MCP_CUSTOM_TOOL_JSON} />
+        </section>
+
+        {/* Track B: Call Eigna's hosted MCP server */}
+        <section className="space-y-3">
+          <h2 className="text-lg font-normal tracking-tight text-ink">
+            Call Eigna&rsquo;s hosted MCP server (<code className="font-mono text-base">POST /mcp</code>)
+          </h2>
           <p className="text-xs leading-relaxed text-ink-secondary">
-            See also the live generated{" "}
-            <button
-              type="button"
-              onClick={() => onNavigate("/api-reference/op/call-mcp")}
-              className="font-mono text-ice-700 hover:underline dark:text-ice-300 cursor-pointer"
-            >
-              POST /mcp
-            </button>{" "}
-            and{" "}
-            <button
-              type="button"
-              onClick={() => onNavigate("/api-reference/op/list-plugins")}
-              className="font-mono text-ice-700 hover:underline dark:text-ice-300 cursor-pointer"
-            >
-              GET /v1/plugins
-            </button>{" "}
-            contracts in the REST API reference.
+            Stateless Streamable HTTP (<code className="font-mono text-ink">2025-06-18</code> /{" "}
+            <code className="font-mono text-ink">2025-03-26</code>) with{" "}
+            <code className="font-mono text-ink">Cache-Control: no-store</code>. Exposes{" "}
+            <code className="font-mono text-ink">list_models</code> (<code className="font-mono text-ink">McpListModels</code>)
+            and <code className="font-mono text-ink">chat</code> (<code className="font-mono text-ink">McpChat</code>).
+          </p>
+          <CodeBlock
+            tabs={[
+              { id: "config", label: "MCP client config", language: "json", code: MCP_CLIENT_CONFIG_JSON },
+              { id: "curl", label: "Call list_models and chat (cURL)", language: "bash", code: MCP_GATEWAY_CALL_CURL },
+            ]}
+          />
+          <p className="text-xs text-ink-muted">
+            Replace <code className="font-mono text-ink">EIGNA_API_KEY</code>,{" "}
+            <code className="font-mono text-ink">ORG_ID</code>, and{" "}
+            <code className="font-mono text-ink">MODEL_SLUG</code> with values from{" "}
+            <code className="font-mono text-ink">list_models</code>.
           </p>
         </section>
+
+        {/* Security rules strip */}
+        <section className="grid gap-3 sm:grid-cols-3">
+          {[
+            ["Zero vault key access", "Plugins never read eigna_pq1 keys, Passkeys, or encrypted /v1/vault/records."],
+            ["Strict URI scoping", "Lowercase eigna://plugin/SLUG rejects .., query smuggling, and non-ASCII."],
+            ["Fail-closed tools", "Unknown tool names or bad args return JSON-RPC -32602 with zero side effects."],
+          ].map(([title, desc]) => (
+            <div key={title} className="rounded-[4px] border border-hairline bg-surface p-3.5">
+              <h3 className="text-xs font-medium text-ink">{title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{desc}</p>
+            </div>
+          ))}
+        </section>
+
+        <div className="flex flex-wrap gap-4 border-t border-hairline pt-4 text-xs">
+          <button
+            type="button"
+            onClick={() => onNavigate("/api-reference/op/call-mcp")}
+            className="inline-flex items-center gap-1.5 font-mono text-ice-700 hover:underline dark:text-ice-300 cursor-pointer"
+          >
+            POST /mcp OpenAPI spec
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate("/api-reference/op/list-plugin-oauth-providers")}
+            className="inline-flex items-center gap-1.5 font-mono text-ice-700 hover:underline dark:text-ice-300 cursor-pointer"
+          >
+            GET /v1/plugins/oauth/providers
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
     );
   }
@@ -388,74 +575,89 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
     <div className="space-y-9">
       <header className="space-y-4 border-b border-hairline pb-7">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="emerald">eigna-v1 Post-Quantum</Badge>
-          <Badge variant="default">{restReference.stats.operationCount} REST Operations</Badge>
-          <Badge variant="default">{realtimeReference.stats.channelCount} Realtime Channels</Badge>
-          <Badge variant="default">{protoReference.stats.protoFileCount} Protobuf Schemas</Badge>
+          <Badge variant="mineral">eigna-v1 Post-Quantum</Badge>
+          <Badge variant="default">{restReference.stats.operationCount} REST operations</Badge>
+          <Badge variant="default">{realtimeReference.stats.channelCount} Realtime channels</Badge>
+          <Badge variant="default">{protoReference.stats.protoFileCount} Protobuf schemas</Badge>
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        <h1 className="text-3xl font-light tracking-tight text-ink sm:text-4xl">
           AI of your own, Bots of your own.
         </h1>
-        <p className="max-w-3xl text-base leading-relaxed text-ink-secondary">
-          Eigna delivers sovereign private models and autonomous <strong className="font-semibold text-ink">Bots</strong>{" "}
-          built exclusively for your organization, operated through <strong className="font-semibold text-ink">Eigna Bots</strong>{" "}
-          with end-to-end hybrid post-quantum encryption and client-held cryptographic custody.
+        <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+          Build private own-weight models and run autonomous Bots with ACP, MCP plugins, and a Protobuf-verified API.
         </p>
-        <div className="flex flex-wrap gap-2.5 pt-1">
+        <div className="flex flex-wrap gap-2 pt-1">
           <button
             type="button"
             onClick={() => onNavigate("/getting-started")}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90 cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-normal text-canvas transition-opacity hover:opacity-90 cursor-pointer"
           >
-            <span>Getting Started</span>
+            <span>Getting started</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
+            onClick={() => onNavigate("/architecture/acp")}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-surface px-4 text-sm font-normal text-ink transition-colors hover:border-hairline-strong cursor-pointer"
+          >
+            <span>Bots ACP</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate("/architecture/plugins-mcp")}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-surface px-4 text-sm font-normal text-ink transition-colors hover:border-hairline-strong cursor-pointer"
+          >
+            <span>MCP plugins</span>
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate("/api-reference")}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hairline bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-hairline-strong cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-surface px-4 text-sm font-normal text-ink transition-colors hover:border-hairline-strong cursor-pointer"
           >
-            <span>Explore REST API</span>
+            <span>REST API</span>
           </button>
           <button
             type="button"
-            onClick={() => onNavigate("/websockets")}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hairline bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-hairline-strong cursor-pointer"
+            onClick={() => onNavigate("/sdks")}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-surface px-4 text-sm font-normal text-ink transition-colors hover:border-hairline-strong cursor-pointer"
           >
-            <span>WebSockets (/v1/ws)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate("/protobuf")}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hairline bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-hairline-strong cursor-pointer"
-          >
-            <span>Protobuf Contracts</span>
+            <span>SDKs</span>
           </button>
         </div>
       </header>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold tracking-tight text-ink">Platform &amp; Onboarding Guides</h2>
-        <div className="grid gap-3.5 sm:grid-cols-2">
+      <section className="space-y-3">
+        <h2 className="text-lg font-normal tracking-tight text-ink">Start here</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             {
-              title: "Getting Started & Invites",
-              desc: "Accept an organization invite, sign in with SSO on app.eigna.ai, install Eigna Bots Desktop and Mobile, switch workspaces, and start with the immutable Orchestrator Bot.",
+              title: "Getting started",
+              desc: "Set up app.eigna.ai, install Eigna Bots, and enable Founder, Student, or Factory templates.",
               href: "/getting-started",
             },
             {
-              title: "Specialist Models & Eigna Base",
-              desc: "Always-on Eigna Base routes naturally across digital pathology, radiology, legal, coding, voice, and video specialists while preserving measurements verbatim.",
+              title: "Bots and ACP",
+              desc: "Connect over acp.sock or port 17945 for Bots, Factory graphs, and screen control.",
+              href: "/architecture/acp",
+            },
+            {
+              title: "Bots and MCP plugins",
+              desc: "Attach OAuth apps, QR channels, 1Password, or custom MCP servers; call POST /mcp.",
+              href: "/architecture/plugins-mcp",
+            },
+            {
+              title: "Models, Voice and Notes",
+              desc: "Eigna Base routing, Live Voice, and bot-free Meeting Notes (/v1/meetings/notes).",
               href: "/architecture/specialist-models",
             },
             {
-              title: "Cloud Bots & Encrypted Sync",
-              desc: "One isolated Linux microVM per Cloud Bot with interactive browser, terminal, and /workspace, automatic cleanup on delete, and zero-knowledge Desktop/Mobile sync.",
+              title: "Cloud Bots and Control",
+              desc: "1 VM per top-level Bot, 0 per Group, live desktop screen control, and Mobile sync.",
               href: "/architecture/cloud-bots",
             },
             {
-              title: "Safety Ablation & Flat-Bill Plans",
-              desc: "Mandatory weight-space safety ablation (CBRN permanently ablated), Flat-Bill EUR plans at €0.00/token on Eigna models, and dedicated single-tenant GPUs.",
+              title: "Plans and Safety",
+              desc: "Free Local vs Pro (€50/mo) and Enterprise (€0.00/token), dedicated GPUs, and safety ablation.",
               href: "/architecture/plans",
             },
           ].map((item) => (
@@ -463,9 +665,9 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
               key={item.href}
               type="button"
               onClick={() => onNavigate(item.href)}
-              className="group flex flex-col items-start gap-1.5 rounded-2xl border border-hairline bg-surface p-5 text-left transition-colors hover:border-hairline-strong cursor-pointer"
+              className="group flex flex-col items-start gap-1.5 rounded-[4px] border border-hairline bg-surface p-4 text-left transition-colors hover:border-hairline-strong cursor-pointer"
             >
-              <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+              <h3 className="flex items-center gap-1.5 text-sm font-medium text-ink">
                 <span>{item.title}</span>
                 <ArrowRight className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
               </h3>
@@ -476,41 +678,35 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
       </section>
 
       <section className="space-y-3">
-        <p className="text-sm leading-relaxed text-ink-secondary">
-          From the outside, Eigna exposes three clean, auditable external boundaries: your private{" "}
-          <code className="font-mono text-ink">eigna://</code> Model Engine,{" "}
-          <strong className="text-ink">Eigna Bots</strong> as trusted ACP client authority, and isolated external{" "}
-          <code className="font-mono text-ink">#plugins</code> over MCP. Click any mode below to inspect live wire traffic.
-        </p>
         <FigureArchitecture />
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold tracking-tight text-ink">Core External Guarantees</h2>
-        <div className="grid gap-3.5 sm:grid-cols-2">
+      <section className="space-y-3">
+        <h2 className="text-lg font-normal tracking-tight text-ink">Security and API foundations</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
           {[
             {
               icon: ShieldCheck,
-              title: "Hybrid Post-Quantum Transport",
-              desc: "Every eigna:// session and API call pairs classical and NIST-standardized post-quantum primitives (X25519 + ML-KEM-1024, Ed25519 + ML-DSA-87, HKDF-SHA-384, AES-256-GCM).",
+              title: "Hybrid post-quantum (eigna://)",
+              desc: "X25519 + ML-KEM-1024, Ed25519 + ML-DSA-87, HKDF-SHA-384, and AES-256-GCM.",
               href: "/security/post-quantum",
             },
             {
               icon: KeyRound,
-              title: "Zero-Knowledge Client Vaults",
-              desc: "Self-custody encryption keeps private keys on client devices behind mandatory WebAuthn Passkey verification. Remote storage holds sealed ciphertext plates only.",
+              title: "Zero-knowledge client vaults",
+              desc: "Keys stay on your device behind Passkey verification; remote storage holds ciphertext only.",
               href: "/security/zero-knowledge-vault",
             },
             {
               icon: Filter,
-              title: "External Harness Privacy Firewall",
-              desc: "Outbound prompts leaving for external harnesses pass through deterministic [EIGNA_..._N] redaction masks and fail-closed forbidden-action blocking.",
+              title: "Privacy firewall",
+              desc: "Masks secrets to [EIGNA_..._N] before turns leave eigna:// for external local apps.",
               href: "/security/privacy-firewall",
             },
             {
               icon: Terminal,
-              title: "Protobuf-Compiled Gateway API",
-              desc: `Call api.eigna.ai across ${restReference.stats.operationCount} REST operations and ${realtimeReference.stats.channelCount} WebSocket channels with Bearer or replay-safe X-Eigna-PQ-Auth headers.`,
+              title: "Protobuf-verified gateway API",
+              desc: `${restReference.stats.operationCount} REST ops, Meeting Notes CRUD, and ${realtimeReference.stats.channelCount} WebSocket channels on api.eigna.ai.`,
               href: "/api-reference",
             },
           ].map((card) => {
@@ -520,13 +716,13 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
                 key={card.title}
                 type="button"
                 onClick={() => onNavigate(card.href)}
-                className="group flex flex-col items-start gap-2.5 rounded-2xl border border-hairline bg-surface p-5 text-left transition-colors hover:border-hairline-strong cursor-pointer"
+                className="group flex items-start gap-3 rounded-[4px] border border-hairline bg-surface p-4 text-left transition-colors hover:border-hairline-strong cursor-pointer"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-hairline bg-surface-subtle text-ink">
-                  <Icon className="h-4.5 w-4.5" />
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-hairline bg-canvas text-ink">
+                  <Icon className="h-4 w-4" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+                  <h3 className="flex items-center gap-1.5 text-sm font-medium text-ink">
                     <span>{card.title}</span>
                     <ArrowRight className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
                   </h3>
@@ -535,48 +731,6 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
               </button>
             );
           })}
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold tracking-tight text-ink">External Trust Boundary at a Glance</h2>
-        <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
-          <table className="w-full min-w-[580px] border-collapse text-left text-xs">
-            <thead className="border-b border-hairline bg-surface-subtle text-[11px] uppercase tracking-wider text-ink-muted">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Layer</th>
-                <th className="px-4 py-3 font-semibold">Protocol</th>
-                <th className="px-4 py-3 font-semibold">Authority</th>
-                <th className="px-4 py-3 font-semibold">Custody Property</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline text-ink-secondary">
-              <tr>
-                <td className="px-4 py-3 font-medium text-ink">Private Model Engine</td>
-                <td className="px-4 py-3 font-mono text-ink">eigna:// (eigna-v1)</td>
-                <td className="px-4 py-3">Organization Gateway</td>
-                <td className="px-4 py-3">Sealed private runtime; encrypted payloads end to end</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium text-ink">Bots &amp; Harnesses</td>
-                <td className="px-4 py-3 font-mono text-ink">ACP (JSON-RPC 2.0)</td>
-                <td className="px-4 py-3">Eigna Bots Client</td>
-                <td className="px-4 py-3">Client governs sessions, file access, and permission prompts</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium text-ink">External #plugins</td>
-                <td className="px-4 py-3 font-mono text-ink">MCP Side-Port</td>
-                <td className="px-4 py-3">Workspace Policy</td>
-                <td className="px-4 py-3">Strictly scoped tool surface; zero access to vault keys</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium text-ink">Client Storage</td>
-                <td className="px-4 py-3 font-mono text-ink">Zero-Knowledge Vault</td>
-                <td className="px-4 py-3">Device Passkey</td>
-                <td className="px-4 py-3">Client encrypts and decrypts locally; server stores ciphertext only</td>
-              </tr>
-            </tbody>
-          </table>
         </div>
       </section>
     </div>

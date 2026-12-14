@@ -29,7 +29,7 @@ function SidebarContent({
     <div className="space-y-6 py-5">
       {groups.map((group) => (
         <div key={group.title}>
-          <div className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+          <div className="mb-2 px-2.5 text-xs font-medium text-ink-muted">
             {group.title}
           </div>
           <ul className="space-y-0.5">
@@ -46,10 +46,10 @@ function SidebarContent({
                       onNavigate(item.href);
                     }}
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors",
+                      "flex items-center justify-between gap-2 rounded-[3px] border px-2.5 py-1.5 text-[13px] transition-colors",
                       isActive
-                        ? "bg-surface-elevated font-medium text-ink ring-1 ring-hairline-strong"
-                        : "text-ink-secondary hover:bg-surface-subtle hover:text-ink",
+                        ? "border-hairline-strong bg-surface font-medium text-ink"
+                        : "border-transparent text-ink-secondary hover:bg-surface hover:text-ink",
                     )}
                   >
                     <span className={cn("min-w-0 truncate", item.mono && "font-mono text-[12px]")}>
@@ -98,11 +98,11 @@ export function Sidebar({
             type="button"
             aria-label="Close navigation menu"
             onClick={onCloseMobile}
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-graphite/70 backdrop-blur-xs"
           />
-          <div className="relative z-10 flex h-full w-[min(86vw,320px)] flex-col border-r border-hairline bg-canvas shadow-2xl">
+          <div className="relative z-10 flex h-full w-[min(86vw,320px)] flex-col border-r border-hairline-strong bg-canvas">
             <div className="flex h-14 items-center justify-between border-b border-hairline px-4">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+              <span className="text-xs font-medium text-ink-secondary">
                 Navigation
               </span>
               <Button
@@ -126,8 +126,8 @@ export function Sidebar({
               />
             </div>
             <div className="flex items-center justify-between border-t border-hairline px-4 py-3 text-xs text-ink-secondary">
-              <a href="https://eigna.ai" target="_blank" rel="noreferrer" className="hover:text-ink">
-                eigna.ai
+              <a href="https://bots.eigna.ai" target="_blank" rel="noreferrer" className="hover:text-ink">
+                bots.eigna.ai
               </a>
               <a href="https://github.com/EignaLabs" target="_blank" rel="noreferrer" className="hover:text-ink">
                 GitHub

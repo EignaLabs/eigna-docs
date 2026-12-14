@@ -91,12 +91,12 @@ test("WebSocket realtime reference covers 100% of /v1/ws channels and EventEnvel
   }
 });
 
-test("Protobuf reference covers all 11 .proto files, downloads, and SHA-256 digests", () => {
+test("Protobuf reference covers all 17 .proto files, downloads, and SHA-256 digests", () => {
   const manifest = JSON.parse(readFileSync(join(CONTRACTS_DIR, "manifest.json"), "utf8"));
   const generated = JSON.parse(readFileSync(join(GENERATED_DIR, "proto-reference.json"), "utf8"));
 
   const expectedProtos = Object.keys(manifest.files).filter((k) => k.endsWith(".proto")).sort();
-  assert.equal(expectedProtos.length, 11);
+  assert.ok(expectedProtos.length >= 17, `Expected at least 17 .proto files, got ${expectedProtos.length}`);
   assert.equal(generated.stats.protoFileCount, expectedProtos.length);
   assert.equal(generated.files.length, expectedProtos.length);
   assert.equal(generated.downloads.length, Object.keys(manifest.files).length + 1);

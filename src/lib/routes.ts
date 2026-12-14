@@ -8,8 +8,8 @@ export interface TopTabSpec {
 }
 
 export const TOP_TABS: TopTabSpec[] = [
-  { id: "architecture", label: "Architecture", href: "/" },
-  { id: "security", label: "Security & Protocol", href: "/security/post-quantum" },
+  { id: "architecture", label: "Bots & Platform", href: "/" },
+  { id: "security", label: "Security", href: "/security/post-quantum" },
   { id: "rest", label: "REST API", href: "/api-reference" },
   { id: "websockets", label: "WebSockets", href: "/websockets" },
   { id: "protobuf", label: "Protobuf", href: "/protobuf" },
@@ -51,23 +51,23 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
         title: "Overview",
         items: [
           { label: "Introduction", href: "/" },
-          { label: "Getting Started", href: "/getting-started" },
-          { label: "System Architecture", href: "/architecture/overview" },
+          { label: "Getting started", href: "/getting-started" },
+          { label: "System architecture", href: "/architecture/overview" },
         ],
       },
       {
-        title: "Platform & Models",
+        title: "Bots ACP and MCP",
         items: [
-          { label: "Specialist Models & Eigna Base", href: "/architecture/specialist-models" },
-          { label: "Cloud Bots & Device Sync", href: "/architecture/cloud-bots" },
-          { label: "Plans & Dedicated Compute", href: "/architecture/plans" },
+          { label: "Bots and ACP", href: "/architecture/acp" },
+          { label: "Bots and MCP plugins", href: "/architecture/plugins-mcp" },
         ],
       },
       {
-        title: "Agent Protocol & Extensions",
+        title: "Platform and models",
         items: [
-          { label: "ACP Client Authority", href: "/architecture/acp" },
-          { label: "External Plugins via MCP", href: "/architecture/plugins-mcp" },
+          { label: "Specialist models and Voice", href: "/architecture/specialist-models" },
+          { label: "Cloud Bots and Local Control", href: "/architecture/cloud-bots" },
+          { label: "Plans and dedicated compute", href: "/architecture/plans" },
         ],
       },
     ];
@@ -76,12 +76,12 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
   if (tab === "security") {
     return [
       {
-        title: "Cryptography & Custody",
+        title: "Cryptography and custody",
         items: [
-          { label: "Post-Quantum (eigna://)", href: "/security/post-quantum" },
-          { label: "Zero-Knowledge Vaults", href: "/security/zero-knowledge-vault" },
-          { label: "Privacy Firewall", href: "/security/privacy-firewall" },
-          { label: "Weight-Space Safety Ablation", href: "/security/safety-ablation" },
+          { label: "Post-quantum (eigna://)", href: "/security/post-quantum" },
+          { label: "Zero-knowledge vaults", href: "/security/zero-knowledge-vault" },
+          { label: "Privacy firewall", href: "/security/privacy-firewall" },
+          { label: "Weight-space safety ablation", href: "/security/safety-ablation" },
         ],
       },
     ];
@@ -90,9 +90,9 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
   if (tab === "rest") {
     const groups: SidebarGroup[] = [
       {
-        title: "Gateway Reference",
+        title: "Gateway reference",
         items: [
-          { label: "All Endpoints", href: "/api-reference", badge: String(restReference.stats.operationCount) },
+          { label: "All endpoints", href: "/api-reference", badge: String(restReference.stats.operationCount) },
         ],
       },
     ];
@@ -115,13 +115,13 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
     const ctrl = realtimeReference.channels.filter((c) => c.group === "Session Control");
     return [
       {
-        title: "Realtime Protocol",
+        title: "Realtime protocol",
         items: [
-          { label: "WebSocket Overview (/v1/ws)", href: "/websockets" },
+          { label: "WebSocket overview (/v1/ws)", href: "/websockets" },
         ],
       },
       {
-        title: "Organization Events",
+        title: "Organization events",
         items: orgEvents.map((c) => ({
           label: c.eventType,
           href: `/websockets/${c.id}`,
@@ -130,7 +130,7 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
         })),
       },
       {
-        title: "Session Control",
+        title: "Session control",
         items: ctrl.map((c) => ({
           label: c.eventType,
           href: `/websockets/${c.id}`,
@@ -144,13 +144,13 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
   if (tab === "protobuf") {
     return [
       {
-        title: "Contracts & Tooling",
+        title: "Contracts and tooling",
         items: [
-          { label: "Contract Downloads & buf / buffa", href: "/protobuf" },
+          { label: "Downloads and buf / buffa", href: "/protobuf" },
         ],
       },
       {
-        title: "eigna.v1 Protobuf Files",
+        title: "eigna.v1 Protobuf files",
         items: protoReference.files.map((f) => ({
           label: f.name,
           href: `/protobuf/${f.id}`,
@@ -165,7 +165,7 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
     {
       title: "Official SDKs",
       items: [
-        { label: "SDK Quickstarts", href: "/sdks" },
+        { label: "SDK quickstarts", href: "/sdks" },
         { label: "Rust (buffa 0.9.2)", href: "/sdks#rust" },
         { label: "TypeScript (@eigna/sdk)", href: "/sdks#typescript" },
         { label: "Python (eigna-sdk)", href: "/sdks#python" },
@@ -182,70 +182,70 @@ export function getSearchIndex(): SearchItem[] {
     {
       id: "page-intro",
       title: "Introduction",
-      subtitle: "Sovereign private models, Bots, and client-held post-quantum custody",
+      subtitle: "Private models, Eigna Bots, ACP, MCP plugins, and client-held post-quantum custody",
       category: "Page",
       path: "/",
-      keywords: "introduction architecture overview eigna bots private models",
+      keywords: "introduction architecture overview eigna bots private models acp mcp api",
     },
     {
       id: "page-getting-started",
-      title: "Getting Started & Invites",
-      subtitle: "Accepting invites, SSO on app.eigna.ai, Eigna Bots Desktop/Mobile, workspaces, Orchestrator Bot",
+      title: "Getting started",
+      subtitle: "Sign in on app.eigna.ai, install Eigna Bots Desktop/Mobile, templates, Factory, and Orchestrator Bot",
       category: "Page",
       path: "/getting-started",
-      keywords: "getting started quickstart invite sso onboarding app.eigna.ai bots.eigna.ai workspace orchestrator bot",
+      keywords: "getting started quickstart invite sso onboarding app.eigna.ai bots.eigna.ai workspace orchestrator bot templates founder student factory",
+    },
+    {
+      id: "page-acp",
+      title: "Bots and ACP (Agent Client Protocol)",
+      subtitle: "ACP Client Authority, local acp.sock and port 17945 server, Mobile Remote Computer, eigna/factory, computer.screen",
+      category: "Page",
+      path: "/architecture/acp",
+      keywords: "acp agent client protocol initialize session prompt permission gate acp.sock 17945 tailscale eigna/bots eigna/factory computer.screen computer.input computer.control sub-bots",
+    },
+    {
+      id: "page-mcp",
+      title: "Bots and MCP plugins",
+      subtitle: "1-click OAuth plugins, QR channels, 1Password Touch ID, custom Streamable HTTP MCP servers, and POST /mcp",
+      category: "Page",
+      path: "/architecture/plugins-mcp",
+      keywords: "mcp plugins side-port tools list tools call custom mcp streamable http 2025-03-26 2025-06-18 oauth 1password telegram whatsapp signal needs you approval",
     },
     {
       id: "page-specialists",
-      title: "Specialist Models & Eigna Base Router",
-      subtitle: "Always-on Eigna Base, digital pathology, radiology, legal, coding, voice, video, X-Eigna-Direct-Specialist",
+      title: "Specialist models, Voice and Meeting Notes",
+      subtitle: "Always-on Eigna Base router, Live Duplex Voice, Bot-free Meeting Notes (/v1/meetings/notes), X-Eigna-Direct-Specialist",
       category: "Page",
       path: "/architecture/specialist-models",
-      keywords: "eigna base router specialist pathology histopathology radiology legal coding voice video direct specialist header clinical decision support",
+      keywords: "eigna base router specialist pathology histopathology radiology legal coding voice duplex meeting notes /v1/meetings/notes direct specialist header",
     },
     {
       id: "page-cloud-bots",
-      title: "Cloud Bots & Encrypted Cross-Device Sync",
-      subtitle: "Isolated Linux microVMs per Bot, auto-cleanup, local-only cyber enforcement, Desktop/Mobile sync",
+      title: "Cloud Bots, Local Control and Sync",
+      subtitle: "Strict 1 VM per top-level Bot, 0 per Group, 0 extra per Sub-Bot, Local Computer screen control, Desktop/Mobile sync",
       category: "Page",
       path: "/architecture/cloud-bots",
-      keywords: "cloud bots microvm linux browser terminal workspace auto cleanup offensive cybersecurity local only encrypted sync desktop mobile",
+      keywords: "cloud bots microvm vm ownership sub-bots local computer screen cursor control remote computer mobile tailscale encrypted sync desktop",
     },
     {
       id: "page-plans",
-      title: "Plans, Dedicated Compute & Model Ownership",
-      subtitle: "Flat-Bill EUR subscriptions (€0.00/token), dedicated single-tenant GPUs, Unlimited weight downloads",
+      title: "Plans and dedicated compute",
+      subtitle: "Free Local vs Pro (€50/mo) and Enterprise S/M/L/XL, €0.00/token on Eigna models, approved 3-day trials, billing",
       category: "Page",
       path: "/architecture/plans",
-      keywords: "plans pricing flat bill eur free local pro enterprise dedicated gpu single tenant unlimited weight downloads",
+      keywords: "plans pricing flat bill eur free local pro enterprise dedicated gpu single tenant unlimited weight downloads trial stripe billing",
     },
     {
       id: "page-arch",
-      title: "System Architecture Overview",
+      title: "System architecture overview",
       subtitle: "Three isolated protocol rails: eigna://, ACP, and MCP #plugins",
       category: "Page",
       path: "/architecture/overview",
       keywords: "architecture three layer commutator boundary isolation matrix",
     },
     {
-      id: "page-acp",
-      title: "ACP Client Authority",
-      subtitle: "How Eigna Bots governs Bots and external coding harnesses over JSON-RPC 2.0",
-      category: "Page",
-      path: "/architecture/acp",
-      keywords: "acp agent client protocol initialize session prompt permission gate",
-    },
-    {
-      id: "page-mcp",
-      title: "External Plugins via MCP",
-      subtitle: "Scoped #plugins on an isolated MCP side-port with zero vault key exposure",
-      category: "Page",
-      path: "/architecture/plugins-mcp",
-      keywords: "mcp plugins side-port tools call scoping",
-    },
-    {
       id: "page-pq",
-      title: "Post-Quantum Protocol (eigna://)",
+      title: "Post-quantum protocol (eigna://)",
       subtitle: "X25519 + ML-KEM-1024, Ed25519 + ML-DSA-87, eigna_pq1 keys, and X-Eigna-PQ-Auth",
       category: "Page",
       path: "/security/post-quantum",
@@ -253,7 +253,7 @@ export function getSearchIndex(): SearchItem[] {
     },
     {
       id: "page-vault",
-      title: "Zero-Knowledge Client Vaults",
+      title: "Zero-knowledge client vaults",
       subtitle: "Self-custody encryption with mandatory WebAuthn Passkey reveal",
       category: "Page",
       path: "/security/zero-knowledge-vault",
@@ -261,7 +261,7 @@ export function getSearchIndex(): SearchItem[] {
     },
     {
       id: "page-firewall",
-      title: "External Harness Privacy Firewall",
+      title: "External harness privacy firewall",
       subtitle: "Deterministic [EIGNA_..._N] context masking and fail-closed blocking",
       category: "Page",
       path: "/security/privacy-firewall",
@@ -269,7 +269,7 @@ export function getSearchIndex(): SearchItem[] {
     },
     {
       id: "page-safety-ablation",
-      title: "Weight-Space Safety Ablation",
+      title: "Weight-space safety ablation",
       subtitle: "Mandatory default weight-space ablation, permanent CBRN removal, verified restricted domains",
       category: "Page",
       path: "/security/safety-ablation",
@@ -277,15 +277,15 @@ export function getSearchIndex(): SearchItem[] {
     },
     {
       id: "page-rest",
-      title: "REST API Reference",
-      subtitle: `${restReference.stats.operationCount} operations across ${restReference.stats.pathCount} paths on api.eigna.ai`,
+      title: "REST API reference",
+      subtitle: `${restReference.stats.operationCount} OpenAPI operations plus Meeting Notes CRUD on api.eigna.ai`,
       category: "Page",
       path: "/api-reference",
-      keywords: "rest api openapi endpoints swagger reference",
+      keywords: "rest api openapi endpoints reference billing cloud-vms bots routines plugins oauth meetings notes",
     },
     {
       id: "page-ws",
-      title: "WebSockets (/v1/ws) & Realtime Streams",
+      title: "WebSockets (/v1/ws) and realtime streams",
       subtitle: `${realtimeReference.stats.channelCount} channels over wss://api.eigna.ai/v1/ws`,
       category: "Page",
       path: "/websockets",
@@ -293,7 +293,7 @@ export function getSearchIndex(): SearchItem[] {
     },
     {
       id: "page-proto",
-      title: "Protobuf Contracts & buf / buffa Guide",
+      title: "Protobuf contracts and buf / buffa guide",
       subtitle: `${protoReference.stats.protoFileCount} .proto schemas and eigna-v1.binpb downloads`,
       category: "Page",
       path: "/protobuf",
@@ -302,10 +302,10 @@ export function getSearchIndex(): SearchItem[] {
     {
       id: "page-sdks",
       title: "Official SDKs (Rust, TypeScript, Python)",
-      subtitle: "Quickstarts for EignaLabs/eigna-sdks across REST, WebSockets, and PQ auth",
+      subtitle: "Quickstarts for EignaLabs/eigna-sdks across REST, Meeting Notes, WebSockets, and PQ auth",
       category: "Page",
       path: "/sdks",
-      keywords: "sdk rust buffa typescript python client install quickstart",
+      keywords: "sdk rust buffa typescript python client install quickstart meeting notes",
     },
   ];
 
