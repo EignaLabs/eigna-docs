@@ -1,31 +1,22 @@
 <!doctype html>
-<html lang="en" class="dark" data-theme="dark">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
-    <title>Eigna Docs · Bots, ACP, MCP, Security and API Reference</title>
-    <meta
-      name="description"
-      content="Developer documentation for Eigna private models, Eigna Bots, ACP, MCP plugins, post-quantum eigna:// transport, Zero-Knowledge Vaults, REST API, WebSockets, Protobuf contracts, and SDKs."
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--theme-->
+    <title>Eigna Docs: AI of your own, Bots of your own</title>
+    <meta name="description" content="The documentation of Eigna: private models, Eigna Bots, ACP, MCP plugins, security, REST API, WebSockets, Protobuf contracts and SDKs." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://docs.eigna.ai/" />
+    <!--head-->
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0e10" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem("eigna-docs-theme");
-          var theme = stored === "light" || stored === "dark" ? stored : "dark";
-          var root = document.documentElement;
-          root.classList.toggle("dark", theme === "dark");
-          root.setAttribute("data-theme", theme);
-          var cs = document.querySelector('meta[name="color-scheme"]');
-          if (cs) cs.setAttribute("content", theme);
-        } catch (_e) {}
-      })();
-    </script>
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
   </head>
-  <body class="bg-canvas text-ink antialiased selection:bg-ice-300/25 selection:text-ink">
+  <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/entry-client.tsx"></script>
   </body>
 </html>

@@ -1,171 +1,205 @@
-import { CornerDownLeft, Search, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { getSearchIndex } from "@/lib/routes";
+import { type KeyboardEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useAssistant } from "@/components/assistant/context";
+import { Spark } from "@/components/assistant/Spark";
+import { Arrow, Icon } from "@/components/icons/Icon";
+import { Method } from "@/components/ui/Method";
+import { SlidingThumb } from "@/components/ui/SlidingThumb";
+import { useRoute } from "@/lib/router";
+import { TOP_TABS } from "@/lib/routes";
+import { type DocSection, isQuestion, loadSections, search, START_HITS, termsOf } from "@/lib/search";
+import type { TopTabId } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Badge, methodBadgeVariant } from "@/components/ui/badge";
 
-interface SearchPaletteProps {
-  open: boolean;
-  onClose: () => void;
-  onNavigate: (href: string) => void;
+const CLOSING_MS = 220;
+
+/** The words that were looked for, in ink; the rest of the line stays quiet. */
+function Marked({ text, terms }: { text: string; terms: string[] }) {
+  if (!terms.length) return text;
+  const escaped = terms.filter((t) => t.length > 1).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!escaped.length) return text;
+  return text.split(new RegExp(`(${escaped.join("|")})`, "gi")).map((part, i) =>
+    i % 2 ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: a part is its place
+      <mark key={i} className="bg-transparent font-[450] text-ink">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  );
 }
 
-export function SearchPalette({ open, onClose, onNavigate }: SearchPaletteProps) {
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const pressedOutsideRef = useRef(false);
+export function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLUListElement>(null);
+  const { navigate } = useRoute();
+  const assistant = useAssistant();
+  const [sections, setSections] = useState<DocSection[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(0);
-
-  const index = useMemo(() => getSearchIndex(), []);
-
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return index.slice(0, 14);
-    const tokens = q.split(/\s+/).filter(Boolean);
-    return index
-      .filter((item) => {
-        const hay = `${item.title} ${item.subtitle} ${item.keywords}`.toLowerCase();
-        return tokens.every((t) => hay.includes(t));
-      })
-      .slice(0, 24);
-  }, [index, query]);
+  const [tab, setTab] = useState<TopTabId | "all">("all");
+  const [at, setAt] = useState(0);
+  const [closing, setClosing] = useState(false);
+  const looked = useDeferredValue(query.trim());
 
   useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
+    const el = dialog.current;
+    if (!el) return;
     if (open) {
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-      window.requestAnimationFrame(() => inputRef.current?.focus());
-    } else if (dialog.open) {
-      dialog.close();
+      setClosing(false);
+      setFailed(false);
+      if (!el.open) el.showModal();
+      input.current?.focus();
+      input.current?.select();
+      loadSections().then(setSections, () => setFailed(true));
+      return;
     }
+    if (!el.open) return;
+    setClosing(true);
+    const timer = window.setTimeout(() => {
+      setClosing(false);
+      el.close();
+      setQuery("");
+      setTab("all");
+    }, CLOSING_MS);
+    return () => window.clearTimeout(timer);
   }, [open]);
 
-  const pick = (href: string) => {
-    setQuery("");
+  const terms = useMemo(() => termsOf(looked, isQuestion(looked)), [looked]);
+  const rows = useMemo(() => {
+    if (!looked) return START_HITS.map((h) => ({ ...h, kind: "page" as const, method: undefined as string | undefined, group: "" }));
+    const asked = { kind: "ask" as const, href: "", icon: "ask" as const, name: looked, text: "", method: undefined, group: "" };
+    const question = isQuestion(looked);
+    const hits = sections ? search(sections, looked, { tab, natural: question, limit: question ? 7 : 14 }) : [];
+    const found = (hits.length || !sections ? hits : search(sections, looked, { tab, natural: true, limit: 6 })).map((h) => ({
+      kind: "page" as const,
+      href: h.section.path,
+      icon: h.icon,
+      name: h.name,
+      text: h.text,
+      method: h.method,
+      group: TOP_TABS.find((t) => t.id === h.tab)?.label ?? "",
+    }));
+    return question ? [asked, ...found] : [...found, asked];
+  }, [looked, sections, tab]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new search starts at its first row
+  useEffect(() => setAt(0), [looked, tab]);
+  useEffect(() => {
+    results.current?.querySelector(`[data-row="${at}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [at]);
+
+  const pick = (row: (typeof rows)[number] | undefined) => {
+    if (!row) return;
     onClose();
-    onNavigate(href);
+    if (row.kind === "ask") assistant.open(row.name);
+    else navigate(row.href);
   };
 
-  const isPointerOutside = (clientX: number, clientY: number) => {
-    const dialog = dialogRef.current;
-    if (!dialog) return false;
-    const rect = dialog.getBoundingClientRect();
-    return clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom;
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      setAt((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length);
+    } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      pick(rows[at]);
+    }
   };
 
   return (
     <dialog
-      ref={dialogRef}
-      aria-labelledby="search-palette-title"
-      onClose={() => {
-        if (open) onClose();
+      ref={dialog}
+      aria-label="Search the docs"
+      className="search"
+      data-closing={closing ? "" : undefined}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
       }}
       onPointerDown={(e) => {
-        pressedOutsideRef.current = isPointerOutside(e.clientX, e.clientY);
+        if (e.target === dialog.current) onClose();
       }}
-      onPointerUp={(e) => {
-        if (pressedOutsideRef.current && isPointerOutside(e.clientX, e.clientY)) {
-          onClose();
-        }
-        pressedOutsideRef.current = false;
-      }}
-      className="m-auto mt-[10vh] w-[min(640px,calc(100vw-24px))] rounded-[4px] border border-hairline-strong bg-canvas p-0 text-ink"
     >
-      <h1 id="search-palette-title" className="sr-only">
-        Search Eigna documentation
-      </h1>
-      <div className="flex items-center gap-2.5 border-b border-hairline px-4 py-3">
-        <Search className="h-4 w-4 shrink-0 text-ink-muted" />
-        <input
-          ref={inputRef}
-          type="text"
-          role="searchbox"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") {
-              e.preventDefault();
-              setSelectedIndex((prev) => (results.length === 0 ? 0 : (prev + 1) % results.length));
-            } else if (e.key === "ArrowUp") {
-              e.preventDefault();
-              setSelectedIndex((prev) =>
-                results.length === 0 ? 0 : (prev - 1 + results.length) % results.length,
-              );
-            } else if (e.key === "Enter" && results[selectedIndex]) {
-              e.preventDefault();
-              pick(results[selectedIndex].path);
-            }
-          }}
-          placeholder="Search endpoints, WebSocket channels, Protobuf messages, or docs..."
-          aria-label="Search documentation"
-          className="w-full bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
-        />
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close search"
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink cursor-pointer"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
+      <div className="search-box">
+        <span className="search-light" aria-hidden="true" />
+        <div className="flex h-[72px] items-center gap-4 border-b border-line pr-4 pl-6 text-soft">
+          <Icon name="search" size={21} />
+          <input
+            ref={input}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder="Search, or ask a question"
+            aria-label="Search the docs"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="search-results"
+            aria-activedescendant={rows[at] ? `search-row-${at}` : undefined}
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            className="min-w-0 flex-1 border-0 bg-transparent text-[20px] font-light tracking-[-0.012em] text-ink outline-none placeholder:text-faint"
+          />
+          <button type="button" onClick={onClose} aria-label="Close the search" className="icon-btn">
+            <Icon name="close" size={19} />
+          </button>
+        </div>
 
-      <div className="doc-scroll max-h-[60vh] overflow-y-auto p-2">
-        {results.length === 0 ? (
-          <div className="px-4 py-10 text-center text-sm text-ink-muted">
-            No matching documentation pages, REST endpoints, or Protobuf symbols for &ldquo;{query}&rdquo;.
+        {looked ? (
+          <div className="scroll-none relative mx-3 mt-3 flex overflow-x-auto" role="group" aria-label="Where to search">
+            <SlidingThumb watch={`${tab}${open}`} />
+            {[{ id: "all" as const, label: "Everything" }, ...TOP_TABS].map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={tab === id}
+                data-on={tab === id ? "" : undefined}
+                onClick={() => {
+                  setTab(id);
+                  input.current?.focus();
+                }}
+                className={cn("relative h-8 shrink-0 rounded-[10px] border-0 bg-transparent px-3 text-[13.5px] whitespace-nowrap transition-colors duration-200", tab === id ? "text-ink" : "text-faint hover:text-ink")}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-        ) : (
-          <ul className="space-y-0.5">
-            {results.map((item, idx) => {
-              const active = idx === selectedIndex;
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onMouseEnter={() => setSelectedIndex(idx)}
-                    onClick={() => pick(item.path)}
-                    className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-[3px] border px-3 py-2.5 text-left transition-colors cursor-pointer",
-                      active ? "border-hairline-strong bg-surface" : "border-transparent hover:bg-surface",
-                    )}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        {item.badge ? (
-                          <Badge variant={methodBadgeVariant(item.badge)} className="px-1.5 py-0 text-[10px]">
-                            {item.badge}
-                          </Badge>
-                        ) : null}
-                        <span className="truncate font-mono text-[13px] font-medium text-ink">
-                          {item.title}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate text-xs text-ink-secondary">{item.subtitle}</p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span className="hidden text-[11px] text-ink-muted sm:inline">{item.category}</span>
-                      {active ? <CornerDownLeft className="h-3.5 w-3.5 text-ink-muted" /> : null}
-                    </div>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+        ) : null}
 
-      <div className="flex items-center justify-between border-t border-hairline px-4 py-2 text-[11px] text-ink-muted">
-        <span>↑↓ to navigate · ↵ to jump</span>
-        <span>Esc to close</span>
+        <ul ref={results} id="search-results" role="listbox" aria-label="Results" className="scroll-thin m-0 max-h-[min(56dvh,520px)] list-none overflow-y-auto overscroll-contain p-2">
+          {looked && !sections && !failed ? <li className="px-4 py-5 text-[15px] text-faint">Opening the index</li> : null}
+          {looked && (failed || (sections && rows.length === 1)) ? (
+            <li className="px-4 pt-5 pb-3 text-[15px] text-soft">{failed ? "The index could not be loaded. Check your connection and try again." : `Nothing found for “${looked}”. The assistant may know more.`}</li>
+          ) : null}
+          {rows.map((row, i) => (
+            <li key={`${row.kind}${row.href}${row.name}`} id={`search-row-${i}`} role="option" aria-selected={i === at} data-row={i} className="search-item" style={{ ["--i" as string]: Math.min(i, 9) }}>
+              {/* biome-ignore lint/a11y/useKeyWithClickEvents: the field above moves through the rows and opens them */}
+              <div onClick={() => pick(row)} onPointerMove={() => setAt(i)} className={cn("group flex min-h-[60px] cursor-pointer items-center gap-4 rounded-[14px] px-4 py-2.5 transition-colors duration-200", i === at && "bg-fill-2")}>
+                <span className={cn("grid w-5 place-items-center transition-colors duration-200", i === at ? "text-ink" : "text-faint")}>{row.kind === "ask" ? <Spark className="h-5" /> : <Icon name={row.icon} size={20} />}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline gap-2.5 text-[16px] leading-snug tracking-[-0.006em]">
+                    {row.method ? <Method name={row.method} /> : null}
+                    <span className="truncate text-ink">{row.kind === "ask" ? <>Ask the assistant: “{row.name}”</> : row.name}</span>
+                  </span>
+                  {row.text ? (
+                    <span className="mt-0.5 block truncate text-[13.5px] text-faint">
+                      <Marked text={row.text} terms={terms} />
+                    </span>
+                  ) : null}
+                </span>
+                {row.group ? <span className="text-[12.5px] whitespace-nowrap text-faint max-sm:hidden">{row.group}</span> : null}
+                <Arrow className={cn("text-ink transition-[opacity,translate] duration-400 ease-out", i === at ? "opacity-100" : "-translate-x-1 opacity-0")} />
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-6 border-t border-line px-6 py-3.5 text-[12.5px] text-faint max-sm:hidden" aria-hidden="true">
+          <span>Arrow keys to move</span>
+          <span>Enter to open</span>
+          <span className="ml-auto">Esc to close</span>
+        </div>
       </div>
     </dialog>
   );

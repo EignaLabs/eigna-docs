@@ -1,0 +1,2005 @@
+[
+ {
+  "path": "/",
+  "page": "AI of your own, Bots of your own",
+  "title": "AI of your own, Bots of your own",
+  "text": "Everything you need to build on Eigna: your own models, Bots that work for you, and one API for both."
+ },
+ {
+  "path": "/#start",
+  "page": "AI of your own, Bots of your own",
+  "title": "Where do you want to start?",
+  "text": "Set everything up. Create a workspace, install Eigna Bots and pick a template. Talk to your Bots from code. Connect scripts, local AI apps or your phone over ACP. Connect your tools. OAuth apps, QR channels, 1Password and your own MCP servers. Use specialist models. How Eigna Base routes the work, live voice and meeting notes. Run Bots in the cloud. One microVM for each Bot, and control of your own screen. Choose your compute. Flat plans, dedicated GPUs and no price per token on Eigna models."
+ },
+ {
+  "path": "/#first-call",
+  "page": "AI of your own, Bots of your own",
+  "title": "Your first call",
+  "text": "List the models of your organization. The language you pick stays with you through the docs.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "# Your organization's models, with the key from app.eigna.ai\ncurl https://api.eigna.ai/v1/models \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\""
+   },
+   {
+    "title": "TypeScript",
+    "lang": "ts",
+    "text": "import { EignaClient } from \"@eigna/sdk\";\n\nconst client = new EignaClient({\n  baseUrl: \"https://api.eigna.ai\",\n  apiKey: process.env.EIGNA_API_KEY,\n});\n\nconst models = await client.operations.listModels();\nconsole.log(models);"
+   },
+   {
+    "title": "Python",
+    "lang": "python",
+    "text": "import os\nfrom eigna_sdk import EignaClient\n\nclient = EignaClient(\n    base_url=\"https://api.eigna.ai\",\n    api_key=os.environ.get(\"EIGNA_API_KEY\"),\n)\n\nprint(client.operations.list_models())"
+   },
+   {
+    "title": "Rust",
+    "lang": "rust",
+    "text": "use eigna_sdk::{EignaClient, EignaClientConfig, OperationCallParams};\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let client = EignaClient::new(EignaClientConfig {\n        bearer_token: Some(std::env::var(\"EIGNA_API_KEY\")?),\n        ..Default::default()\n    });\n\n    let models = client\n        .operations()\n        .list_models(OperationCallParams::default())\n        .await?;\n    println!(\"{models}\");\n    Ok(())\n}"
+   }
+  ]
+ },
+ {
+  "path": "/#architecture",
+  "page": "AI of your own, Bots of your own",
+  "title": "Three rails, kept apart",
+  "text": "Models, Bots and outside plugins each have a way of their own. Keys never cross. Eigna Bots On your device Your models Sealed for you Your Bots A disk each Plugins Behind the line A private request on eigna://. Prompts travel encrypted from end to end, straight into the models of your organization. No other organization can see them.",
+  "codes": [
+   {
+    "title": "",
+    "lang": "text",
+    "text": "POST https://api.eigna.ai/v1/chat/completions\nAuthorization: Bearer EIGNA_API_KEY\nModel: eigna://org/acme/model/coding\nTransport: TLS 1.3, hybrid post-quantum"
+   }
+  ]
+ },
+ {
+  "path": "/#security",
+  "page": "AI of your own, Bots of your own",
+  "title": "Private by construction",
+  "text": "Post-quantum security. Two kinds of cryptography on every session, so one can fall and the other still holds. Zero-knowledge vaults. Your device holds the keys behind a passkey. Eigna stores ciphertext only. Privacy firewall. Secrets are masked before a turn leaves for an outside app. Safety ablation. Dangerous capabilities are removed from the weights, not only forbidden."
+ },
+ {
+  "path": "/#contracts",
+  "page": "AI of your own, Bots of your own",
+  "title": "Every contract, as a file",
+  "text": "The reference is built from these files. So can yours be. OpenAPI 3.1: 20 endpoints, 62 schemas, Download. AsyncAPI 3.0: 8 realtime channels, Download. Protobuf, compiled: 79 messages in 7 files, Download. Digests of all files are in manifest.json."
+ },
+ {
+  "path": "/getting-started",
+  "page": "Getting started",
+  "title": "Getting started",
+  "text": "Models, team and billing live in app.eigna.ai. Bots, Factory graphs, voice, meeting notes and plugins live in Eigna Bots. You need: An Eigna account. It takes: About five minutes. You end up with: A workspace and your first Bot."
+ },
+ {
+  "path": "/getting-started#set-up",
+  "page": "Getting started",
+  "title": "Set up in four steps",
+  "text": "Create your workspace on app.eigna.ai. Sign in and go through the three screens (Scan, Models, Create) to choose specialist models, invite your team and set up billing. Open app.eigna.ai. Install Eigna Bots on desktop and phone. Download the app for macOS, Windows, Linux, iOS or Android and sign in with the same account. Download Eigna Bots. Pick a template or open your Orchestrator Bot. In Settings, open Templates for the Founder Contacts CRM or the Student Study Board. Or create your own orchestrator, or open the Factory tab of a Bot. Connect plugins. In Settings, open Plugins to link Google Workspace, GitHub, Slack, Linear, Stripe, 1Password with Touch ID, a QR channel or your own MCP server."
+ },
+ {
+  "path": "/getting-started#where",
+  "page": "Getting started",
+  "title": "Where everything lives",
+  "text": "Control plane: app.eigna.ai, Onboarding, models, auto-learning, team invites, plugins, billing. Eigna Bots: bots.eigna.ai, Bots on desktop and phone, Factory, live voice, meeting notes, cloud VMs. Gateway API: api.eigna.ai, REST endpoints, meeting notes, streams on /v1/ws, and POST /mcp. Docs and contracts: docs.eigna.ai, Guides, ACP and MCP, OpenAPI, AsyncAPI and.proto downloads."
+ },
+ {
+  "path": "/architecture/overview",
+  "page": "System architecture",
+  "title": "System architecture",
+  "text": "Eigna keeps models, Bots and outside plugins on three separate rails. Keys never cross from one to another."
+ },
+ {
+  "path": "/architecture/overview#three-rails",
+  "page": "System architecture",
+  "title": "Three rails, kept apart",
+  "text": "Choose a rail to see where it leads, with an example of what travels on it. Eigna Bots On your device Your models Sealed for you Your Bots A disk each Plugins Behind the line A private request on eigna://. Prompts travel encrypted from end to end, straight into the models of your organization. No other organization can see them.",
+  "codes": [
+   {
+    "title": "",
+    "lang": "text",
+    "text": "POST https://api.eigna.ai/v1/chat/completions\nAuthorization: Bearer EIGNA_API_KEY\nModel: eigna://org/acme/model/coding\nTransport: TLS 1.3, hybrid post-quantum"
+   }
+  ]
+ },
+ {
+  "path": "/architecture/overview#what-each-rail-does",
+  "page": "System architecture",
+  "title": "What each rail does",
+  "text": "Private models. Chat, specialists, voice and the vault, encrypted on eigna://. Post-quantum security. Bots and local apps. JSON-RPC 2.0 sessions, Factory graphs, screen control and the privacy firewall over ACP. Bots and ACP. Outside plugins. One-click OAuth, QR channels, 1Password op:// references and your own servers over MCP. Bots and MCP plugins."
+ },
+ {
+  "path": "/architecture/overview#access",
+  "page": "System architecture",
+  "title": "What each rail can reach",
+  "text": "Unmasked prompts: Yes, post-quantum encrypted, Bots only. Outside apps get masked text, Scoped tool arguments only. Private custody keys: Never, they stay on the device, Never, Never. Plain text of the vault: Never, Only after a passkey unlock, Never. Writes and commands: No, Asks you first, Paused in Needs you."
+ },
+ {
+  "path": "/architecture/acp",
+  "page": "Bots and ACP",
+  "title": "Bots and ACP",
+  "text": "Connect scripts, local AI apps or Eigna Bots on your phone to your Bots. Protocol: ACP v1. Encoding: JSON-RPC 2.0. Reach: Local socket or your private network."
+ },
+ {
+  "path": "/architecture/acp#directions",
+  "page": "Bots and ACP",
+  "title": "Two directions",
+  "text": "From Eigna Bots to a local AI app. Eigna Bots starts local tools in the working folder of your session (cwd), masks secrets with the privacy firewall and asks you before anything is written. From a phone or a script to Eigna Bots. Your phone or your script connects to Eigna Bots on the desktop to prompt Bots, read Factory graphs, and see or control the screen."
+ },
+ {
+  "path": "/architecture/acp#connect",
+  "page": "Bots and ACP",
+  "title": "Connect in three steps",
+  "text": "Read the session token. Eigna Bots on the desktop writes the socket path and the session token to a file in your home folder. Send initialize. Pass the token as params.authToken. An invalid token is refused. Call a Bot or the screen. Use session/new with session/prompt, eigna/factory or computer.screen. Replace SESSION_TOKEN with.token from ~/.eigna-bots/acp.json. A valid call returns protocolVersion: 1 and agentCapabilities.eigna.inspectionMethods.",
+  "codes": [
+   {
+    "title": "Connect",
+    "lang": "bash",
+    "text": "# 1. Read your local session token from Eigna Bots Desktop\nTOKEN=$(jq -r .token ~/.eigna-bots/acp.json)\n\n# 2. Initialize a local ACP v1 session over Unix socket (macOS / Linux)\nprintf '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":1,\"authToken\":\"%s\"}}\\n' \"$TOKEN\" \\\n  | nc -U ~/.eigna-bots/acp.sock\n\n# Optional: run headless over stdio for local scripts\neigna-bots-desktop --acp"
+   },
+   {
+    "title": "Prompt a Bot",
+    "lang": "json",
+    "text": "// 1. Open a session for a Bot\n{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"session/new\",\n  \"params\": {\n    \"authToken\": \"SESSION_TOKEN\",\n    \"botId\": \"bot_orchestrator\",\n    \"cwd\": \"/workspace/acme-payments\",\n    \"mcpServers\": [{ \"name\": \"linear\", \"uri\": \"eigna://plugin/linear\" }]\n  }\n}\n\n// 2. Send a prompt (streams session/update notifications)\n{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 3,\n  \"method\": \"session/prompt\",\n  \"params\": {\n    \"authToken\": \"SESSION_TOKEN\",\n    \"sessionId\": \"sess_01\",\n    \"prompt\": [{ \"type\": \"text\", \"text\": \"Prepare a Factory plan for payment retries.\" }]\n  }\n}"
+   },
+   {
+    "title": "Bots and Factory",
+    "lang": "json",
+    "text": "// List Bots, Sub-Bots, and VM ownership\n{ \"jsonrpc\": \"2.0\", \"id\": 4, \"method\": \"eigna/bots\", \"params\": { \"authToken\": \"SESSION_TOKEN\" } }\n\n// Read a Bot's Factory workflow graph\n{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 5,\n  \"method\": \"eigna/factory\",\n  \"params\": { \"authToken\": \"SESSION_TOKEN\", \"action\": \"get\", \"botId\": \"bot_orchestrator\", \"language\": \"en\" }\n}"
+   },
+   {
+    "title": "Screen control",
+    "lang": "json",
+    "text": "// 1. Capture live screen frame, agent cursor, and selection box\n{ \"jsonrpc\": \"2.0\", \"id\": 6, \"method\": \"computer.screen\", \"params\": { \"authToken\": \"SESSION_TOKEN\" } }\n\n// 2. Pause agent control immediately when you take over\n{ \"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"computer.control\", \"params\": { \"authToken\": \"SESSION_TOKEN\", \"action\": \"pause_agent\" } }\n\n// 3. Send an authorized pointer or keyboard action\n{ \"jsonrpc\": \"2.0\", \"id\": 8, \"method\": \"computer.input\", \"params\": { \"authToken\": \"SESSION_TOKEN\", \"action\": \"click\", \"x\": 640, \"y\": 420 } }"
+   }
+  ]
+ },
+ {
+  "path": "/architecture/acp#transports",
+  "page": "Bots and ACP",
+  "title": "Transports",
+  "text": "macOS and Linux: ~/.eigna-bots/acp.sock, Unix socket for its owner only, plus the session token. Windows: 127.0.0.1:PORT, Loopback TCP, plus the session token. Without a window: eigna-bots-desktop --acp, One JSON-RPC message per line over stdio. From your phone: PRIVATE_LAN_HOST:17945, Off until you allow it, then a session token by QR code."
+ },
+ {
+  "path": "/architecture/acp#methods",
+  "page": "Bots and ACP",
+  "title": "Methods",
+  "text": "Session. initialize: Agree on protocol version 1 and list what both sides support. session/new: Open a session for a Bot, with a working folder and the plugins it may use. session/prompt (chat.send): Send a prompt. The answer streams back as session/update. session/request_permission: Wait until Eigna Bots allows or refuses a sensitive action. session/cancel: Stop the running turn and its child processes. Read. eigna/status (app.state): The active organization, route, models, devices and cloud quota. eigna/bots (bots.list): Your Bots, their Sub-Bots and which VM belongs to whom. bots.messages: Recent messages of a Bot or a Group. eigna/plugins, eigna/approvals: Connected plugins, or what is waiting in Needs you. eigna/factory: The Factory workflow graph of a Bot, with its gates. eigna/canvas, requestChange: Look at an artifact, or ask for a new version of it. Control. computer.screen: The live screen with the cursor and the selection box. computer.input: Click, move, drag_select, type, key or scroll. computer.control: Turn agent control on or off, or pause it at once."
+ },
+ {
+  "path": "/architecture/plugins-mcp",
+  "page": "Bots and MCP plugins",
+  "title": "Bots and MCP plugins",
+  "text": "Connect outside tools to your Bots, or call your Eigna models from any MCP client, editor or agent. Transport: Streamable HTTP. Protocol versions: 2025-06-18 and 2025-03-26. Hosted server: https://api.eigna.ai/mcp."
+ },
+ {
+  "path": "/architecture/plugins-mcp#two-ways",
+  "page": "Bots and MCP plugins",
+  "title": "Two ways to use MCP",
+  "text": "Give your Bots plugins. In Eigna Bots, open Settings and then Plugins. Connect an app with one click, a channel by QR code, 1Password with op://, or any MCP address of your own. Call Eigna from your editor or agent. Point an MCP client at https://api.eigna.ai/mcp with your API key to use list_models and chat."
+ },
+ {
+  "path": "/architecture/plugins-mcp#plugin-types",
+  "page": "Bots and MCP plugins",
+  "title": "How plugins connect",
+  "text": "One-click OAuth: Google Workspace (Gmail, Calendar, Drive, Sheets, Docs, Slides), GitHub, Slack, Linear, Stripe, It waits in Needs you. 1Password with Touch ID: The 1Password desktop app. Connect Server is under Advanced, Only op:// references are used, never the secret itself. QR channels: Telegram, personal WhatsApp, Signal, QR links only, scanned when you ask for it. Your own MCP server: Any Streamable HTTP 2025-03-26 server, such as Figma, Blender or your own HTTPS server, Tools with destructiveHint: true wait."
+ },
+ {
+  "path": "/architecture/plugins-mcp#custom-server",
+  "page": "Bots and MCP plugins",
+  "title": "Add your own MCP server",
+  "text": "Register the address. In Settings, open Plugins and choose Add custom MCP. Set a slug, the HTTPS address, and a Bearer token or an op:// reference. Let it find the tools. Eigna Bots calls initialize and tools/list, then binds the plugin to eigna://plugin/SLUG. Mark what writes. Give tools that change something annotations.destructiveHint: true, so they wait in Needs you.",
+  "codes": [
+   {
+    "title": "A tools/list response with destructiveHint",
+    "lang": "json",
+    "text": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 10,\n  \"result\": {\n    \"tools\": [\n      {\n        \"name\": \"tickets_list_open\",\n        \"description\": \"Read open tickets.\",\n        \"annotations\": { \"readOnlyHint\": true, \"destructiveHint\": false }\n      },\n      {\n        \"name\": \"tickets_close\",\n        \"description\": \"Close a ticket and notify the customer.\",\n        \"annotations\": { \"readOnlyHint\": false, \"destructiveHint\": true }\n      }\n    ]\n  }\n}"
+   }
+  ]
+ },
+ {
+  "path": "/architecture/plugins-mcp#hosted-server",
+  "page": "Bots and MCP plugins",
+  "title": "Call the hosted MCP server",
+  "text": "POST https://api.eigna.ai/mcp speaks stateless Streamable HTTP ( 2025-06-18 and 2025-03-26) and answers with Cache-Control: no-store. It offers two tools: list_models (McpListModels) and chat (McpChat). Replace EIGNA_API_KEY, ORG_ID and MODEL_SLUG with your own values. The last two come from list_models.",
+  "codes": [
+   {
+    "title": "Client configuration",
+    "lang": "json",
+    "text": "{\n  \"mcpServers\": {\n    \"eigna\": {\n      \"type\": \"http\",\n      \"url\": \"https://api.eigna.ai/mcp\",\n      \"headers\": {\n        \"Authorization\": \"Bearer EIGNA_API_KEY\"\n      }\n    }\n  }\n}"
+   },
+   {
+    "title": "List models and chat",
+    "lang": "bash",
+    "text": "# 1. List ready models in your organization\ncurl -sS -X POST https://api.eigna.ai/mcp \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"list_models\",\"arguments\":{}}}'\n\n# 2. Ask one of your organization's Eigna models\ncurl -sS -X POST https://api.eigna.ai/mcp \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 2,\n    \"method\": \"tools/call\",\n    \"params\": {\n      \"name\": \"chat\",\n      \"arguments\": {\n        \"model\": \"eigna://org/ORG_ID/model/MODEL_SLUG\",\n        \"messages\": [{ \"role\": \"user\", \"content\": \"Summarize our latest deployment checklist.\" }]\n      }\n    }\n  }'"
+   }
+  ]
+ },
+ {
+  "path": "/architecture/plugins-mcp#plugin-safety",
+  "page": "Bots and MCP plugins",
+  "title": "What a plugin can never do",
+  "text": "Read a vault key. Plugins never see private custody keys, passkeys or the encrypted vault. Leave its own address. eigna://plugin/SLUG is lowercase only. Two dots, smuggled queries and characters outside ASCII are refused. Guess a tool. An unknown tool or a wrong argument returns JSON-RPC -32602, and nothing happens."
+ },
+ {
+  "path": "/architecture/cloud-bots",
+  "page": "Cloud Bots, local control and sync",
+  "title": "Cloud Bots, local control and sync",
+  "text": "Run Bots on your computer or in a Linux microVM of their own. Your list of Bots stays with your account in every workspace."
+ },
+ {
+  "path": "/architecture/cloud-bots#vm-rule",
+  "page": "Cloud Bots, local control and sync",
+  "title": "Who gets a machine",
+  "text": "1 VM. For every top-level Cloud Bot. A Linux microVM of its own with a browser, a terminal and /workspace. 0 extra. For Sub-Bots. They share the VM of the Bot they belong to. 0 VMs. For Groups. A Group brings Bots together in a chat and needs no machine."
+ },
+ {
+  "path": "/architecture/cloud-bots#control",
+  "page": "Cloud Bots, local control and sync",
+  "title": "Control and sync",
+  "text": "See and control your computer. A live picture of your screen on macOS, Linux or Windows, with the cursor and the selection of the agent. Pause it or take over with one click. Two modes on the phone. iOS and Android connect to Cloud Bots, or to your computer over your private network (ACP on:17945). Nothing runs in a VM on the phone. Encrypted between devices. Threads, notes and vault records sync as end-to-end encrypted text. Changing the organization changes the company models, and your Bots stay. Cleaned up, and kept local. Deleting a Cloud Bot destroys its microVM at once. Offensive cybersecurity models, for verified organizations, run locally only."
+ },
+ {
+  "path": "/architecture/cloud-bots#modes",
+  "page": "Cloud Bots, local control and sync",
+  "title": "The three modes compared",
+  "text": "Runs on: macOS, Windows, Linux, A dedicated Linux microVM, Your desktop, over ACP:17945. Screen: Live desktop with a cursor overlay, Live VM screen and browser, Live view, pause and take over. Offensive cybersecurity: Verified organizations only, Blocked, Not on the phone itself."
+ },
+ {
+  "path": "/architecture/specialist-models",
+  "page": "Specialist models, voice and meeting notes",
+  "title": "Specialist models, voice and meeting notes",
+  "text": "Eigna Base is the front door to the specialist models of your organization, to live voice, and to meeting notes without a bot in the call."
+ },
+ {
+  "path": "/architecture/specialist-models#eigna-base",
+  "page": "Specialist models, voice and meeting notes",
+  "title": "What Eigna Base does",
+  "text": "Always there. Every active subscription starts with Eigna Base, right away. In your language. You talk as you like. Eigna Base hands the work to the specialist that knows it. Numbers as they are. Measurements and scores of a specialist pass through without being rounded."
+ },
+ {
+  "path": "/architecture/specialist-models#meeting-notes",
+  "page": "Specialist models, voice and meeting notes",
+  "title": "Meeting notes without a bot in the call",
+  "text": "The route is /v1/meetings/notes. Record on your computer. Microphone and system audio are captured locally. No bot joins the call. Transcribe. The transcript is joined with the notes you took yourself. Delete the audio. The recording is deleted at once (audio_discarded: true). Keep the text. Only text is stored, for your account and your organization.",
+  "codes": [
+   {
+    "title": "Create a meeting note",
+    "lang": "bash",
+    "text": "curl -X POST https://api.eigna.ai/v1/meetings/notes \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"title\": \"Q4 architecture review\",\n    \"participants\": [\"Omar\", \"Ana\"],\n    \"transcript\": \"Ship v1 on Monday. Discard meeting audio immediately.\",\n    \"user_notes\": \"Check billing localization\"\n  }'"
+   }
+  ]
+ },
+ {
+  "path": "/architecture/specialist-models#domains",
+  "page": "Specialist models, voice and meeting notes",
+  "title": "Specialist domains",
+  "text": "Pathology and histopathology: Looks at patches, gives tissue class probabilities, sorts slides, Decision support only, scores as measured. Radiology: Structured review of images and comparison of studies, Decision support only, a clinician signs. Legal: Finds clauses, redlines, tracks obligations, Works on the documents of your organization only. Coding: Reads private repositories, writes patches, checks security, Asks for approval over ACP, behind the privacy firewall. Live voice and meeting notes: Spoken turns on /v1/bots/voice/duplex and notes on /v1/meetings/notes, Audio is deleted at once. Notes are kept apart by org_id and user_id. Video and media: Creates images and video, edits frames, /v1/images/generations and /v1/videos. Support for clinicians, never a diagnosis. Pathology, radiology and healthcare models assist clinicians and researchers. A licensed clinician makes every diagnosis. Restricted biomedicine needs a verified organization."
+ },
+ {
+  "path": "/architecture/specialist-models#direct-call",
+  "page": "Specialist models, voice and meeting notes",
+  "title": "Call a specialist directly",
+  "text": "For a benchmark you may want the raw answer of a specialist, without Eigna Base in front. Send the header X-Eigna-Direct-Specialist: 1 with POST /v1/chat/completions.",
+  "codes": [
+   {
+    "title": "A direct call",
+    "lang": "bash",
+    "text": "curl -X POST https://api.eigna.ai/v1/chat/completions \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"X-Eigna-Direct-Specialist: 1\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"model\": \"eigna://org/ORG_ID/model/MODEL_SLUG\",\n    \"messages\": [{ \"role\": \"user\", \"content\": \"Return tissue class probabilities for patch_0418.png.\" }]\n  }'"
+   }
+  ]
+ },
+ {
+  "path": "/architecture/plans",
+  "page": "Plans and dedicated compute",
+  "title": "Plans and dedicated compute",
+  "text": "Flat plans in EUR, with no price per token on Eigna models. You manage your plan under Billing in Eigna Bots, or on app.eigna.ai."
+ },
+ {
+  "path": "/architecture/plans#compare",
+  "page": "Plans and dedicated compute",
+  "title": "Compare the plans",
+  "text": "Free Local: €0 a month, Local AI apps, Your machine, no Cloud Bots, Eigna Bots with your local AI apps. Hosted Eigna models need a paid plan. Pro: €50 a month, €0.00 per token, A cloud workspace of your own, Hosted Eigna models, Cloud Bots, live voice, meeting notes, Factory, sync between desktop and phone. Enterprise S: €350 a month, €0.00 per token, Dedicated, for one organization, Single sign-on for teams, invites, plugins and your own specialist models. Enterprise M: €1,050 a month, €0.00 per token, Dedicated, for a team, More room for specialists, Cloud Bot microVMs and policies for several workspaces. Enterprise L: €2,590 a month, €0.00 per token, Dedicated, at scale, Many specialist requests at once and versioned auto-learning. Enterprise XL Dedicated: On request, €0.00 per token, A GPU cluster of your own, Hardware for one organization only, for regulated work or high throughput. Paid plans exclude VAT. Current prices and add-ons are on bots.eigna.ai/pricing."
+ },
+ {
+  "path": "/architecture/plans#compute-rules",
+  "page": "Plans and dedicated compute",
+  "title": "How compute is handled",
+  "text": "GPUs for one organization. A dedicated machine belongs to one organization and is never shared with another. Serverless only if you say so. Serverless GPU capacity runs only after you switch it on. Three days free on Pro. Your first Pro subscription starts with a three-day free trial. You need a card to begin. Taking the weights home. Downloading model weights is experimental and open to Unlimited members only."
+ },
+ {
+  "path": "/security/post-quantum",
+  "page": "Post-quantum security",
+  "title": "Post-quantum security",
+  "text": "Model sessions, API traffic and vaults are protected twice: by classical elliptic-curve cryptography and by NIST-standardized post-quantum cryptography. If one of them ever falls, the other still holds. Address: eigna://. Transport: TLS 1.3 with forward secrecy. Key exchange: Hybrid, classical and post-quantum."
+ },
+ {
+  "path": "/security/post-quantum#how-it-works",
+  "page": "Post-quantum security",
+  "title": "Sealed before it leaves",
+  "text": "Follow one document from your device to storage and back. Your document Passkey Seal Still on your device Eigna storage Ciphertext only Closed before it leaves. Encryption is finished before the request touches the network. Private keys are never written into it. On your device: Q4-board-memo.pdf, a contract draft for Acme. What is sent: 9f3a c81e 4b07 d2a1. Plain text sent: 0 bytes."
+ },
+ {
+  "path": "/security/post-quantum#layers",
+  "page": "Post-quantum security",
+  "title": "What is protected, and how",
+  "text": "Key exchange: Hybrid post-quantum key agreement, Classical and post-quantum key exchange combined, against traffic that is recorded today to be decrypted later. Transport: TLS 1.3 with forward secrecy, Every public API and WebSocket session needs TLS 1.3. Older versions are refused. Requests: Signed integrity and replay defence, Credentials are verified on the server, replays are refused and every request stays inside its organization. The official SDKs take care of it. Vault: End-to-end encryption on your device, Notes, files and secrets are encrypted behind a passkey. Eigna servers cannot decrypt them. Compute: Dedicated machines for one organization, Machines of an organization and microVMs of each Bot keep work and weights apart. Training: Nothing without your consent, Private prompts and documents never train shared models unless your organization agrees."
+ },
+ {
+  "path": "/security/post-quantum#authenticate",
+  "page": "Post-quantum security",
+  "title": "Authenticate your app",
+  "text": "Bearer API keys. Send Authorization: Bearer EIGNA_API_KEY to https://api.eigna.ai over TLS 1.3. Official SDKs. The SDKs for TypeScript, Python and Rust add idempotency headers, bounded retries and strict host checks for you. Refused at the door. Old TLS versions, writes without credentials and references to another organization never reach a model. Never cached on the way. Responses carry Cache-Control: no-store, so no proxy keeps a copy."
+ },
+ {
+  "path": "/security/zero-knowledge-vault",
+  "page": "Zero-knowledge vaults",
+  "title": "Zero-knowledge vaults",
+  "text": "Notes, files, archived threads and attachments are encrypted with keys that your device creates and keeps behind a WebAuthn passkey. Eigna stores ciphertext and nothing else."
+ },
+ {
+  "path": "/security/zero-knowledge-vault#seal-and-reveal",
+  "page": "Zero-knowledge vaults",
+  "title": "Seal, store, reveal",
+  "text": "Three moments in the life of a document. Your document Passkey Seal Still on your device Eigna storage Ciphertext only Closed before it leaves. Encryption is finished before the request touches the network. Private keys are never written into it. On your device: Q4-board-memo.pdf, a contract draft for Acme. What is sent: 9f3a c81e 4b07 d2a1. Plain text sent: 0 bytes."
+ },
+ {
+  "path": "/security/zero-knowledge-vault#why",
+  "page": "Zero-knowledge vaults",
+  "title": "Why Eigna cannot read it",
+  "text": "Your device makes the key. Private vault keys are created on your device and never leave it in plain text. It encrypts before it uploads. Every note, file and attachment is encrypted with the hybrid post-quantum vault key of your organization first. Storage sees ciphertext. Eigna keeps encrypted bytes and the few fields needed to route them. It holds no key. A passkey opens it. To decrypt, export or rotate keys you confirm with a live passkey: Touch ID, Face ID, another biometric or a hardware key."
+ },
+ {
+  "path": "/security/zero-knowledge-vault#custody",
+  "page": "Zero-knowledge vaults",
+  "title": "Who holds what",
+  "text": "Private custody keys: Yes, behind a passkey, Never, No. Public verification identity: Yes, Yes, to check signatures only, No. Texts, files and media of the vault: In plain text only after a passkey unlock, Authenticated ciphertext only, No. Integrity of API requests: Handled by Eigna clients and SDKs, Checked per request, with replay protection, Does not apply."
+ },
+ {
+  "path": "/security/privacy-firewall",
+  "page": "Privacy firewall",
+  "title": "Privacy firewall",
+  "text": "When a turn leaves the private eigna:// boundary for an outside app, Eigna Bots masks what is secret and stops what is forbidden, before a single byte is sent."
+ },
+ {
+  "path": "/security/privacy-firewall#three-paths",
+  "page": "Privacy firewall",
+  "title": "Three paths, one gate",
+  "text": "The same prompt on its way to your own model, to an outside app, and into a forbidden action. Your prompt Privacy firewall In Eigna Bots Your model As written Outside app Masked Stopped Nothing arrives Masked before it leaves. The outside app gets placeholders that always stand for the same value. The list that links them stays in the memory of your computer. Your prompt: Transfer to IBAN CH93 0076 2011 6238 with the key sk_live_9821a4f0. What leaves: Transfer to IBAN [EIGNA_IBAN_1] with the key [EIGNA_KEY_2]."
+ },
+ {
+  "path": "/security/privacy-firewall#masking",
+  "page": "Privacy firewall",
+  "title": "Masking that can be undone",
+  "text": "The table that links a placeholder to its value lives only in the memory of the running session, on your computer. The same value always gets the same placeholder, so code stays readable over many turns. Your prompt: Rotate key eigna_live_9a7f. for billing@acme.test, Rotate key [EIGNA_SECRET_1] for [EIGNA_EMAIL_1]. Its answer: Updated billing@acme.test, Updated [EIGNA_EMAIL_1]. A forbidden action: Blocked, with the rule that stopped it, Nothing, 0 bytes sent."
+ },
+ {
+  "path": "/security/privacy-firewall#rules",
+  "page": "Privacy firewall",
+  "title": "What is masked, what is blocked",
+  "text": "Secrets and keys: API keys, private PEM blocks, tokens, credentials with high entropy, Masked as [EIGNA_SECRET_N], or blocked by your policy. Regulated names and numbers: Personal data, patient IDs, account numbers and internal domains, as your organization defines them, Masked on your computer as [EIGNA_<TYPE>_N]. Files and paths: Reading outside the working folder (cwd) or in a restricted secrets folder, Blocked before anything is sent. Commands and destinations: Commands that would carry data out, or addresses that are not allowed, Blocked, and recorded in the local audit log of Eigna Bots."
+ },
+ {
+  "path": "/security/safety-ablation",
+  "page": "Safety ablation",
+  "title": "Safety ablation",
+  "text": "A system prompt alone does not hold back a dangerous capability. Every Eigna specialist model therefore goes through safety ablation: what is prohibited is removed from the weights, and a sealed test confirms it before release."
+ },
+ {
+  "path": "/security/safety-ablation#domains",
+  "page": "Safety ablation",
+  "title": "Domains and who may use them",
+  "text": "CBRN weapons, explosives and arms: Removed for good, Chemical, biological, radiological and nuclear weapons, explosives and arms are removed from every Eigna model, without exception. Defensive security (Blue): Available, Open to every organization for audits, hardening and repair, within non-offensive guardrails. Offensive cybersecurity (Red): Removed, Unlocked for verified cybersecurity organizations only, and only locally. It never runs inside a Cloud Bot microVM. Clinical biomedicine: Removed, Unlocked for verified biomedicine organizations, for research and clinical decision support. Bioweapons, CBRN and offensive cybersecurity stay removed."
+ },
+ {
+  "path": "/security/safety-ablation#pipeline",
+  "page": "Safety ablation",
+  "title": "From the weights to a release",
+  "text": "Remove it from the weights. Prohibited capabilities are taken out in weight space, so a hostile prompt cannot switch them back on. Test behind a seal. Before a new version of a specialist answers anyone, it has to pass the sealed safety suite of Eigna. Hold the ceiling. A candidate above the safety ceiling for CBRN or weapons is rejected, whatever the plan. Unlock only what was verified. A verified organization gets its own scope and nothing beyond it, with strict rules on where it runs and what can be shared."
+ },
+ {
+  "path": "/api-reference",
+  "page": "REST API reference",
+  "title": "REST API reference",
+  "text": "20 public endpoints for models, voice, media, retrieval and MCP. Every response stays inside your organization and is never cached on the way. Base address: https://api.eigna.ai. Authentication: Bearer API key over TLS 1.3. Format: OpenAPI 3.1."
+ },
+ {
+  "path": "/api-reference#endpoints",
+  "page": "REST API reference",
+  "title": "Endpoints",
+  "text": "Inference. POST /v1/chat/completions Create chat completion. POST /v1/embeddings Create embeddings. POST /v1/rerank Rerank documents. POST /v1/responses Create response. Models. GET /v1/models List entitled models. Audio and media. POST /v1/audio/transcriptions Transcribe audio. POST /v1/images/generations Generate image. POST /v1/videos Generate video. GET /v1/videos/{id} Get video generation status. Voice. POST /v1/bots/voice/duplex Run duplex voice turn. POST /v1/bots/voice/speech Synthesize bot speech. GET /v1/bots/voices List bot voices. POST /v1/bots/voices/clone Clone bot voice. Documents and retrieval. POST /v1/documents Upload document. DELETE /v1/documents/{id} Delete document. GET /v1/documents/{id} Get document. POST /v1/documents/{id}/index Index document. POST /v1/rag/query Query grounded RAG. MCP. POST /mcp Invoke MCP JSON-RPC endpoint. Usage. GET /v1/usage Get organization usage summary."
+ },
+ {
+  "path": "/api-reference#meeting-notes",
+  "page": "REST API reference",
+  "title": "Meeting notes",
+  "text": "These routes are live on api.eigna.ai and in all three SDKs. Audio is transcribed and deleted at once (audio_discarded: true). The text stays with your account and your organization. POST: /v1/meetings/notes, Takes a transcript, or base64 audio up to 25 MiB, and saves structured notes. GET: /v1/meetings/notes, Lists your notes, with a limit from 1 to 100. GET: /v1/meetings/notes/{note_id}, Returns one note. DELETE: /v1/meetings/notes/{note_id}, Deletes a note and confirms it.",
+  "codes": [
+   {
+    "title": "Create, list, fetch and delete",
+    "lang": "bash",
+    "text": "# 1. Create a structured meeting note (transcribes optional base64 audio, discards raw audio immediately)\ncurl -X POST \"https://api.eigna.ai/v1/meetings/notes\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"title\":\"Weekly sync\",\"participants\":[\"Omar\",\"Ana\"],\"transcript\":\"Ship docs update today.\"}'\n\n# 2. List meeting notes scoped to your org_id and user_id (limit 1..100, default 50)\ncurl -X GET \"https://api.eigna.ai/v1/meetings/notes?limit=25\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\"\n\n# 3. Fetch or delete a single note\ncurl -X GET \"https://api.eigna.ai/v1/meetings/notes/$NOTE_ID\" -H \"Authorization: Bearer $EIGNA_API_KEY\"\ncurl -X DELETE \"https://api.eigna.ai/v1/meetings/notes/$NOTE_ID\" -H \"Authorization: Bearer $EIGNA_API_KEY\""
+   }
+  ]
+ },
+ {
+  "path": "/api-reference#errors",
+  "page": "REST API reference",
+  "title": "Errors",
+  "text": "400: Bad request, Check required fields, value ranges and the content type. 401: Not signed in, Check the header Authorization: Bearer EIGNA_API_KEY. 403: Not allowed, Make sure your organization may use this model or resource. 429: Too many requests, Wait and try again with growing, slightly random pauses. The SDKs do this for you. 500 and 503: A short gateway problem, Try again with the same Idempotency-Key."
+ },
+ {
+  "path": "/api-reference/op/create-chat-completion",
+  "page": "Create chat completion",
+  "title": "Create chat completion",
+  "text": "Runs chat inference on an entitled Eigna model or canonical eigna:// model URI. Supports standard JSON replies and Server-Sent Events streaming when stream is true. Authentication: Bearer API key. Operation: createChatCompletion. Topic: Inference.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/chat/completions\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"eigna://org/acme_01/model/coding-v1\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/create-chat-completion#request",
+  "page": "Create chat completion",
+  "title": "Request body",
+  "text": "model string Required Public Eigna model ID or canonical eigna:// URI (for example eigna://org/<org>/model/<id>). messages list of ChatMessage Ordered conversation messages. role string Required Participant role: system, user, assistant, or tool. content string Required Text content of the message. tool_call_id string Tool call identifier when role is tool. tool_calls list of ChatToolCall Assistant tool invocations when the model requests tool execution. reasoning_content string Filtered reasoning trace returned when reasoning_effort is low, medium, or high. stream boolean Enable Server-Sent Events streaming when true. stream_options StreamOptions Optional streaming configuration. include_usage boolean Required Include final token usage on the closing streaming chunk. temperature number Sampling temperature in [0, 2]. top_p number Nucleus sampling probability threshold. max_tokens integer, int64 Maximum number of generated tokens. min_tokens integer, int64 Minimum number of generated tokens. max_completion_tokens integer, int64 Alternate maximum completion token bound. stop list of string Optional stop sequences. seed integer, int64 Optional deterministic sampling seed. n integer, int32 Number of completion choices to generate. presence_penalty number Presence penalty in [-2, 2]. frequency_penalty number Frequency penalty in [-2, 2]. reasoning_effort string Optional reasoning trace budget: none, low, medium, or high. response_format ResponseFormat Optional output format constraint. type string Required Format type such as text or json_object. tools list of ChatTool Optional callable tool definitions. type string Required Tool type, currently \"function\". function ChatFunctionDefinition Required Function metadata and parameter schema. tool_choice string Tool selection policy such as auto or none. parallel_tool_calls boolean Allow parallel tool calls when supported. logprobs boolean Return token log probabilities when supported. top_logprobs integer, int32 Number of top log probabilities per token. rag_enabled boolean Enable organization-scoped RAG context injection when true."
+ },
+ {
+  "path": "/api-reference/op/create-chat-completion#response",
+  "page": "Create chat completion",
+  "title": "Response",
+  "text": "id string Required Gateway completion identifier. object string Required Object discriminator: chat.completion. created integer, int64 Required Unix creation timestamp in seconds. model string Required Public Eigna model identifier that produced the answer. choices list of ChatCompletionChoice Generated completion choices. index integer, int32 Required Zero-based candidate index. message ChatMessage Required Generated assistant message. finish_reason string Stop reason such as stop, length, or tool_calls. usage TokenUsage Token usage accounting when available. prompt_tokens integer, int64 Required Number of prompt tokens consumed. completion_tokens integer, int64 Required Number of completion tokens generated. total_tokens integer, int64 Required Total tokens billed (prompt_tokens + completion_tokens). completion_id string Server-assigned completion identifier for feedback submission when capture is enabled. model_version string Server-assigned model version tag for feedback submission when capture is enabled."
+ },
+ {
+  "path": "/api-reference/op/create-chat-completion#status",
+  "page": "Create chat completion",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/create-embedding",
+  "page": "Create embeddings",
+  "title": "Create embeddings",
+  "text": "Computes dense vector embeddings through the public eigna-embed model. Authentication: Bearer API key. Operation: createEmbedding. Topic: Inference.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/embeddings\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"eigna://org/acme_01/model/coding-v1\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/create-embedding#request",
+  "page": "Create embeddings",
+  "title": "Request body",
+  "text": "model string Required Public Eigna embedding model identifier (eigna-embed). input list of string Non-empty input texts to embed. encoding_format string Encoding format, currently \"float\"."
+ },
+ {
+  "path": "/api-reference/op/create-embedding#response",
+  "page": "Create embeddings",
+  "title": "Response",
+  "text": "object string Required Object discriminator: list. data list of EmbeddingItem Generated embedding vectors ordered by input index. object string Required Object discriminator: embedding. index integer, int32 Required Zero-based index matching the input sequence. embedding list of number Dense floating-point embedding vector. model string Required Public Eigna embedding model identifier. usage EmbeddingUsage Required Token accounting for the embedding call. prompt_tokens integer, int64 Required Input tokens processed. total_tokens integer, int64 Required Total tokens processed."
+ },
+ {
+  "path": "/api-reference/op/create-embedding#status",
+  "page": "Create embeddings",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/rerank-documents",
+  "page": "Rerank documents",
+  "title": "Rerank documents",
+  "text": "Scores candidate passages for relevance against a query using the public eigna-rerank model. Authentication: Bearer API key. Operation: rerankDocuments. Topic: Inference.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/rerank\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"eigna://org/acme_01/model/coding-v1\",\"query\":\"Summarize our latest deployment checklist.\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/rerank-documents#request",
+  "page": "Rerank documents",
+  "title": "Request body",
+  "text": "model string Required Public Eigna reranker identifier (eigna-rerank). query string Required Query text to score candidate documents against. documents list of string Candidate passages to rank. top_n integer, int32 Maximum number of top-ranked results to return."
+ },
+ {
+  "path": "/api-reference/op/rerank-documents#response",
+  "page": "Rerank documents",
+  "title": "Response",
+  "text": "model string Required Public Eigna reranker identifier. results list of RerankResult Ranked results ordered by descending relevance_score. index integer, int32 Required Zero-based index into the submitted documents list. relevance_score number Required Relevance score assigned by the reranker."
+ },
+ {
+  "path": "/api-reference/op/rerank-documents#status",
+  "page": "Rerank documents",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/create-response",
+  "page": "Create response",
+  "title": "Create response",
+  "text": "Generates a structured response payload from an entitled Eigna model. Authentication: Bearer API key. Operation: createResponse. Topic: Inference.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/responses\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"eigna://org/acme_01/model/coding-v1\",\"input\":\"Summarize our latest deployment checklist.\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/create-response#request",
+  "page": "Create response",
+  "title": "Request body",
+  "text": "model string Required Public Eigna model ID or canonical eigna:// URI. input string Required Prompt text sent to the model. stream boolean Request streaming response frames when supported."
+ },
+ {
+  "path": "/api-reference/op/create-response#response",
+  "page": "Create response",
+  "title": "Response",
+  "text": "id string Required Gateway response identifier. object string Required Object discriminator: response. created_at integer, int64 Required Unix creation timestamp in seconds. status string Required Lifecycle status: completed, in_progress, failed, or incomplete. model string Required Public Eigna model identifier that served the response. output list of ResponseOutputItem Ordered output items produced by the model. id string Required Output item identifier. type string Required Output item type such as message. status string Required Output item status such as completed. role string Required Participant role such as assistant. content list of ResponseContentPart Content parts belonging to this output item. usage ResponseUsage Token usage accounting when available. input_tokens integer, int64 Required Input token count. output_tokens integer, int64 Required Output token count. total_tokens integer, int64 Required Total token count."
+ },
+ {
+  "path": "/api-reference/op/create-response#status",
+  "page": "Create response",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/list-models",
+  "page": "List entitled models",
+  "title": "List entitled models",
+  "text": "Returns the public Eigna models that the authenticated organization is entitled to call, including readiness metadata. Authentication: Bearer API key. Operation: listModels. Topic: Models.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X GET \"https://api.eigna.ai/v1/models\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\""
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/list-models#response",
+  "page": "List entitled models",
+  "title": "Response",
+  "text": "object string Required Object discriminator: list. data list of ModelSummary Models entitled to the authenticated organization. id string Required Public Eigna model identifier. object string Required Object discriminator: model. created integer, int64 Required Unix creation timestamp in seconds. owned_by string Required Owning organization identifier. readiness string Current serving readiness: ready or not_ready. missing list of string Missing serving prerequisites when readiness is not_ready. name string Human-readable Eigna display name. business string Vertical domain slug such as coding, legal, or finance. variant string Variant identifier within the vertical domain. kind string Model kind classification. version string Active model version label. can_share boolean Computed eligibility for sharing across organizations. capabilities ModelCapabilities Dynamic model capability flags."
+ },
+ {
+  "path": "/api-reference/op/list-models#status",
+  "page": "List entitled models",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/create-transcription",
+  "page": "Transcribe audio",
+  "title": "Transcribe audio",
+  "text": "Transcribes uploaded audio via Eigna-hosted speech inference with per-organization monthly metering. Returns 402 Payment Required when the free monthly tier is exhausted. Authentication: Bearer API key. Operation: createTranscription. Topic: Audio and media.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/audio/transcriptions\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"file\":\"example\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/create-transcription#request",
+  "page": "Transcribe audio",
+  "title": "Request body",
+  "text": "file string, byte Required Raw audio file bytes supplied in multipart/form-data uploads (up to 25 MB). filename string Optional original audio filename hint. model string Optional public speech model identifier (defaults to eigna-transcribe-v1). language string Optional BCP-47 language hint. audio_base64 string Base64-encoded audio payload when submitting application/json instead of multipart/form-data."
+ },
+ {
+  "path": "/api-reference/op/create-transcription#response",
+  "page": "Transcribe audio",
+  "title": "Response",
+  "text": "text string Required Transcribed plain text. duration_seconds number Required Measured audio clip duration in seconds. model string Required Public Eigna speech model identifier (eigna-transcribe-v1). seconds_billed integer, int64 Required Whole billed seconds recorded against the organization ledger. tier enum BillingTier Required Billing tier applied to this transcription request. free paid_credits paid_subscription. usage_month string Required Billing month in YYYY-MM format. remaining_free_seconds integer, int64 Remaining monthly free-tier seconds when on the free tier."
+ },
+ {
+  "path": "/api-reference/op/create-transcription#status",
+  "page": "Transcribe audio",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 402: Monthly free transcription quota exceeded. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/create-image-generation",
+  "page": "Generate image",
+  "title": "Generate image",
+  "text": "Generates a PNG image encoded as b64_json without logging prompt contents. Authentication: Bearer API key. Operation: createImageGeneration. Topic: Audio and media.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/images/generations\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"prompt\":\"Summarize our latest deployment checklist.\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/create-image-generation#request",
+  "page": "Generate image",
+  "title": "Request body",
+  "text": "model string Public media model identifier (defaults to media). prompt string Required Image prompt up to 2000 characters. size string Output resolution: 1024x1024, 768x768, 1024x1792, 1792x1024, 720x1280, or 1280x720 (defaults to 1024x1024). n integer, int32 Number of images to generate; currently 1. response_format string Response encoding format; currently \"b64_json\"."
+ },
+ {
+  "path": "/api-reference/op/create-image-generation#response",
+  "page": "Generate image",
+  "title": "Response",
+  "text": "created integer, int64 Required Unix creation timestamp in seconds. data list of GeneratedImage Generated image payload entries. b64_json string Required Base64-encoded PNG image bytes."
+ },
+ {
+  "path": "/api-reference/op/create-image-generation#status",
+  "page": "Generate image",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/create-video-generation",
+  "page": "Generate video",
+  "title": "Generate video",
+  "text": "Generates an MP4 video clip encoded as b64_json (200 completed or 202 queued) without logging prompt contents. Authentication: Bearer API key. Operation: createVideoGeneration. Topic: Audio and media.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/videos\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"eigna://org/acme_01/model/coding-v1\",\"prompt\":\"Summarize our latest deployment checklist.\",\"size\":\"example\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/create-video-generation#request",
+  "page": "Generate video",
+  "title": "Request body",
+  "text": "model string Public media model identifier (defaults to media). prompt string Video prompt up to 2000 characters (optional when reference_video_b64 is supplied). size string Output resolution: 832x480, 480x832, 1280x720, 720x1280, 1024x1024, or 768x768 (defaults to 832x480). seconds integer, int32 Clip duration in seconds (1 to 10; defaults to 3). response_format string Response encoding format; currently \"b64_json\". reference_image_b64 string Optional base64-encoded reference image for image-to-video or character reference (up to 8 MB). reference_video_b64 string Optional base64-encoded driving video (MP4/MOV or WebM/MKV, up to 32 MiB decoded). mode string Optional generation mode: auto, t2v, i2v, animate, or replace. consent_confirmed boolean Explicit performer consent confirmation required for animate, replace, or reference_video_b64 requests. keep_audio boolean Preserve driving video audio track in animate and replace modes (defaults to true)."
+ },
+ {
+  "path": "/api-reference/op/create-video-generation#response",
+  "page": "Generate video",
+  "title": "Response",
+  "text": "id string Required Generated video identifier. object string Required Object discriminator: video. status string Required Job status: queued, in_progress, or completed. seconds integer, int32 Required Rendered clip length in seconds. size string Required Rendered video resolution. b64_json string Base64-encoded MP4 video bytes when status is completed. progress integer, int32 Completion percentage from 0 to 100 when queued or in progress. model string Public media model identifier that handled the request."
+ },
+ {
+  "path": "/api-reference/op/create-video-generation#status",
+  "page": "Generate video",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/get-video-generation",
+  "page": "Get video generation status",
+  "title": "Get video generation status",
+  "text": "Returns the current status, progress, or completed MP4 clip for a video generation job. Authentication: Bearer API key. Operation: getVideoGeneration. Topic: Audio and media.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X GET \"https://api.eigna.ai/v1/videos/doc_01j9rag001?model=eigna%3A%2F%2Forg%2Facme_01%2Fmodel%2Fcoding-v1\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\""
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/get-video-generation#parameters",
+  "page": "Get video generation status",
+  "title": "Parameters",
+  "text": "id string in path Required Video job identifier returned by POST /v1/videos. model string in query Optional public media model identifier (defaults to media)."
+ },
+ {
+  "path": "/api-reference/op/get-video-generation#response",
+  "page": "Get video generation status",
+  "title": "Response",
+  "text": "id string Required Generated video identifier. object string Required Object discriminator: video. status string Required Job status: queued, in_progress, completed, or failed. progress integer, int32 Completion percentage from 0 to 100 when available. seconds integer, int32 Rendered clip length in seconds when available. size string Rendered video resolution when available. model string Public media model identifier that handled the request. b64_json string Base64-encoded MP4 video bytes when status is completed. error string Sanitized error code when status is failed."
+ },
+ {
+  "path": "/api-reference/op/get-video-generation#status",
+  "page": "Get video generation status",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 404: Requested resource was not found in the authenticated organization. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/run-bot-duplex-voice",
+  "page": "Run duplex voice turn",
+  "title": "Run duplex voice turn",
+  "text": "Generates a concise spoken reply and synthesizes WAV audio in one full-duplex bot voice turn. Authentication: Bearer API key. Operation: runBotDuplexVoice. Topic: Voice.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/bots/voice/duplex\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"bot_name\":\"example\",\"instructions\":\"example\",\"voice_id\":\"id_01j9eigna001\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/run-bot-duplex-voice#request",
+  "page": "Run duplex voice turn",
+  "title": "Request body",
+  "text": "bot_name string Optional bot display name included in the spoken persona prompt (up to 80 characters). instructions string Optional behavioral instructions for the bot (up to 1000 characters). voice_id string Optional authorized voice identifier (defaults to eigna-aria). language string Optional language hint (up to 32 characters). messages list of DuplexVoiceMessage Ordered conversation turns (1 to 20 messages). role string Required Speaker role: user or assistant. content string Required Spoken turn text (1 to 4000 characters)."
+ },
+ {
+  "path": "/api-reference/op/run-bot-duplex-voice#response",
+  "page": "Run duplex voice turn",
+  "title": "Response",
+  "text": "text string Required Generated spoken reply text. audio_b64 string Required Base64-encoded WAV audio rendering of the reply. mime_type string Required Audio media type (audio/wav). voice_id string Required Authorized voice identifier used to synthesize the reply. model string Required Public duplex voice conversation model identifier. voice_engine string Required Public speech synthesis engine identifier."
+ },
+ {
+  "path": "/api-reference/op/run-bot-duplex-voice#status",
+  "page": "Run duplex voice turn",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/synthesize-bot-speech",
+  "page": "Synthesize bot speech",
+  "title": "Synthesize bot speech",
+  "text": "Converts plain text into base64-encoded WAV speech using a built-in or organization-authorized voice. Authentication: Bearer API key. Operation: synthesizeBotSpeech. Topic: Voice.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/bots/voice/speech\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\":\"Organization knowledge stays isolated per tenant.\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/synthesize-bot-speech#request",
+  "page": "Synthesize bot speech",
+  "title": "Request body",
+  "text": "text string Required Plain text to synthesize into spoken audio (1 to 1200 characters). voice_id string Optional authorized voice identifier (defaults to eigna-aria). language string Optional language hint (up to 32 characters). speed number Optional speaking rate multiplier between 0.5 and 1.5."
+ },
+ {
+  "path": "/api-reference/op/synthesize-bot-speech#response",
+  "page": "Synthesize bot speech",
+  "title": "Response",
+  "text": "audio_b64 string Required Base64-encoded WAV audio payload. mime_type string Required Audio media type (audio/wav). voice_id string Required Authorized voice identifier used for synthesis. voice_engine string Required Public speech synthesis engine identifier."
+ },
+ {
+  "path": "/api-reference/op/synthesize-bot-speech#status",
+  "page": "Synthesize bot speech",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/list-bot-voices",
+  "page": "List bot voices",
+  "title": "List bot voices",
+  "text": "Lists built-in Eigna studio voices together with cloned voices strictly isolated to the authenticated organization. Authentication: Bearer API key. Operation: listBotVoices. Topic: Voice.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X GET \"https://api.eigna.ai/v1/bots/voices\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\""
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/list-bot-voices#response",
+  "page": "List bot voices",
+  "title": "Response",
+  "text": "object string Required Object discriminator: list. model string Required Public duplex voice conversation model identifier. voice_engine string Required Public speech synthesis engine identifier. voices list of BotVoiceSummary Built-in studio voices and cloned voices belonging exclusively to the authenticated organization. id string Required Authorized voice identifier (built-in or organization-scoped cloned voice). name string Required Human-readable display name for the voice. origin string Required Voice origin: builtin or cloned. language string Required Primary spoken language label. description string Required Short descriptive summary of the voice tone."
+ },
+ {
+  "path": "/api-reference/op/list-bot-voices#status",
+  "page": "List bot voices",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/clone-bot-voice",
+  "page": "Clone bot voice",
+  "title": "Clone bot voice",
+  "text": "Creates a zero-shot cloned voice scoped with a deterministic organization prefix from a reference audio sample. Authentication: Bearer API key. Operation: cloneBotVoice. Topic: Voice.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/bots/voices/clone\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"example\",\"audio_b64\":\"example\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/clone-bot-voice#request",
+  "page": "Clone bot voice",
+  "title": "Request body",
+  "text": "name string Required Human-readable voice label (1 to 64 characters). audio_b64 string Required Base64-encoded reference audio clip or audio data URI (1 KiB to 8 MiB decoded). ref_text string Optional transcript matching the reference audio clip (up to 1000 characters). language string Optional language hint (up to 32 characters)."
+ },
+ {
+  "path": "/api-reference/op/clone-bot-voice#response",
+  "page": "Clone bot voice",
+  "title": "Response",
+  "text": "id string Required Deterministic organization-scoped cloned voice identifier. name string Required Stored display name for the cloned voice. origin string Required Voice origin discriminator: cloned. language string Required Assigned language label for the cloned voice. voice_engine string Required Public speech synthesis engine identifier."
+ },
+ {
+  "path": "/api-reference/op/clone-bot-voice#status",
+  "page": "Clone bot voice",
+  "title": "Status codes",
+  "text": "201: Resource created. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/upload-document",
+  "page": "Upload document",
+  "title": "Upload document",
+  "text": "Validates sharing labels, encrypts, and stores a document scoped strictly to the authenticated organization. Authentication: Bearer API key. Operation: uploadDocument. Topic: Documents and retrieval.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/documents\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\":\"Organization knowledge stays isolated per tenant.\",\"source\":\"example\",\"consent_ref\":\"example\",\"lineage_ref\":\"example\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/upload-document#request",
+  "page": "Upload document",
+  "title": "Request body",
+  "text": "text string Required Plain text document content up to 49152 bytes. source string Required Logical source identifier for the uploaded document. consent_ref string Required Consent decision reference authorizing storage. lineage_ref string Required Data lineage reference. sharing enum SharingDisposition Required Mandatory sharing disposition: shareable or not_shareable. shareable not_shareable. sharing_reason string Required Non-empty justification for the sharing disposition. source_url string Optional HTTPS source URL for collected documents. collected_at string Optional RFC-3339 collection timestamp. tool string Optional collection tool identifier. surface string Optional collection surface classification. content_hash string Optional lowercase hex SHA-256 content hash."
+ },
+ {
+  "path": "/api-reference/op/upload-document#response",
+  "page": "Upload document",
+  "title": "Response",
+  "text": "id string Required Assigned document identifier. org string Required Owning organization identifier. state string Required Storage state (stored). consent_ref string Required Consent decision reference. lineage_ref string Required Lineage reference. source_url string Optional HTTPS source URL. collected_at string Optional RFC-3339 collection timestamp. tool string Optional collection tool identifier. surface string Optional collection surface classification. content_hash string Optional lowercase hex SHA-256 content hash."
+ },
+ {
+  "path": "/api-reference/op/upload-document#status",
+  "page": "Upload document",
+  "title": "Status codes",
+  "text": "201: Resource created. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/delete-document",
+  "page": "Delete document",
+  "title": "Delete document",
+  "text": "Removes a document from retrieval indexing before erasing its encrypted object. Authentication: Bearer API key. Operation: deleteDocument. Topic: Documents and retrieval.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X DELETE \"https://api.eigna.ai/v1/documents/doc_01j9rag001\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\""
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/delete-document#parameters",
+  "page": "Delete document",
+  "title": "Parameters",
+  "text": "id string in path Required Document identifier path parameter."
+ },
+ {
+  "path": "/api-reference/op/delete-document#response",
+  "page": "Delete document",
+  "title": "Response",
+  "text": "id string Required Erased document identifier. state string Required Storage state (erased)."
+ },
+ {
+  "path": "/api-reference/op/delete-document#status",
+  "page": "Delete document",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 404: Requested resource was not found in the authenticated organization. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/get-document",
+  "page": "Get document",
+  "title": "Get document",
+  "text": "Decrypts and returns a stored document belonging strictly to the authenticated organization. Authentication: Bearer API key. Operation: getDocument. Topic: Documents and retrieval.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X GET \"https://api.eigna.ai/v1/documents/doc_01j9rag001\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\""
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/get-document#parameters",
+  "page": "Get document",
+  "title": "Parameters",
+  "text": "id string in path Required Document identifier path parameter."
+ },
+ {
+  "path": "/api-reference/op/get-document#response",
+  "page": "Get document",
+  "title": "Response",
+  "text": "text string Required Stored document text. source string Required Logical source identifier. consent_ref string Required Consent decision reference. lineage_ref string Required Lineage reference. source_url string Optional HTTPS source URL. collected_at string Optional RFC-3339 collection timestamp. tool string Optional collection tool identifier. surface string Optional collection surface classification. content_hash string Optional lowercase hex SHA-256 content hash. sharing enum SharingDisposition Sharing disposition label when recorded. shareable not_shareable. sharing_reason string Sharing justification when recorded."
+ },
+ {
+  "path": "/api-reference/op/get-document#status",
+  "page": "Get document",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 404: Requested resource was not found in the authenticated organization. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/index-document",
+  "page": "Index document",
+  "title": "Index document",
+  "text": "Indexes an encrypted organization document for grounded retrieval. Authentication: Bearer API key. Operation: indexDocument. Topic: Documents and retrieval.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/documents/doc_01j9rag001/index\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\""
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/index-document#parameters",
+  "page": "Index document",
+  "title": "Parameters",
+  "text": "id string in path Required Document identifier path parameter."
+ },
+ {
+  "path": "/api-reference/op/index-document#response",
+  "page": "Index document",
+  "title": "Response",
+  "text": "id string Required Indexed document identifier. state string Required Indexing state (indexed). version integer, int64 Required Monotonic index version number. memory_id string Required Retrieval memory identifier."
+ },
+ {
+  "path": "/api-reference/op/index-document#status",
+  "page": "Index document",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 404: Requested resource was not found in the authenticated organization. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/query-rag",
+  "page": "Query grounded RAG",
+  "title": "Query grounded RAG",
+  "text": "Retrieves exact authorized document passages and citations scoped strictly to the authenticated organization. Authentication: Bearer API key. Operation: queryRag. Topic: Documents and retrieval.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/v1/rag/query\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"question\":\"Summarize our latest deployment checklist.\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/query-rag#request",
+  "page": "Query grounded RAG",
+  "title": "Request body",
+  "text": "question string Required Natural-language question evaluated strictly against the organization's indexed documents."
+ },
+ {
+  "path": "/api-reference/op/query-rag#response",
+  "page": "Query grounded RAG",
+  "title": "Response",
+  "text": "answer_kind string Required Answer rendering mode (extractive). answer string Required Rendered extractive answer or fixed insufficient-evidence response. passages list of GroundingPassage Ordered grounding passages cited in the answer. citation GroundingCitation Required Authoritative provenance citation. text string Required Exact stored unit text matching the citation digest. citations list of GroundingCitation Ordered citations matching passages and snapshot units. unit UnitVersionRef Required Versioned unit reference. source_id string Required Source identifier. source_url string Required HTTPS source URL. collected_at string Required RFC-3339 collection timestamp. tool string Required Collection tool name. surface string Required Collection surface name. content_hash string Required Lowercase hex SHA-256 content hash. snapshot QuerySnapshot Required Immutable retrieval snapshot descriptor. snapshot_id string Required Snapshot identifier. grant_revision integer, int64 Required Grant revision enforced during retrieval. resource_revision integer, int64 Required Resource revision enforced during retrieval. units list of UnitVersionRef Ordered unit references included in the snapshot. created_at string Required RFC-3339 snapshot creation timestamp. insufficient_evidence boolean Required True when authorized evidence was insufficient to answer. limitations list of string Structured limitation codes such as insufficient_evidence."
+ },
+ {
+  "path": "/api-reference/op/query-rag#status",
+  "page": "Query grounded RAG",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/call-mcp",
+  "page": "Invoke MCP JSON-RPC endpoint",
+  "title": "Invoke MCP JSON-RPC endpoint",
+  "text": "Executes Model Context Protocol JSON-RPC 2.0 requests (initialize, ping, tools/list, tools/call) authenticated with the organization API key. Authentication: Bearer API key. Operation: callMcp. Topic: MCP.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X POST \"https://api.eigna.ai/mcp\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\"}'"
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/call-mcp#request",
+  "page": "Invoke MCP JSON-RPC endpoint",
+  "title": "Request body",
+  "text": "jsonrpc string Required JSON-RPC protocol version, always \"2.0\". id string Optional JSON-RPC request identifier (omitted for notifications). method string Required MCP method name such as initialize, ping, tools/list, or tools/call. params string Optional JSON-encoded params object."
+ },
+ {
+  "path": "/api-reference/op/call-mcp#response",
+  "page": "Invoke MCP JSON-RPC endpoint",
+  "title": "Response",
+  "text": "jsonrpc string Required JSON-RPC protocol version, always \"2.0\". id string Echoed request identifier. result string JSON-encoded tool or protocol result payload when successful. error McpJsonRpcError JSON-RPC error object when the call fails. code integer, int64 Required Standard JSON-RPC 2.0 error code such as -32700, -32600, -32601, or -32602. message string Required Human-readable error message."
+ },
+ {
+  "path": "/api-reference/op/call-mcp#status",
+  "page": "Invoke MCP JSON-RPC endpoint",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/api-reference/op/get-usage",
+  "page": "Get organization usage summary",
+  "title": "Get organization usage summary",
+  "text": "Returns cumulative metered request and token totals for the authenticated organization. Authentication: Bearer API key. Operation: getUsage. Topic: Usage.",
+  "codes": [
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "curl -X GET \"https://api.eigna.ai/v1/usage\" \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\""
+   }
+  ]
+ },
+ {
+  "path": "/api-reference/op/get-usage#response",
+  "page": "Get organization usage summary",
+  "title": "Response",
+  "text": "object string Required Object discriminator: usage.summary. requests integer, int64 Required Total metered inference and media requests. unknown_requests integer, int64 Required Requests whose token counts could not be finalized. prompt_tokens integer, int64 Required Total metered prompt tokens. completion_tokens integer, int64 Required Total metered completion tokens. total_tokens integer, int64 Required Total metered tokens (prompt_tokens + completion_tokens). media_requests integer, int64 Metered media generation requests when present. images integer, int64 Metered generated images when present. video_seconds integer, int64 Metered generated video seconds when present."
+ },
+ {
+  "path": "/api-reference/op/get-usage#status",
+  "page": "Get organization usage summary",
+  "title": "Status codes",
+  "text": "200: Successful response. 400: Invalid request payload or parameter. 401: Missing or invalid credentials. 403: Authenticated principal lacks entitlement or cross-tenant access was refused. 503: Backing service or model serving capacity is unavailable."
+ },
+ {
+  "path": "/websockets",
+  "page": "WebSockets and realtime events",
+  "title": "WebSockets and realtime events",
+  "text": "Follow inference, tokens and model loading of your organization as they happen, over one connection. Address: wss://api.eigna.ai/v1/ws. Heartbeat: Every 15 s, idle after 45 s. Largest control frame: 4096 bytes. Encodings: Binary Protobuf or proto3 JSON."
+ },
+ {
+  "path": "/websockets#connect",
+  "page": "WebSockets and realtime events",
+  "title": "Connect and stay connected",
+  "text": "Authenticate. Send Authorization: Bearer EIGNA_API_KEY with the upgrade request, over TLS 1.3. Keep the order. Every EventEnvelope has a sequence that only grows within one gateway process. After a reconnect, drop frames at or below the last one you saw. Watch the heartbeat. session.heartbeat arrives every 15 seconds. If nothing comes for 45 seconds, reconnect with growing, slightly random pauses.",
+  "codes": [
+   {
+    "title": "TypeScript",
+    "lang": "ts",
+    "text": "import { EignaClient } from \"@eigna/sdk\";\n\n// Authenticate with your organization API key over TLS 1.3\nconst client = new EignaClient({\n  baseUrl: \"https://api.eigna.ai\",\n  apiKey: process.env.EIGNA_API_KEY,\n});\n\nconst realtime = client.realtime();\nlet lastSequence = 0n;\n\nrealtime.channels.organizationEventsToken({\n  onMessage: (frame) => {\n    const seq = BigInt(frame.sequence ?? 0);\n    if (seq <= lastSequence) return; // enforce monotonic ordering\n    lastSequence = seq;\n    console.log(frame.org_id, seq, frame);\n  },\n});\n\nrealtime.connect();"
+   },
+   {
+    "title": "Python",
+    "lang": "python",
+    "text": "import os\nfrom eigna_sdk import EignaClient\n\nclient = EignaClient(\n    base_url=\"https://api.eigna.ai\",\n    api_key=os.environ.get(\"EIGNA_API_KEY\"),\n)\n\n# Inspect canonical realtime endpoint and connect with your WebSocket client\nprint(client.realtime_url())"
+   },
+   {
+    "title": "Rust",
+    "lang": "rust",
+    "text": "use buffa::MessageView;\nuse eigna_sdk::proto::__buffa::view::EventEnvelopeView;\n\n/// Zero-copy binary Protobuf frame decoding on wss://api.eigna.ai/v1/ws\npub fn decode_ws_frame(bytes: &[u8], last_seq: &mut u64) -> Result<(), buffa::DecodeError> {\n    let envelope = EventEnvelopeView::decode_view(bytes)?;\n    if envelope.sequence <= *last_seq {\n        return Ok(()); // ignore duplicate sequence numbers on reconnect\n    }\n    *last_seq = envelope.sequence;\n    println!(\"org={} seq={}\", envelope.org_id, envelope.sequence);\n    Ok(())\n}"
+   }
+  ]
+ },
+ {
+  "path": "/websockets#organization-events",
+  "page": "WebSockets and realtime events",
+  "title": "Organization events",
+  "text": "Receive event.envelope Ordered organization-scoped event envelope on /v1/ws. Receive inference.progress Inference request progress transition. Receive model.load Model weight load status update. Receive token Incremental inference token emission."
+ },
+ {
+  "path": "/websockets#session-control",
+  "page": "WebSockets and realtime events",
+  "title": "Session control",
+  "text": "Receive session.error Structured WebSocket session error frame. Receive session.heartbeat Realtime session liveness heartbeat frame. Send session.subscribe Client subscription filter frame. Receive session.subscribed Server subscription acknowledgment frame."
+ },
+ {
+  "path": "/websockets#envelope",
+  "page": "WebSockets and realtime events",
+  "title": "The envelope",
+  "text": "Every event arrives inside eigna.v1.EventEnvelope. org_id string Required Verified owning organization identifier; cross-organization events are never delivered. sequence integer, int64 Required Process-local strictly increasing positive sequence number (not a durable replay cursor). event one of several Required Discriminated union for event. TokenEvent TokenEvent Incremental token emission event published over /v1/ws. InferenceProgressEvent InferenceProgressEvent Inference execution progress event published over /v1/ws. ModelLoadEvent ModelLoadEvent Model weight load lifecycle event published over /v1/ws."
+ },
+ {
+  "path": "/websockets#files",
+  "page": "WebSockets and realtime events",
+  "title": "Take the contract with you",
+  "text": "AsyncAPI 3.0 file realtime.proto"
+ },
+ {
+  "path": "/websockets/organization-events",
+  "page": "event.envelope",
+  "title": "event.envelope",
+  "text": "Ordered organization-scoped event envelope on /v1/ws. Message: eigna.v1.EventEnvelope. Group: Organization events. Connection: wss://api.eigna.ai/v1/ws.",
+  "codes": [
+   {
+    "title": "TypeScript",
+    "lang": "ts",
+    "text": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"event.envelope\") {\n    console.log(frame.sequence, frame.event);\n  }\n}"
+   }
+  ]
+ },
+ {
+  "path": "/websockets/organization-events#payload",
+  "page": "event.envelope",
+  "title": "Payload",
+  "text": "org_id string Required Verified owning organization identifier; cross-organization events are never delivered. sequence integer, int64 Required Process-local strictly increasing positive sequence number (not a durable replay cursor). event one of several Required Discriminated union for event. TokenEvent TokenEvent Incremental token emission event published over /v1/ws. InferenceProgressEvent InferenceProgressEvent Inference execution progress event published over /v1/ws. ModelLoadEvent ModelLoadEvent Model weight load lifecycle event published over /v1/ws."
+ },
+ {
+  "path": "/websockets/organization-events-inference-progress",
+  "page": "inference.progress",
+  "title": "inference.progress",
+  "text": "Inference request progress transition. Message: eigna.v1.InferenceProgressEvent. Group: Organization events. Connection: wss://api.eigna.ai/v1/ws.",
+  "codes": [
+   {
+    "title": "TypeScript",
+    "lang": "ts",
+    "text": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.inference_progress\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"inference.progress\") {\n    console.log(frame.sequence, frame.event);\n  }\n}"
+   }
+  ]
+ },
+ {
+  "path": "/websockets/organization-events-inference-progress#payload",
+  "page": "inference.progress",
+  "title": "Payload",
+  "text": "type string Required Wire discriminator: \"inference.progress\". request_id string Required Gateway inference request identifier. completed_tokens integer, int64 Required Cumulative completed output tokens. status enum InferenceProgressStatus Required Current execution state. queued running completed failed."
+ },
+ {
+  "path": "/websockets/organization-events-model-load",
+  "page": "model.load",
+  "title": "model.load",
+  "text": "Model weight load status update. Message: eigna.v1.ModelLoadEvent. Group: Organization events. Connection: wss://api.eigna.ai/v1/ws.",
+  "codes": [
+   {
+    "title": "TypeScript",
+    "lang": "ts",
+    "text": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.model_load\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"model.load\") {\n    console.log(frame.sequence, frame.event);\n  }\n}"
+   }
+  ]
+ },
+ {
+  "path": "/websockets/organization-events-model-load#payload",
+  "page": "model.load",
+  "title": "Payload",
+  "text": "type string Required Wire discriminator: \"model.load\". model string Required Public Eigna model identifier. status enum ModelLoadStatus Required Model load status: loading, ready, or failed. loading ready failed."
+ },
+ {
+  "path": "/websockets/organization-events-token",
+  "page": "token",
+  "title": "token",
+  "text": "Incremental inference token emission. Message: eigna.v1.TokenEvent. Group: Organization events. Connection: wss://api.eigna.ai/v1/ws.",
+  "codes": [
+   {
+    "title": "TypeScript",
+    "lang": "ts",
+    "text": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"organization.events.token\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"token\") {\n    console.log(frame.sequence, frame.event);\n  }\n}"
+   }
+  ]
+ },
+ {
+  "path": "/websockets/organization-events-token#payload",
+  "page": "token",
+  "title": "Payload",
+  "text": "type string Required Wire discriminator: \"token\". request_id string Required Gateway inference request identifier. model string Required Public Eigna model identifier. delta string Required Emitted text delta."
+ },
+ {
+  "path": "/websockets/session-control-error",
+  "page": "session.error",
+  "title": "session.error",
+  "text": "Structured WebSocket session error frame. Message: eigna.v1.RealtimeError. Group: Session control. Connection: wss://api.eigna.ai/v1/ws.",
+  "codes": [
+   {
+    "title": "TypeScript",
+    "lang": "ts",
+    "text": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"session.control.error\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"session.error\") {\n    console.log(frame.sequence, frame.event);\n  }\n}"
+   }
+  ]
+ },
+ {
+  "path": "/websockets/session-control-error#payload",
+  "page": "session.error",
+  "title": "Payload",
+  "text": "type string Required Wire discriminator: \"session.error\". code string Required Machine-readable error code such as lagged, invalid_frame, or unauthorized. message string Required Human-readable diagnostic summary without internal infrastructure identifiers. fatal boolean Required True when the gateway will close the WebSocket session after emitting this frame."
+ },
+ {
+  "path": "/websockets/session-control-heartbeat",
+  "page": "session.heartbeat",
+  "title": "session.heartbeat",
+  "text": "Realtime session liveness heartbeat frame. Message: eigna.v1.RealtimeHeartbeat. Group: Session control. Connection: wss://api.eigna.ai/v1/ws.",
+  "codes": [
+   {
+    "title": "TypeScript",
+    "lang": "ts",
+    "text": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"session.control.heartbeat\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"session.heartbeat\") {\n    console.log(frame.sequence, frame.event);\n  }\n}"
+   }
+  ]
+ },
+ {
+  "path": "/websockets/session-control-heartbeat#payload",
+  "page": "session.heartbeat",
+  "title": "Payload",
+  "text": "type string Required Wire discriminator: \"session.heartbeat\". server_epoch integer, int64 Required Current server timestamp in Unix seconds. interval_seconds integer, int64 Required Configured server heartbeat interval in seconds (15)."
+ },
+ {
+  "path": "/websockets/session-control-subscribe",
+  "page": "session.subscribe",
+  "title": "session.subscribe",
+  "text": "Client subscription filter frame. Message: eigna.v1.RealtimeSubscribeRequest. Group: Session control. Connection: wss://api.eigna.ai/v1/ws.",
+  "codes": [
+   {
+    "title": "TypeScript",
+    "lang": "ts",
+    "text": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"session.control.subscribe\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"session.subscribe\") {\n    console.log(frame.sequence, frame.event);\n  }\n}"
+   }
+  ]
+ },
+ {
+  "path": "/websockets/session-control-subscribe#payload",
+  "page": "session.subscribe",
+  "title": "Payload",
+  "text": "type string Required Wire discriminator: \"session.subscribe\". channels list of string Requested event channel names to receive. last_sequence integer, int64 Optional last observed process-local sequence number."
+ },
+ {
+  "path": "/websockets/session-control-subscribe-ack",
+  "page": "session.subscribed",
+  "title": "session.subscribed",
+  "text": "Server subscription acknowledgment frame. Message: eigna.v1.RealtimeSubscribeAck. Group: Session control. Connection: wss://api.eigna.ai/v1/ws.",
+  "codes": [
+   {
+    "title": "TypeScript",
+    "lang": "ts",
+    "text": "import { connectEignaRealtime } from \"@eigna/sdk\";\n\nconst stream = await connectEignaRealtime({\n  url: \"wss://api.eigna.ai/v1/ws\",\n  apiKey: process.env.EIGNA_API_KEY!,\n  channels: [\"session.control.subscribe_ack\"],\n});\n\nfor await (const frame of stream) {\n  if (frame.event?.type === \"session.subscribed\") {\n    console.log(frame.sequence, frame.event);\n  }\n}"
+   }
+  ]
+ },
+ {
+  "path": "/websockets/session-control-subscribe-ack#payload",
+  "page": "session.subscribed",
+  "title": "Payload",
+  "text": "type string Required Wire discriminator: \"session.subscribed\". org_id string Required Verified organization identifier bound to the WebSocket session. channels list of string Active subscribed channel names. current_sequence integer, int64 Required Current process-local sequence number at admission time."
+ },
+ {
+  "path": "/protobuf",
+  "page": "Protobuf contracts",
+  "title": "Protobuf contracts",
+  "text": "Every REST call, realtime event and SDK type comes from one set of proto3 files. Download them, check their digests and generate your own client. Schema: eigna.v1. Files: 7. Messages: 79. Services: 4."
+ },
+ {
+  "path": "/protobuf#generate",
+  "page": "Protobuf contracts",
+  "title": "Generate a client",
+  "text": "Everything you need is in the compiled descriptor eigna-v1.binpb. No schema registry is involved.",
+  "codes": [
+   {
+    "title": "With buf",
+    "lang": "bash",
+    "text": "# Download the compiled FileDescriptorSet directly from docs.eigna.ai\ncurl -fsSL https://docs.eigna.ai/contracts/eigna-v1.binpb -o eigna-v1.binpb\ncurl -fsSL https://docs.eigna.ai/contracts/manifest.json -o manifest.json\n\n# Verify SHA-256 against manifest.json before generating code\nshasum -a 256 eigna-v1.binpb\n\n# Generate typed clients locally with buf using the verified image\nbuf generate eigna-v1.binpb --template buf.gen.yaml"
+   },
+   {
+    "title": "With buffa in Rust",
+    "lang": "rust",
+    "text": "# Cargo.toml\n[dependencies]\nbuffa = \"0.9\"\n\n[build-dependencies]\nbuffa-build = \"0.9\"\n\n# build.rs: compile verified eigna-v1.binpb with zero-copy MessageView support\nfn main() -> Result<(), Box<dyn std::error::Error>> {\n    buffa_build::Config::new()\n        .file_descriptor_set_path(\"contracts/eigna-v1.binpb\")\n        .generate_views(true)\n        .compile()?;\n    Ok(())\n}"
+   }
+  ]
+ },
+ {
+  "path": "/protobuf#files",
+  "page": "Protobuf contracts",
+  "title": "Read the files",
+  "text": "annotations.proto 2 messages. audio_media.proto 1 service, 19 messages, 1 enum. common.proto 7 messages, 1 enum. inference.proto 1 service, 26 messages. mcp.proto 1 service, 3 messages. rag.proto 1 service, 14 messages. realtime.proto 8 messages, 2 enums."
+ },
+ {
+  "path": "/protobuf#downloads",
+  "page": "Protobuf contracts",
+  "title": "Download everything",
+  "text": "Compare the SHA-256 digest of a download with manifest.json before you build on it. manifest.json: Digests of every file, 1.9 KB,, Download. eigna-public-rest.openapi.json: OpenAPI 3.1, 114.7 KB,, Download. eigna-realtime-contract.json: Realtime contract, 2.9 KB,, Download. eigna-realtime.asyncapi.json: AsyncAPI 3.0, 15.7 KB,, Download. eigna-v1.binpb: Compiled descriptor, 164.1 KB,, Download. annotations.proto: proto3, 1.9 KB,, Download. audio_media.proto: proto3, 16.1 KB,, Download. common.proto: proto3, 5.3 KB,, Download. inference.proto: proto3, 15.5 KB,, Download. mcp.proto: proto3, 2.5 KB,, Download. rag.proto: proto3, 10.2 KB,, Download. realtime.proto: proto3, 6.3 KB,, Download."
+ },
+ {
+  "path": "/protobuf/annotations",
+  "page": "annotations.proto",
+  "title": "annotations.proto",
+  "text": "One of the 7 files behind every request, event and SDK type. Package: eigna.v1. Holds: 2 messages. Size: 1.9 KB, 50 lines. SHA-256:"
+ },
+ {
+  "path": "/protobuf/annotations#messages",
+  "page": "annotations.proto",
+  "title": "Messages",
+  "text": "HttpRule. HTTP binding metadata attached to public RPC methods for deterministic OpenAPI compilation. method: string, 1, HTTP verb: GET, POST, PUT, PATCH, or DELETE. path: string, 2, Public route path on api.eigna.ai using OpenAPI brace syntax for path parameters. operation_id: string, 3, Stable OpenAPI operationId identifier. summary: string, 4, Short one-line summary for API reference documentation. description: string, 5, Detailed behavioral description for API reference documentation. tag: string, 6, OpenAPI tag used to group related operations. auth: string, 7, Authentication scheme: \"bearer\". content_type: string, 8, Request payload media type; defaults to \"application/json\" when omitted. streaming: bool, 9, True when the endpoint can stream incremental responses such as text/event-stream. success_status: uint32, 10, Primary HTTP success status code; defaults to 200 when zero. WsChannelRule. WebSocket channel metadata attached to realtime event and control messages. channel: string, 1, Logical AsyncAPI channel identifier. direction: string, 2, Client direction on /v1/ws: \"publish\" or \"subscribe\". summary: string, 3, Human summary describing frames carried on this channel. event_type: string, 4, Wire discriminator value carried in the event type field."
+ },
+ {
+  "path": "/protobuf/annotations#source",
+  "page": "annotations.proto",
+  "title": "Source",
+  "text": ""
+ },
+ {
+  "path": "/protobuf/audio-media",
+  "page": "audio_media.proto",
+  "title": "audio_media.proto",
+  "text": "One of the 7 files behind every request, event and SDK type. Package: eigna.v1. Holds: 1 service, 19 messages, 1 enum. Size: 16.1 KB, 391 lines. SHA-256:"
+ },
+ {
+  "path": "/protobuf/audio-media#service-AudioMediaService",
+  "page": "audio_media.proto",
+  "title": "AudioMediaService",
+  "text": "Metered speech transcription, image generation, video generation, and bot voice service. CreateTranscriptionTranscribe spoken audio through Eigna-hosted speech models with server-enforced metering.: CreateTranscriptionRequest, then CreateTranscriptionResponse, POST /v1/audio/transcriptions. CreateImageGenerationGenerate an image using the organization's entitled media model.: CreateImageGenerationRequest, then CreateImageGenerationResponse, POST /v1/images/generations. CreateVideoGenerationGenerate a video clip using the organization's entitled media model.: CreateVideoGenerationRequest, then CreateVideoGenerationResponse, POST /v1/videos. GetVideoGenerationFetch the status or completed clip of an asynchronous video generation job.: GetVideoGenerationRequest, then GetVideoGenerationResponse, GET /v1/videos/{id}. ListBotVoicesList built-in studio voices and cloned voices owned by the authenticated organization.: ListBotVoicesRequest, then ListBotVoicesResponse, GET /v1/bots/voices. CloneBotVoiceClone a custom organization-scoped voice from a short reference audio clip.: CloneBotVoiceRequest, then CloneBotVoiceResponse, POST /v1/bots/voices/clone. SynthesizeBotSpeechSynthesize spoken WAV audio using an authorized built-in or organization-cloned voice.: SynthesizeBotSpeechRequest, then SynthesizeBotSpeechResponse, POST /v1/bots/voice/speech. RunBotDuplexVoiceRun a full-duplex spoken conversation turn returning both text and synthesized WAV audio.: RunBotDuplexVoiceRequest, then RunBotDuplexVoiceResponse, POST /v1/bots/voice/duplex."
+ },
+ {
+  "path": "/protobuf/audio-media#messages",
+  "page": "audio_media.proto",
+  "title": "Messages",
+  "text": "CreateTranscriptionRequest. Request payload for POST /v1/audio/transcriptions. file: bytes, 1, Raw audio file bytes supplied in multipart/form-data uploads (up to 25 MB). filename: optional string, 2, Optional original audio filename hint. model: optional string, 3, Optional public speech model identifier (defaults to eigna-transcribe-v1). language: optional string, 4, Optional BCP-47 language hint. audio_base64: optional string, 5, Base64-encoded audio payload when submitting application/json instead of multipart/form-data. CreateTranscriptionResponse. Metered transcription result returned by POST /v1/audio/transcriptions. text: string, 1, Transcribed plain text. duration_seconds: double, 2, Measured audio clip duration in seconds. model: string, 3, Public Eigna speech model identifier (eigna-transcribe-v1). seconds_billed: int64, 4, Whole billed seconds recorded against the organization ledger. tier: BillingTier, 5, Billing tier applied to this transcription request. usage_month: string, 6, Billing month in YYYY-MM format. remaining_free_seconds: optional int64, 7, Remaining monthly free-tier seconds when on the free tier. GeneratedImage. Base64-encoded PNG output item returned by POST /v1/images/generations. b64_json: string, 1, Base64-encoded PNG image bytes. CreateImageGenerationRequest. Request body for POST /v1/images/generations. model: optional string, 1, Public media model identifier (defaults to media). prompt: string, 2, Image prompt up to 2000 characters. size: optional string, 3, Output resolution: 1024x1024, 768x768, 1024x1792, 1792x1024, 720x1280, or 1280x720 (defaults to 1024x1024). n: optional uint32, 4, Number of images to generate; currently 1. response_format: optional string, 5, Response encoding format; currently \"b64_json\". CreateImageGenerationResponse. Response body for POST /v1/images/generations. created: uint64, 1, Unix creation timestamp in seconds. data: repeated GeneratedImage, 2, Generated image payload entries. CreateVideoGenerationRequest. Request body for POST /v1/videos. model: optional string, 1, Public media model identifier (defaults to media). prompt: optional string, 2, Video prompt up to 2000 characters (optional when reference_video_b64 is supplied). size: optional string, 3, Output resolution: 832x480, 480x832, 1280x720, 720x1280, 1024x1024, or 768x768 (defaults to 832x480). seconds: optional uint32, 4, Clip duration in seconds (1 to 10; defaults to 3). response_format: optional string, 5, Response encoding format; currently \"b64_json\". reference_image_b64: optional string, 6, Optional base64-encoded reference image for image-to-video or character reference (up to 8 MB). reference_video_b64: optional string, 7, Optional base64-encoded driving video (MP4/MOV or WebM/MKV, up to 32 MiB decoded). mode: optional string, 8, Optional generation mode: auto, t2v, i2v, animate, or replace. consent_confirmed: optional bool, 9, Explicit performer consent confirmation required for animate, replace, or reference_video_b64 requests. keep_audio: optional bool, 10, Preserve driving video audio track in animate and replace modes (defaults to true). CreateVideoGenerationResponse. Response body for POST /v1/videos (200 completed or 202 queued/in_progress). id: string, 1, Generated video identifier. object: string, 2, Object discriminator: video. status: string, 3, Job status: queued, in_progress, or completed. seconds: uint32, 4, Rendered clip length in seconds. size: string, 5, Rendered video resolution. b64_json: optional string, 6, Base64-encoded MP4 video bytes when status is completed. progress: optional uint32, 7, Completion percentage from 0 to 100 when queued or in progress. model: optional string, 8, Public media model identifier that handled the request. GetVideoGenerationRequest. Path and query parameters for GET /v1/videos/{id}. id: string, 1, Video job identifier returned by POST /v1/videos. model: optional string, 2, Optional public media model identifier (defaults to media). GetVideoGenerationResponse. Response body for GET /v1/videos/{id}. id: string, 1, Generated video identifier. object: string, 2, Object discriminator: video. status: string, 3, Job status: queued, in_progress, completed, or failed. progress: optional uint32, 4, Completion percentage from 0 to 100 when available. seconds: optional uint32, 5, Rendered clip length in seconds when available. size: optional string, 6, Rendered video resolution when available. model: optional string, 7, Public media model identifier that handled the request. b64_json: optional string, 8, Base64-encoded MP4 video bytes when status is completed. error: optional string, 9, Sanitized error code when status is failed. BotVoiceSummary. Voice profile entry returned by GET /v1/bots/voices. id: string, 1, Authorized voice identifier (built-in or organization-scoped cloned voice). name: string, 2, Human-readable display name for the voice. origin: string, 3, Voice origin: builtin or cloned. language: string, 4, Primary spoken language label. description: string, 5, Short descriptive summary of the voice tone. ListBotVoicesRequest. Request for GET /v1/bots/voices. ListBotVoicesResponse. Response body for GET /v1/bots/voices. object: string, 1, Object discriminator: list. model: string, 2, Public duplex voice conversation model identifier. voice_engine: string, 3, Public speech synthesis engine identifier. voices: repeated BotVoiceSummary, 4, Built-in studio voices and cloned voices belonging exclusively to the authenticated organization. CloneBotVoiceRequest. Request body for POST /v1/bots/voices/clone. name: string, 1, Human-readable voice label (1 to 64 characters). audio_b64: string, 2, Base64-encoded reference audio clip or audio data URI (1 KiB to 8 MiB decoded). ref_text: optional string, 3, Optional transcript matching the reference audio clip (up to 1000 characters). language: optional string, 4, Optional language hint (up to 32 characters). CloneBotVoiceResponse. Response body for POST /v1/bots/voices/clone. id: string, 1, Deterministic organization-scoped cloned voice identifier. name: string, 2, Stored display name for the cloned voice. origin: string, 3, Voice origin discriminator: cloned. language: string, 4, Assigned language label for the cloned voice. voice_engine: string, 5, Public speech synthesis engine identifier. SynthesizeBotSpeechRequest. Request body for POST /v1/bots/voice/speech. text: string, 1, Plain text to synthesize into spoken audio (1 to 1200 characters). voice_id: optional string, 2, Optional authorized voice identifier (defaults to eigna-aria). language: optional string, 3, Optional language hint (up to 32 characters). speed: optional double, 4, Optional speaking rate multiplier between 0.5 and 1.5. SynthesizeBotSpeechResponse. Response body for POST /v1/bots/voice/speech. audio_b64: string, 1, Base64-encoded WAV audio payload. mime_type: string, 2, Audio media type (audio/wav). voice_id: string, 3, Authorized voice identifier used for synthesis. voice_engine: string, 4, Public speech synthesis engine identifier. DuplexVoiceMessage. Conversation message supplied to POST /v1/bots/voice/duplex. role: string, 1, Speaker role: user or assistant. content: string, 2, Spoken turn text (1 to 4000 characters). RunBotDuplexVoiceRequest. Request body for POST /v1/bots/voice/duplex. bot_name: optional string, 1, Optional bot display name included in the spoken persona prompt (up to 80 characters). instructions: optional string, 2, Optional behavioral instructions for the bot (up to 1000 characters). voice_id: optional string, 3, Optional authorized voice identifier (defaults to eigna-aria). language: optional string, 4, Optional language hint (up to 32 characters). messages: repeated DuplexVoiceMessage, 5, Ordered conversation turns (1 to 20 messages). RunBotDuplexVoiceResponse. Response body for POST /v1/bots/voice/duplex. text: string, 1, Generated spoken reply text. audio_b64: string, 2, Base64-encoded WAV audio rendering of the reply. mime_type: string, 3, Audio media type (audio/wav). voice_id: string, 4, Authorized voice identifier used to synthesize the reply. model: string, 5, Public duplex voice conversation model identifier. voice_engine: string, 6, Public speech synthesis engine identifier."
+ },
+ {
+  "path": "/protobuf/audio-media#enums",
+  "page": "audio_media.proto",
+  "title": "Enums",
+  "text": "BillingTier. Billing tier applied to metered speech transcription usage. BILLING_TIER_UNSPECIFIED 0. BILLING_TIER_FREE 1. BILLING_TIER_PAID_CREDITS 2. BILLING_TIER_PAID_SUBSCRIPTION 3."
+ },
+ {
+  "path": "/protobuf/audio-media#source",
+  "page": "audio_media.proto",
+  "title": "Source",
+  "text": ""
+ },
+ {
+  "path": "/protobuf/common",
+  "page": "common.proto",
+  "title": "common.proto",
+  "text": "One of the 7 files behind every request, event and SDK type. Package: eigna.v1. Holds: 7 messages, 1 enum. Size: 5.3 KB, 120 lines. SHA-256:"
+ },
+ {
+  "path": "/protobuf/common#messages",
+  "page": "common.proto",
+  "title": "Messages",
+  "text": "ErrorDetail. Structured gateway error detail returned inside ErrorResponse. code: string, 1, Stable machine-readable error code. message: string, 2, Human-readable diagnostic summary without secrets or infrastructure identifiers. type: string, 3, Error classification such as gateway_error or payment_required. used_seconds: optional int64, 4, Consumed transcription seconds when a free-tier quota is exceeded. free_tier_limit_seconds: optional int64, 5, Configured monthly free-tier transcription limit in seconds. usage_month: optional string, 6, Billing month in YYYY-MM format when quota refusal applies. missing: repeated string, 7, Missing serving prerequisites reported when a model is not ready. ErrorResponse. Standard error envelope returned by api.eigna.ai on 4xx and 5xx responses. error: ErrorDetail, 1, Structured error detail object. SharingLabel. Mandatory sharing classification carried by uploaded documents. shareable: bool, 1, Boolean indicator for whether the item is shareable. sharing: SharingDisposition, 2, Canonical disposition value: shareable or not_shareable. sharing_reason: string, 3, Non-empty explanation of why the sharing label was assigned. Empty. Empty payload placeholder for endpoints that require no fields. ModelCapabilities. Supported capability flags for a public model record. chat: bool, 1, True when chat completions are supported. image: bool, 2, True when image generation is supported. video: bool, 3, True when short video generation is supported. embedding: bool, 4, True when embeddings are supported. rerank: bool, 5, True when reranking is supported. audio_transcription: bool, 6, True when speech transcription is supported. text_input: bool, 7, True when the model accepts text inputs. text_output: bool, 8, True when the model generates text responses. image_input: bool, 9, True when the model accepts image inputs. video_input: bool, 10, True when the model accepts video inputs. video_via_tools: bool, 11, True when the model invokes video generation through tools. audio_input: bool, 12, True when the model accepts audio inputs. audio_duplex: bool, 13, True when the model supports full duplex audio sessions. image_generation: bool, 14, True when the model generates images. video_generation: bool, 15, True when the model generates videos. tool_calling: bool, 16, True when the model supports structured tool calling. video_in: bool, 17, True when the model accepts reference video inputs. video_edit: bool, 18, True when consented character motion transfer or character replacement is supported. motion_transfer: bool, 19, True when consented character motion transfer is supported. character_swap: bool, 20, True when consented character replacement is supported. GetUsageRequest. Request for GET /v1/usage. GetUsageResponse. Organization usage totals returned by GET /v1/usage. object: string, 1, Object discriminator: usage.summary. requests: uint64, 2, Total metered inference and media requests. unknown_requests: uint64, 3, Requests whose token counts could not be finalized. prompt_tokens: uint64, 4, Total metered prompt tokens. completion_tokens: uint64, 5, Total metered completion tokens. total_tokens: uint64, 6, Total metered tokens (prompt_tokens + completion_tokens). media_requests: optional uint64, 7, Metered media generation requests when present. images: optional uint64, 8, Metered generated images when present. video_seconds: optional uint64, 9, Metered generated video seconds when present."
+ },
+ {
+  "path": "/protobuf/common#enums",
+  "page": "common.proto",
+  "title": "Enums",
+  "text": "SharingDisposition. Explicit data-sharing disposition attached to uploaded documents. SHARING_DISPOSITION_UNSPECIFIED 0. SHARING_DISPOSITION_SHAREABLE 1. SHARING_DISPOSITION_NOT_SHAREABLE 2."
+ },
+ {
+  "path": "/protobuf/common#source",
+  "page": "common.proto",
+  "title": "Source",
+  "text": ""
+ },
+ {
+  "path": "/protobuf/inference",
+  "page": "inference.proto",
+  "title": "inference.proto",
+  "text": "One of the 7 files behind every request, event and SDK type. Package: eigna.v1. Holds: 1 service, 26 messages. Size: 15.5 KB, 406 lines. SHA-256:"
+ },
+ {
+  "path": "/protobuf/inference#service-InferenceService",
+  "page": "inference.proto",
+  "title": "InferenceService",
+  "text": "Public inference, embedding, reranking, and model discovery service. CreateChatCompletionExecute a chat completion using an entitled Eigna model with optional SSE streaming.: CreateChatCompletionRequest, then CreateChatCompletionResponse, POST /v1/chat/completions. CreateResponseExecute a structured response generation request with optional streaming.: CreateResponseRequest, then CreateResponseResponse, POST /v1/responses. ListModelsList Eigna models entitled to the authenticated organization.: ListModelsRequest, then ListModelsResponse, GET /v1/models. CreateEmbeddingGenerate dense vector embeddings for input text.: CreateEmbeddingRequest, then CreateEmbeddingResponse, POST /v1/embeddings. RerankRerank candidate documents against a query string.: RerankRequest, then RerankResponse, POST /v1/rerank."
+ },
+ {
+  "path": "/protobuf/inference#messages",
+  "page": "inference.proto",
+  "title": "Messages",
+  "text": "ChatToolCallFunction. Function call payload emitted by an assistant message during tool invocation. name: string, 1, Tool function name. arguments: string, 2, JSON-encoded argument object. ChatToolCall. Tool invocation record attached to an assistant chat message. id: string, 1, Unique tool call identifier. type: string, 2, Tool call type, currently \"function\". function: ChatToolCallFunction, 3, Invoked function name and serialized JSON arguments. ChatMessage. Chat message exchanged in /v1/chat/completions and /v1/responses. role: string, 1, Participant role: system, user, assistant, or tool. content: string, 2, Text content of the message. tool_call_id: optional string, 3, Tool call identifier when role is tool. tool_calls: repeated ChatToolCall, 4, Assistant tool invocations when the model requests tool execution. reasoning_content: optional string, 5, Filtered reasoning trace returned when reasoning_effort is low, medium, or high. StreamOptions. Streaming behavior options for chat completions. include_usage: bool, 1, Include final token usage on the closing streaming chunk. ResponseFormat. Output formatting constraint for chat completions. type: string, 1, Format type such as text or json_object. ChatFunctionDefinition. Callable function definition supplied in chat tool declarations. name: string, 1, Function name exposed to the model. description: optional string, 2, Human description of what the function does. parameters_json: optional string, 3, JSON-encoded parameter schema string. ChatTool. Tool definition supplied to /v1/chat/completions. type: string, 1, Tool type, currently \"function\". function: ChatFunctionDefinition, 2, Function metadata and parameter schema. TokenUsage. Token accounting returned by chat completion endpoints. prompt_tokens: uint64, 1, Number of prompt tokens consumed. completion_tokens: uint64, 2, Number of completion tokens generated. total_tokens: uint64, 3, Total tokens billed (prompt_tokens + completion_tokens). ChatCompletionChoice. Single completion candidate returned in a chat completion response. index: uint32, 1, Zero-based candidate index. message: ChatMessage, 2, Generated assistant message. finish_reason: optional string, 3, Stop reason such as stop, length, or tool_calls. CreateChatCompletionRequest. Request body for POST /v1/chat/completions. model: string, 1, Public Eigna model ID or canonical eigna:// URI (for example eigna://org/<org>/model/<id>). messages: repeated ChatMessage, 2, Ordered conversation messages. stream: optional bool, 3, Enable Server-Sent Events streaming when true. stream_options: optional StreamOptions, 4, Optional streaming configuration. temperature: optional double, 5, Sampling temperature in [0, 2]. top_p: optional double, 6, Nucleus sampling probability threshold. max_tokens: optional uint64, 7, Maximum number of generated tokens. min_tokens: optional uint64, 8, Minimum number of generated tokens. max_completion_tokens: optional uint64, 9, Alternate maximum completion token bound. stop: repeated string, 10, Optional stop sequences. seed: optional int64, 11, Optional deterministic sampling seed. n: optional uint32, 12, Number of completion choices to generate. presence_penalty: optional double, 13, Presence penalty in [-2, 2]. frequency_penalty: optional double, 14, Frequency penalty in [-2, 2]. reasoning_effort: optional string, 15, Optional reasoning trace budget: none, low, medium, or high. response_format: optional ResponseFormat, 16, Optional output format constraint. tools: repeated ChatTool, 17, Optional callable tool definitions. tool_choice: optional string, 18, Tool selection policy such as auto or none. parallel_tool_calls: optional bool, 19, Allow parallel tool calls when supported. logprobs: optional bool, 20, Return token log probabilities when supported. top_logprobs: optional uint32, 21, Number of top log probabilities per token. rag_enabled: optional bool, 22, Enable organization-scoped RAG context injection when true. CreateChatCompletionResponse. Response body for non-streaming POST /v1/chat/completions. id: string, 1, Gateway completion identifier. object: string, 2, Object discriminator: chat.completion. created: uint64, 3, Unix creation timestamp in seconds. model: string, 4, Public Eigna model identifier that produced the answer. choices: repeated ChatCompletionChoice, 5, Generated completion choices. usage: optional TokenUsage, 6, Token usage accounting when available. completion_id: optional string, 7, Server-assigned completion identifier for feedback submission when capture is enabled. model_version: optional string, 8, Server-assigned model version tag for feedback submission when capture is enabled. ResponseContentPart. Text segment inside a /v1/responses output item. type: string, 1, Content part type such as output_text. text: string, 2, Rendered assistant text. ResponseOutputItem. Output item returned by POST /v1/responses. id: string, 1, Output item identifier. type: string, 2, Output item type such as message. status: string, 3, Output item status such as completed. role: string, 4, Participant role such as assistant. content: repeated ResponseContentPart, 5, Content parts belonging to this output item. ResponseUsage. Token usage reported on POST /v1/responses. input_tokens: uint64, 1, Input token count. output_tokens: uint64, 2, Output token count. total_tokens: uint64, 3, Total token count. CreateResponseRequest. Request body for POST /v1/responses. model: string, 1, Public Eigna model ID or canonical eigna:// URI. input: string, 2, Prompt text sent to the model. stream: optional bool, 3, Request streaming response frames when supported. CreateResponseResponse. Response body for POST /v1/responses. id: string, 1, Gateway response identifier. object: string, 2, Object discriminator: response. created_at: uint64, 3, Unix creation timestamp in seconds. status: string, 4, Lifecycle status: completed, in_progress, failed, or incomplete. model: string, 5, Public Eigna model identifier that served the response. output: repeated ResponseOutputItem, 6, Ordered output items produced by the model. usage: optional ResponseUsage, 7, Token usage accounting when available. ModelSummary. Public model summary entry returned by GET /v1/models. id: string, 1, Public Eigna model identifier. object: string, 2, Object discriminator: model. created: uint64, 3, Unix creation timestamp in seconds. owned_by: string, 4, Owning organization identifier. readiness: optional string, 5, Current serving readiness: ready or not_ready. missing: repeated string, 6, Missing serving prerequisites when readiness is not_ready. name: optional string, 7, Human-readable Eigna display name. business: optional string, 8, Vertical domain slug such as coding, legal, or finance. variant: optional string, 9, Variant identifier within the vertical domain. kind: optional string, 10, Model kind classification. version: optional string, 11, Active model version label. can_share: optional bool, 12, Computed eligibility for sharing across organizations. capabilities: optional ModelCapabilities, 13, Dynamic model capability flags. ListModelsRequest. Request for GET /v1/models. ListModelsResponse. Response for GET /v1/models. object: string, 1, Object discriminator: list. data: repeated ModelSummary, 2, Models entitled to the authenticated organization. EmbeddingItem. Single embedding vector item returned by POST /v1/embeddings. object: string, 1, Object discriminator: embedding. index: uint32, 2, Zero-based index matching the input sequence. embedding: repeated double, 3, Dense floating-point embedding vector. EmbeddingUsage. Token usage reported by POST /v1/embeddings. prompt_tokens: uint64, 1, Input tokens processed. total_tokens: uint64, 2, Total tokens processed. CreateEmbeddingRequest. Request body for POST /v1/embeddings. model: string, 1, Public Eigna embedding model identifier (eigna-embed). input: repeated string, 2, Non-empty input texts to embed. encoding_format: optional string, 3, Encoding format, currently \"float\". CreateEmbeddingResponse. Response body for POST /v1/embeddings. object: string, 1, Object discriminator: list. data: repeated EmbeddingItem, 2, Generated embedding vectors ordered by input index. model: string, 3, Public Eigna embedding model identifier. usage: EmbeddingUsage, 4, Token accounting for the embedding call. RerankResult. Single relevance-scored document returned by POST /v1/rerank. index: uint32, 1, Zero-based index into the submitted documents list. relevance_score: double, 2, Relevance score assigned by the reranker. RerankRequest. Request body for POST /v1/rerank. model: string, 1, Public Eigna reranker identifier (eigna-rerank). query: string, 2, Query text to score candidate documents against. documents: repeated string, 3, Candidate passages to rank. top_n: optional uint32, 4, Maximum number of top-ranked results to return. RerankResponse. Response body for POST /v1/rerank. model: string, 1, Public Eigna reranker identifier. results: repeated RerankResult, 2, Ranked results ordered by descending relevance_score."
+ },
+ {
+  "path": "/protobuf/inference#source",
+  "page": "inference.proto",
+  "title": "Source",
+  "text": ""
+ },
+ {
+  "path": "/protobuf/mcp",
+  "page": "mcp.proto",
+  "title": "mcp.proto",
+  "text": "One of the 7 files behind every request, event and SDK type. Package: eigna.v1. Holds: 1 service, 3 messages. Size: 2.5 KB, 71 lines. SHA-256:"
+ },
+ {
+  "path": "/protobuf/mcp#service-McpService",
+  "page": "mcp.proto",
+  "title": "McpService",
+  "text": "Public Model Context Protocol endpoint and organization API usage service. CallMcpInvoke the stateless Eigna MCP server over Streamable HTTP JSON-RPC 2.0.: CallMcpRequest, then CallMcpResponse, POST /mcp. GetUsageRetrieve aggregate inference and media usage totals for the authenticated organization.: GetUsageRequest, then GetUsageResponse, GET /v1/usage."
+ },
+ {
+  "path": "/protobuf/mcp#messages",
+  "page": "mcp.proto",
+  "title": "Messages",
+  "text": "McpJsonRpcError. JSON-RPC 2.0 error object returned inside an MCP response. code: int64, 1, Standard JSON-RPC 2.0 error code such as -32700, -32600, -32601, or -32602. message: string, 2, Human-readable error message. CallMcpRequest. Request body for stateless Streamable HTTP JSON-RPC 2.0 calls at POST /mcp. jsonrpc: string, 1, JSON-RPC protocol version, always \"2.0\". id: optional string, 2, Optional JSON-RPC request identifier (omitted for notifications). method: string, 3, MCP method name such as initialize, ping, tools/list, or tools/call. params_json: optional string, 4, Optional JSON-encoded params object. CallMcpResponse. Response body returned by POST /mcp. jsonrpc: string, 1, JSON-RPC protocol version, always \"2.0\". id: optional string, 2, Echoed request identifier. result_json: optional string, 3, JSON-encoded tool or protocol result payload when successful. error: optional McpJsonRpcError, 4, JSON-RPC error object when the call fails."
+ },
+ {
+  "path": "/protobuf/mcp#source",
+  "page": "mcp.proto",
+  "title": "Source",
+  "text": ""
+ },
+ {
+  "path": "/protobuf/rag",
+  "page": "rag.proto",
+  "title": "rag.proto",
+  "text": "One of the 7 files behind every request, event and SDK type. Package: eigna.v1. Holds: 1 service, 14 messages. Size: 10.2 KB, 270 lines. SHA-256:"
+ },
+ {
+  "path": "/protobuf/rag#service-RagService",
+  "page": "rag.proto",
+  "title": "RagService",
+  "text": "Organization-scoped encrypted document storage, indexing, and grounded retrieval service. UploadDocumentEncrypt and store a labeled document in the authenticated organization's RAG store.: UploadDocumentRequest, then UploadDocumentResponse, POST /v1/documents. GetDocumentRetrieve a stored document belonging to the authenticated organization.: GetDocumentRequest, then GetDocumentResponse, GET /v1/documents/{id}. DeleteDocumentRemove a document from both the retrieval index and encrypted storage.: DeleteDocumentRequest, then DeleteDocumentResponse, DELETE /v1/documents/{id}. IndexDocumentIndex a stored document into the organization's private retrieval index.: IndexDocumentRequest, then IndexDocumentResponse, POST /v1/documents/{id}/index. QueryRagQuery the organization's indexed documents and return extractive citations.: QueryRagRequest, then QueryRagResponse, POST /v1/rag/query."
+ },
+ {
+  "path": "/protobuf/rag#messages",
+  "page": "rag.proto",
+  "title": "Messages",
+  "text": "UploadDocumentRequest. Request body for POST /v1/documents. text: string, 1, Plain text document content up to 49152 bytes. source: string, 2, Logical source identifier for the uploaded document. consent_ref: string, 3, Consent decision reference authorizing storage. lineage_ref: string, 4, Data lineage reference. sharing: SharingDisposition, 5, Mandatory sharing disposition: shareable or not_shareable. sharing_reason: string, 6, Non-empty justification for the sharing disposition. source_url: optional string, 7, Optional HTTPS source URL for collected documents. collected_at: optional string, 8, Optional RFC-3339 collection timestamp. tool: optional string, 9, Optional collection tool identifier. surface: optional string, 10, Optional collection surface classification. content_hash: optional string, 11, Optional lowercase hex SHA-256 content hash. UploadDocumentResponse. Receipt returned by POST /v1/documents. id: string, 1, Assigned document identifier. org: string, 2, Owning organization identifier. state: string, 3, Storage state (stored). consent_ref: string, 4, Consent decision reference. lineage_ref: string, 5, Lineage reference. source_url: optional string, 6, Optional HTTPS source URL. collected_at: optional string, 7, Optional RFC-3339 collection timestamp. tool: optional string, 8, Optional collection tool identifier. surface: optional string, 9, Optional collection surface classification. content_hash: optional string, 10, Optional lowercase hex SHA-256 content hash. GetDocumentRequest. Request parameters for GET /v1/documents/{id}. id: string, 1, Document identifier path parameter. GetDocumentResponse. Decrypted organization document returned by GET /v1/documents/{id}. text: string, 1, Stored document text. source: string, 2, Logical source identifier. consent_ref: string, 3, Consent decision reference. lineage_ref: string, 4, Lineage reference. source_url: optional string, 5, Optional HTTPS source URL. collected_at: optional string, 6, Optional RFC-3339 collection timestamp. tool: optional string, 7, Optional collection tool identifier. surface: optional string, 8, Optional collection surface classification. content_hash: optional string, 9, Optional lowercase hex SHA-256 content hash. sharing: optional SharingDisposition, 10, Sharing disposition label when recorded. sharing_reason: optional string, 11, Sharing justification when recorded. DeleteDocumentRequest. Request parameters for DELETE /v1/documents/{id}. id: string, 1, Document identifier path parameter. DeleteDocumentResponse. Erasure receipt returned by DELETE /v1/documents/{id}. id: string, 1, Erased document identifier. state: string, 2, Storage state (erased). IndexDocumentRequest. Request parameters for POST /v1/documents/{id}/index. id: string, 1, Document identifier path parameter. IndexDocumentResponse. Indexing receipt returned by POST /v1/documents/{id}/index. id: string, 1, Indexed document identifier. state: string, 2, Indexing state (indexed). version: uint64, 3, Monotonic index version number. memory_id: string, 4, Retrieval memory identifier. UnitVersionRef. Versioned unit provenance pointer used in grounding snapshots and citations. unit_id: string, 1, Stored unit identifier. version: uint64, 2, Unit revision number. content_sha256: string, 3, Lowercase hex SHA-256 digest of the canonical UTF-8 unit text. GroundingCitation. Provenance citation attached to an extractive RAG passage. unit: UnitVersionRef, 1, Versioned unit reference. source_id: string, 2, Source identifier. source_url: string, 3, HTTPS source URL. collected_at: string, 4, RFC-3339 collection timestamp. tool: string, 5, Collection tool name. surface: string, 6, Collection surface name. content_hash: string, 7, Lowercase hex SHA-256 content hash. GroundingPassage. Exact retrieved unit text paired with its server provenance citation. citation: GroundingCitation, 1, Authoritative provenance citation. text: string, 2, Exact stored unit text matching the citation digest. QuerySnapshot. Snapshot descriptor pinning the exact authorized document collection view used for a RAG query. snapshot_id: string, 1, Snapshot identifier. grant_revision: uint64, 2, Grant revision enforced during retrieval. resource_revision: uint64, 3, Resource revision enforced during retrieval. units: repeated UnitVersionRef, 4, Ordered unit references included in the snapshot. created_at: string, 5, RFC-3339 snapshot creation timestamp. QueryRagRequest. Request body for POST /v1/rag/query. question: string, 1, Natural-language question evaluated strictly against the organization's indexed documents. QueryRagResponse. Grounded extractive response returned by POST /v1/rag/query. answer_kind: string, 1, Answer rendering mode (extractive). answer: string, 2, Rendered extractive answer or fixed insufficient-evidence response. passages: repeated GroundingPassage, 3, Ordered grounding passages cited in the answer. citations: repeated GroundingCitation, 4, Ordered citations matching passages and snapshot units. snapshot: QuerySnapshot, 5, Immutable retrieval snapshot descriptor. insufficient_evidence: bool, 6, True when authorized evidence was insufficient to answer. limitations: repeated string, 7, Structured limitation codes such as insufficient_evidence."
+ },
+ {
+  "path": "/protobuf/rag#source",
+  "page": "rag.proto",
+  "title": "Source",
+  "text": ""
+ },
+ {
+  "path": "/protobuf/realtime",
+  "page": "realtime.proto",
+  "title": "realtime.proto",
+  "text": "One of the 7 files behind every request, event and SDK type. Package: eigna.v1. Holds: 8 messages, 2 enums. Size: 6.3 KB, 186 lines. SHA-256:"
+ },
+ {
+  "path": "/protobuf/realtime#messages",
+  "page": "realtime.proto",
+  "title": "Messages",
+  "text": "TokenEvent. Incremental token emission event published over /v1/ws. type: string, 1, Wire discriminator: \"token\". request_id: string, 2, Gateway inference request identifier. model: string, 3, Public Eigna model identifier. delta: string, 4, Emitted text delta. InferenceProgressEvent. Inference execution progress event published over /v1/ws. type: string, 1, Wire discriminator: \"inference.progress\". request_id: string, 2, Gateway inference request identifier. completed_tokens: uint64, 3, Cumulative completed output tokens. status: InferenceProgressStatus, 4, Current execution state. ModelLoadEvent. Model load lifecycle event published over /v1/ws. type: string, 1, Wire discriminator: \"model.load\". model: string, 2, Public Eigna model identifier. status: ModelLoadStatus, 3, Model load status: loading, ready, or failed. EventEnvelope. Canonical organization-scoped WebSocket event envelope emitted on GET /v1/ws. org_id: string, 1, Verified owning organization identifier; cross-organization events are never delivered. sequence: uint64, 2, Strictly increasing positive sequence number for deduplication during reconnect. One of these, in event. TokenEvent token = 3 InferenceProgressEvent inference_progress = 4 ModelLoadEvent model_load = 6. RealtimeSubscribeRequest. Client control frame sent on /v1/ws to filter subscribed event channels. type: string, 1, Wire discriminator: \"session.subscribe\". channels: repeated string, 2, Requested event channel names to receive. last_sequence: optional uint64, 3, Optional last observed sequence number. RealtimeSubscribeAck. Server acknowledgment emitted after admitting a realtime subscription filter. type: string, 1, Wire discriminator: \"session.subscribed\". org_id: string, 2, Verified organization identifier bound to the WebSocket session. channels: repeated string, 3, Active subscribed channel names. current_sequence: uint64, 4, Current sequence number at admission time. RealtimeHeartbeat. Server liveness heartbeat frame paired with WebSocket ping/pong frames every 15 seconds. type: string, 1, Wire discriminator: \"session.heartbeat\". server_epoch: uint64, 2, Current server timestamp in Unix seconds. interval_seconds: uint64, 3, Configured server heartbeat interval in seconds (15). RealtimeError. Structured protocol error frame emitted before closing a lagged or invalid realtime session. type: string, 1, Wire discriminator: \"session.error\". code: string, 2, Machine-readable error code such as lagged, invalid_frame, or unauthorized. message: string, 3, Human-readable diagnostic summary without internal infrastructure identifiers. fatal: bool, 4, True when the gateway will close the WebSocket session after emitting this frame."
+ },
+ {
+  "path": "/protobuf/realtime#enums",
+  "page": "realtime.proto",
+  "title": "Enums",
+  "text": "InferenceProgressStatus. Execution status for an inference.progress event. INFERENCE_PROGRESS_STATUS_UNSPECIFIED 0. INFERENCE_PROGRESS_STATUS_QUEUED 1. INFERENCE_PROGRESS_STATUS_RUNNING 2. INFERENCE_PROGRESS_STATUS_COMPLETED 3. INFERENCE_PROGRESS_STATUS_FAILED 4. ModelLoadStatus. Serving load state for a model load event. MODEL_LOAD_STATUS_UNSPECIFIED 0. MODEL_LOAD_STATUS_LOADING 1. MODEL_LOAD_STATUS_READY 2. MODEL_LOAD_STATUS_FAILED 3."
+ },
+ {
+  "path": "/protobuf/realtime#source",
+  "page": "realtime.proto",
+  "title": "Source",
+  "text": ""
+ },
+ {
+  "path": "/sdks",
+  "page": "Official SDKs",
+  "title": "Official SDKs",
+  "text": "One set of contracts, three languages. Every SDK is built from the eigna.v1 Protobuf files and covers 20 REST operations, meeting notes and 8 WebSocket channels. Rust: eigna-sdk. TypeScript: @eigna/sdk. Python: eigna-sdk."
+ },
+ {
+  "path": "/sdks#built-in",
+  "page": "Official SDKs",
+  "title": "What every SDK does for you",
+  "text": "Signs in. It sends Authorization: Bearer EIGNA_API_KEY over TLS 1.3 and checks request integrity. Retries safely. Calls that change something carry a UUID v4 Idempotency-Key, and 429 and 5xx errors are tried again. Reads without copies. The Rust SDK compiles all 7.proto files with buffa, so frames on /v1/ws are read in place."
+ },
+ {
+  "path": "/sdks#rust",
+  "page": "Official SDKs",
+  "title": "Rust",
+  "text": "REST, Protobuf views without copies, and realtime events.",
+  "codes": [
+   {
+    "title": "Install",
+    "lang": "bash",
+    "text": "cargo add eigna-sdk buffa tokio --features tokio/full"
+   },
+   {
+    "title": "First calls in Rust",
+    "lang": "rust",
+    "text": "use buffa::{Message, MessageView};\nuse eigna_sdk::{\n    AsyncApiChannel, EignaClient, EignaClientConfig, OperationCallParams, proto,\n};\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    // Authenticate with your organization API key over TLS 1.3\n    let client = EignaClient::new(EignaClientConfig {\n        bearer_token: Some(std::env::var(\"EIGNA_API_KEY\")?),\n        ..Default::default()\n    });\n\n    // 1. Call any public REST operation on api.eigna.ai\n    let models = client\n        .operations()\n        .list_models(OperationCallParams::default())\n        .await?;\n    println!(\"Models: {models}\");\n\n    // 2. Zero-copy Protobuf v3 decoding with buffa MessageView\n    let req = proto::CreateChatCompletionRequest {\n        model: \"eigna://org/acme_01/model/coding-v1\".into(),\n        messages: vec![proto::ChatMessage {\n            role: \"user\".into(),\n            content: \"Summarize the latest deployment checklist.\".into(),\n            ..Default::default()\n        }],\n        ..Default::default()\n    };\n    let wire = req.encode_to_vec();\n    let view = proto::__buffa::view::CreateChatCompletionRequestView::decode_view(&wire)?;\n    assert_eq!(view.model, \"eigna://org/acme_01/model/coding-v1\");\n\n    // 3. Subscribe to realtime organization events over wss://api.eigna.ai/v1/ws\n    let mut realtime = client.connect_realtime().await?;\n    realtime\n        .subscribe_channel(AsyncApiChannel::OrganizationEventsToken, None)\n        .await?;\n    Ok(())\n}"
+   }
+  ]
+ },
+ {
+  "path": "/sdks#typescript",
+  "page": "Official SDKs",
+  "title": "TypeScript",
+  "text": "No runtime dependencies. REST, meeting notes and realtime events.",
+  "codes": [
+   {
+    "title": "Install",
+    "lang": "bash",
+    "text": "pnpm add @eigna/sdk"
+   },
+   {
+    "title": "First calls in TypeScript",
+    "lang": "ts",
+    "text": "import { EignaClient } from \"@eigna/sdk\";\n\n// 1. Initialize with your organization API key\nconst client = new EignaClient({\n  baseUrl: \"https://api.eigna.ai\",\n  apiKey: process.env.EIGNA_API_KEY,\n});\n\n// 2. Call public REST operations\nconst models = await client.operations.listModels();\nconst reply = await client.operations.createChatCompletion({\n  body: {\n    model: \"eigna://org/acme_01/model/coding-v1\",\n    messages: [{ role: \"user\", content: \"Summarize the deployment checklist.\" }],\n  },\n});\nconsole.log(models, reply);\n\n// 3. Create and list Meeting Notes (audio discarded immediately on server)\nconst note = await client.createMeetingNote({\n  title: \"Weekly product review\",\n  participants: [\"Omar\", \"Ana\"],\n  transcript: \"Confirmed release checklist and public API guide.\",\n});\nconsole.log(note.id, note.audio_discarded);\n\n// 4. Stream realtime inference events over wss://api.eigna.ai/v1/ws\nconst realtime = client.realtime();\nrealtime.channels.organizationEventsToken({\n  onMessage: (frame) => console.log(\"token frame:\", frame),\n});\nrealtime.connect();"
+   }
+  ]
+ },
+ {
+  "path": "/sdks#python",
+  "page": "Official SDKs",
+  "title": "Python",
+  "text": "Python 3.10 or newer, standard library only. REST and meeting notes.",
+  "codes": [
+   {
+    "title": "Install",
+    "lang": "bash",
+    "text": "uv add eigna-sdk"
+   },
+   {
+    "title": "First calls in Python",
+    "lang": "python",
+    "text": "import os\nfrom eigna_sdk import EignaClient\n\n# 1. Initialize with your organization API key (zero runtime dependencies)\nclient = EignaClient(\n    base_url=\"https://api.eigna.ai\",\n    api_key=os.environ.get(\"EIGNA_API_KEY\"),\n)\n\n# 2. Call public REST operations\nmodels = client.operations.list_models()\nreply = client.operations.create_chat_completion(\n    json_body={\n        \"model\": \"eigna://org/acme_01/model/coding-v1\",\n        \"messages\": [{\"role\": \"user\", \"content\": \"Summarize the deployment checklist.\"}],\n    }\n)\nprint(models, reply)\n\n# 3. Create and list Meeting Notes (audio discarded immediately on server)\nnote = client.create_meeting_note(\n    {\n        \"title\": \"Weekly product review\",\n        \"participants\": [\"Omar\", \"Ana\"],\n        \"transcript\": \"Confirmed release checklist and public API guide.\",\n    }\n)\nprint(note.id, note.audio_discarded)"
+   }
+  ]
+ },
+ {
+  "path": "/protobuf/annotations#msg-HttpRule",
+  "page": "annotations.proto",
+  "title": "HttpRule",
+  "text": "HTTP binding metadata attached to public RPC methods for deterministic OpenAPI compilation. Fields: method, path, operation_id, summary, description, tag, auth, content_type, streaming, success_status."
+ },
+ {
+  "path": "/protobuf/annotations#msg-WsChannelRule",
+  "page": "annotations.proto",
+  "title": "WsChannelRule",
+  "text": "WebSocket channel metadata attached to realtime event and control messages. Fields: channel, direction, summary, event_type."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-CreateTranscriptionRequest",
+  "page": "audio_media.proto",
+  "title": "CreateTranscriptionRequest",
+  "text": "Request payload for POST /v1/audio/transcriptions. Fields: file, filename, model, language, audio_base64."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-CreateTranscriptionResponse",
+  "page": "audio_media.proto",
+  "title": "CreateTranscriptionResponse",
+  "text": "Metered transcription result returned by POST /v1/audio/transcriptions. Fields: text, duration_seconds, model, seconds_billed, tier, usage_month, remaining_free_seconds."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-GeneratedImage",
+  "page": "audio_media.proto",
+  "title": "GeneratedImage",
+  "text": "Base64-encoded PNG output item returned by POST /v1/images/generations. Fields: b64_json."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-CreateImageGenerationRequest",
+  "page": "audio_media.proto",
+  "title": "CreateImageGenerationRequest",
+  "text": "Request body for POST /v1/images/generations. Fields: model, prompt, size, n, response_format."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-CreateImageGenerationResponse",
+  "page": "audio_media.proto",
+  "title": "CreateImageGenerationResponse",
+  "text": "Response body for POST /v1/images/generations. Fields: created, data."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-CreateVideoGenerationRequest",
+  "page": "audio_media.proto",
+  "title": "CreateVideoGenerationRequest",
+  "text": "Request body for POST /v1/videos. Fields: model, prompt, size, seconds, response_format, reference_image_b64, reference_video_b64, mode, consent_confirmed, keep_audio."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-CreateVideoGenerationResponse",
+  "page": "audio_media.proto",
+  "title": "CreateVideoGenerationResponse",
+  "text": "Response body for POST /v1/videos (200 completed or 202 queued/in_progress). Fields: id, object, status, seconds, size, b64_json, progress, model."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-GetVideoGenerationRequest",
+  "page": "audio_media.proto",
+  "title": "GetVideoGenerationRequest",
+  "text": "Path and query parameters for GET /v1/videos/{id}. Fields: id, model."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-GetVideoGenerationResponse",
+  "page": "audio_media.proto",
+  "title": "GetVideoGenerationResponse",
+  "text": "Response body for GET /v1/videos/{id}. Fields: id, object, status, progress, seconds, size, model, b64_json, error."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-BotVoiceSummary",
+  "page": "audio_media.proto",
+  "title": "BotVoiceSummary",
+  "text": "Voice profile entry returned by GET /v1/bots/voices. Fields: id, name, origin, language, description."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-ListBotVoicesRequest",
+  "page": "audio_media.proto",
+  "title": "ListBotVoicesRequest",
+  "text": "Request for GET /v1/bots/voices. Fields: none."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-ListBotVoicesResponse",
+  "page": "audio_media.proto",
+  "title": "ListBotVoicesResponse",
+  "text": "Response body for GET /v1/bots/voices. Fields: object, model, voice_engine, voices."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-CloneBotVoiceRequest",
+  "page": "audio_media.proto",
+  "title": "CloneBotVoiceRequest",
+  "text": "Request body for POST /v1/bots/voices/clone. Fields: name, audio_b64, ref_text, language."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-CloneBotVoiceResponse",
+  "page": "audio_media.proto",
+  "title": "CloneBotVoiceResponse",
+  "text": "Response body for POST /v1/bots/voices/clone. Fields: id, name, origin, language, voice_engine."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-SynthesizeBotSpeechRequest",
+  "page": "audio_media.proto",
+  "title": "SynthesizeBotSpeechRequest",
+  "text": "Request body for POST /v1/bots/voice/speech. Fields: text, voice_id, language, speed."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-SynthesizeBotSpeechResponse",
+  "page": "audio_media.proto",
+  "title": "SynthesizeBotSpeechResponse",
+  "text": "Response body for POST /v1/bots/voice/speech. Fields: audio_b64, mime_type, voice_id, voice_engine."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-DuplexVoiceMessage",
+  "page": "audio_media.proto",
+  "title": "DuplexVoiceMessage",
+  "text": "Conversation message supplied to POST /v1/bots/voice/duplex. Fields: role, content."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-RunBotDuplexVoiceRequest",
+  "page": "audio_media.proto",
+  "title": "RunBotDuplexVoiceRequest",
+  "text": "Request body for POST /v1/bots/voice/duplex. Fields: bot_name, instructions, voice_id, language, messages."
+ },
+ {
+  "path": "/protobuf/audio-media#msg-RunBotDuplexVoiceResponse",
+  "page": "audio_media.proto",
+  "title": "RunBotDuplexVoiceResponse",
+  "text": "Response body for POST /v1/bots/voice/duplex. Fields: text, audio_b64, mime_type, voice_id, model, voice_engine."
+ },
+ {
+  "path": "/protobuf/audio-media#enums",
+  "page": "audio_media.proto",
+  "title": "BillingTier",
+  "text": "Billing tier applied to metered speech transcription usage. Values: BILLING_TIER_UNSPECIFIED, BILLING_TIER_FREE, BILLING_TIER_PAID_CREDITS, BILLING_TIER_PAID_SUBSCRIPTION."
+ },
+ {
+  "path": "/protobuf/common#msg-ErrorDetail",
+  "page": "common.proto",
+  "title": "ErrorDetail",
+  "text": "Structured gateway error detail returned inside ErrorResponse. Fields: code, message, type, used_seconds, free_tier_limit_seconds, usage_month, missing."
+ },
+ {
+  "path": "/protobuf/common#msg-ErrorResponse",
+  "page": "common.proto",
+  "title": "ErrorResponse",
+  "text": "Standard error envelope returned by api.eigna.ai on 4xx and 5xx responses. Fields: error."
+ },
+ {
+  "path": "/protobuf/common#msg-SharingLabel",
+  "page": "common.proto",
+  "title": "SharingLabel",
+  "text": "Mandatory sharing classification carried by uploaded documents. Fields: shareable, sharing, sharing_reason."
+ },
+ {
+  "path": "/protobuf/common#msg-Empty",
+  "page": "common.proto",
+  "title": "Empty",
+  "text": "Empty payload placeholder for endpoints that require no fields. Fields: none."
+ },
+ {
+  "path": "/protobuf/common#msg-ModelCapabilities",
+  "page": "common.proto",
+  "title": "ModelCapabilities",
+  "text": "Supported capability flags for a public model record. Fields: chat, image, video, embedding, rerank, audio_transcription, text_input, text_output, image_input, video_input, video_via_tools, audio_input, audio_duplex, image_generation, video_generation, tool_calling, video_in, video_edit, motion_transfer, character_swap."
+ },
+ {
+  "path": "/protobuf/common#msg-GetUsageRequest",
+  "page": "common.proto",
+  "title": "GetUsageRequest",
+  "text": "Request for GET /v1/usage. Fields: none."
+ },
+ {
+  "path": "/protobuf/common#msg-GetUsageResponse",
+  "page": "common.proto",
+  "title": "GetUsageResponse",
+  "text": "Organization usage totals returned by GET /v1/usage. Fields: object, requests, unknown_requests, prompt_tokens, completion_tokens, total_tokens, media_requests, images, video_seconds."
+ },
+ {
+  "path": "/protobuf/common#enums",
+  "page": "common.proto",
+  "title": "SharingDisposition",
+  "text": "Explicit data-sharing disposition attached to uploaded documents. Values: SHARING_DISPOSITION_UNSPECIFIED, SHARING_DISPOSITION_SHAREABLE, SHARING_DISPOSITION_NOT_SHAREABLE."
+ },
+ {
+  "path": "/protobuf/inference#msg-ChatToolCallFunction",
+  "page": "inference.proto",
+  "title": "ChatToolCallFunction",
+  "text": "Function call payload emitted by an assistant message during tool invocation. Fields: name, arguments."
+ },
+ {
+  "path": "/protobuf/inference#msg-ChatToolCall",
+  "page": "inference.proto",
+  "title": "ChatToolCall",
+  "text": "Tool invocation record attached to an assistant chat message. Fields: id, type, function."
+ },
+ {
+  "path": "/protobuf/inference#msg-ChatMessage",
+  "page": "inference.proto",
+  "title": "ChatMessage",
+  "text": "Chat message exchanged in /v1/chat/completions and /v1/responses. Fields: role, content, tool_call_id, tool_calls, reasoning_content."
+ },
+ {
+  "path": "/protobuf/inference#msg-StreamOptions",
+  "page": "inference.proto",
+  "title": "StreamOptions",
+  "text": "Streaming behavior options for chat completions. Fields: include_usage."
+ },
+ {
+  "path": "/protobuf/inference#msg-ResponseFormat",
+  "page": "inference.proto",
+  "title": "ResponseFormat",
+  "text": "Output formatting constraint for chat completions. Fields: type."
+ },
+ {
+  "path": "/protobuf/inference#msg-ChatFunctionDefinition",
+  "page": "inference.proto",
+  "title": "ChatFunctionDefinition",
+  "text": "Callable function definition supplied in chat tool declarations. Fields: name, description, parameters_json."
+ },
+ {
+  "path": "/protobuf/inference#msg-ChatTool",
+  "page": "inference.proto",
+  "title": "ChatTool",
+  "text": "Tool definition supplied to /v1/chat/completions. Fields: type, function."
+ },
+ {
+  "path": "/protobuf/inference#msg-TokenUsage",
+  "page": "inference.proto",
+  "title": "TokenUsage",
+  "text": "Token accounting returned by chat completion endpoints. Fields: prompt_tokens, completion_tokens, total_tokens."
+ },
+ {
+  "path": "/protobuf/inference#msg-ChatCompletionChoice",
+  "page": "inference.proto",
+  "title": "ChatCompletionChoice",
+  "text": "Single completion candidate returned in a chat completion response. Fields: index, message, finish_reason."
+ },
+ {
+  "path": "/protobuf/inference#msg-CreateChatCompletionRequest",
+  "page": "inference.proto",
+  "title": "CreateChatCompletionRequest",
+  "text": "Request body for POST /v1/chat/completions. Fields: model, messages, stream, stream_options, temperature, top_p, max_tokens, min_tokens, max_completion_tokens, stop, seed, n, presence_penalty, frequency_penalty, reasoning_effort, response_format, tools, tool_choice, parallel_tool_calls, logprobs, top_logprobs, rag_enabled."
+ },
+ {
+  "path": "/protobuf/inference#msg-CreateChatCompletionResponse",
+  "page": "inference.proto",
+  "title": "CreateChatCompletionResponse",
+  "text": "Response body for non-streaming POST /v1/chat/completions. Fields: id, object, created, model, choices, usage, completion_id, model_version."
+ },
+ {
+  "path": "/protobuf/inference#msg-ResponseContentPart",
+  "page": "inference.proto",
+  "title": "ResponseContentPart",
+  "text": "Text segment inside a /v1/responses output item. Fields: type, text."
+ },
+ {
+  "path": "/protobuf/inference#msg-ResponseOutputItem",
+  "page": "inference.proto",
+  "title": "ResponseOutputItem",
+  "text": "Output item returned by POST /v1/responses. Fields: id, type, status, role, content."
+ },
+ {
+  "path": "/protobuf/inference#msg-ResponseUsage",
+  "page": "inference.proto",
+  "title": "ResponseUsage",
+  "text": "Token usage reported on POST /v1/responses. Fields: input_tokens, output_tokens, total_tokens."
+ },
+ {
+  "path": "/protobuf/inference#msg-CreateResponseRequest",
+  "page": "inference.proto",
+  "title": "CreateResponseRequest",
+  "text": "Request body for POST /v1/responses. Fields: model, input, stream."
+ },
+ {
+  "path": "/protobuf/inference#msg-CreateResponseResponse",
+  "page": "inference.proto",
+  "title": "CreateResponseResponse",
+  "text": "Response body for POST /v1/responses. Fields: id, object, created_at, status, model, output, usage."
+ },
+ {
+  "path": "/protobuf/inference#msg-ModelSummary",
+  "page": "inference.proto",
+  "title": "ModelSummary",
+  "text": "Public model summary entry returned by GET /v1/models. Fields: id, object, created, owned_by, readiness, missing, name, business, variant, kind, version, can_share, capabilities."
+ },
+ {
+  "path": "/protobuf/inference#msg-ListModelsRequest",
+  "page": "inference.proto",
+  "title": "ListModelsRequest",
+  "text": "Request for GET /v1/models. Fields: none."
+ },
+ {
+  "path": "/protobuf/inference#msg-ListModelsResponse",
+  "page": "inference.proto",
+  "title": "ListModelsResponse",
+  "text": "Response for GET /v1/models. Fields: object, data."
+ },
+ {
+  "path": "/protobuf/inference#msg-EmbeddingItem",
+  "page": "inference.proto",
+  "title": "EmbeddingItem",
+  "text": "Single embedding vector item returned by POST /v1/embeddings. Fields: object, index, embedding."
+ },
+ {
+  "path": "/protobuf/inference#msg-EmbeddingUsage",
+  "page": "inference.proto",
+  "title": "EmbeddingUsage",
+  "text": "Token usage reported by POST /v1/embeddings. Fields: prompt_tokens, total_tokens."
+ },
+ {
+  "path": "/protobuf/inference#msg-CreateEmbeddingRequest",
+  "page": "inference.proto",
+  "title": "CreateEmbeddingRequest",
+  "text": "Request body for POST /v1/embeddings. Fields: model, input, encoding_format."
+ },
+ {
+  "path": "/protobuf/inference#msg-CreateEmbeddingResponse",
+  "page": "inference.proto",
+  "title": "CreateEmbeddingResponse",
+  "text": "Response body for POST /v1/embeddings. Fields: object, data, model, usage."
+ },
+ {
+  "path": "/protobuf/inference#msg-RerankResult",
+  "page": "inference.proto",
+  "title": "RerankResult",
+  "text": "Single relevance-scored document returned by POST /v1/rerank. Fields: index, relevance_score."
+ },
+ {
+  "path": "/protobuf/inference#msg-RerankRequest",
+  "page": "inference.proto",
+  "title": "RerankRequest",
+  "text": "Request body for POST /v1/rerank. Fields: model, query, documents, top_n."
+ },
+ {
+  "path": "/protobuf/inference#msg-RerankResponse",
+  "page": "inference.proto",
+  "title": "RerankResponse",
+  "text": "Response body for POST /v1/rerank. Fields: model, results."
+ },
+ {
+  "path": "/protobuf/mcp#msg-McpJsonRpcError",
+  "page": "mcp.proto",
+  "title": "McpJsonRpcError",
+  "text": "JSON-RPC 2.0 error object returned inside an MCP response. Fields: code, message."
+ },
+ {
+  "path": "/protobuf/mcp#msg-CallMcpRequest",
+  "page": "mcp.proto",
+  "title": "CallMcpRequest",
+  "text": "Request body for stateless Streamable HTTP JSON-RPC 2.0 calls at POST /mcp. Fields: jsonrpc, id, method, params_json."
+ },
+ {
+  "path": "/protobuf/mcp#msg-CallMcpResponse",
+  "page": "mcp.proto",
+  "title": "CallMcpResponse",
+  "text": "Response body returned by POST /mcp. Fields: jsonrpc, id, result_json, error."
+ },
+ {
+  "path": "/protobuf/rag#msg-UploadDocumentRequest",
+  "page": "rag.proto",
+  "title": "UploadDocumentRequest",
+  "text": "Request body for POST /v1/documents. Fields: text, source, consent_ref, lineage_ref, sharing, sharing_reason, source_url, collected_at, tool, surface, content_hash."
+ },
+ {
+  "path": "/protobuf/rag#msg-UploadDocumentResponse",
+  "page": "rag.proto",
+  "title": "UploadDocumentResponse",
+  "text": "Receipt returned by POST /v1/documents. Fields: id, org, state, consent_ref, lineage_ref, source_url, collected_at, tool, surface, content_hash."
+ },
+ {
+  "path": "/protobuf/rag#msg-GetDocumentRequest",
+  "page": "rag.proto",
+  "title": "GetDocumentRequest",
+  "text": "Request parameters for GET /v1/documents/{id}. Fields: id."
+ },
+ {
+  "path": "/protobuf/rag#msg-GetDocumentResponse",
+  "page": "rag.proto",
+  "title": "GetDocumentResponse",
+  "text": "Decrypted organization document returned by GET /v1/documents/{id}. Fields: text, source, consent_ref, lineage_ref, source_url, collected_at, tool, surface, content_hash, sharing, sharing_reason."
+ },
+ {
+  "path": "/protobuf/rag#msg-DeleteDocumentRequest",
+  "page": "rag.proto",
+  "title": "DeleteDocumentRequest",
+  "text": "Request parameters for DELETE /v1/documents/{id}. Fields: id."
+ },
+ {
+  "path": "/protobuf/rag#msg-DeleteDocumentResponse",
+  "page": "rag.proto",
+  "title": "DeleteDocumentResponse",
+  "text": "Erasure receipt returned by DELETE /v1/documents/{id}. Fields: id, state."
+ },
+ {
+  "path": "/protobuf/rag#msg-IndexDocumentRequest",
+  "page": "rag.proto",
+  "title": "IndexDocumentRequest",
+  "text": "Request parameters for POST /v1/documents/{id}/index. Fields: id."
+ },
+ {
+  "path": "/protobuf/rag#msg-IndexDocumentResponse",
+  "page": "rag.proto",
+  "title": "IndexDocumentResponse",
+  "text": "Indexing receipt returned by POST /v1/documents/{id}/index. Fields: id, state, version, memory_id."
+ },
+ {
+  "path": "/protobuf/rag#msg-UnitVersionRef",
+  "page": "rag.proto",
+  "title": "UnitVersionRef",
+  "text": "Versioned unit provenance pointer used in grounding snapshots and citations. Fields: unit_id, version, content_sha256."
+ },
+ {
+  "path": "/protobuf/rag#msg-GroundingCitation",
+  "page": "rag.proto",
+  "title": "GroundingCitation",
+  "text": "Provenance citation attached to an extractive RAG passage. Fields: unit, source_id, source_url, collected_at, tool, surface, content_hash."
+ },
+ {
+  "path": "/protobuf/rag#msg-GroundingPassage",
+  "page": "rag.proto",
+  "title": "GroundingPassage",
+  "text": "Exact retrieved unit text paired with its server provenance citation. Fields: citation, text."
+ },
+ {
+  "path": "/protobuf/rag#msg-QuerySnapshot",
+  "page": "rag.proto",
+  "title": "QuerySnapshot",
+  "text": "Snapshot descriptor pinning the exact authorized document collection view used for a RAG query. Fields: snapshot_id, grant_revision, resource_revision, units, created_at."
+ },
+ {
+  "path": "/protobuf/rag#msg-QueryRagRequest",
+  "page": "rag.proto",
+  "title": "QueryRagRequest",
+  "text": "Request body for POST /v1/rag/query. Fields: question."
+ },
+ {
+  "path": "/protobuf/rag#msg-QueryRagResponse",
+  "page": "rag.proto",
+  "title": "QueryRagResponse",
+  "text": "Grounded extractive response returned by POST /v1/rag/query. Fields: answer_kind, answer, passages, citations, snapshot, insufficient_evidence, limitations."
+ },
+ {
+  "path": "/protobuf/realtime#msg-TokenEvent",
+  "page": "realtime.proto",
+  "title": "TokenEvent",
+  "text": "Incremental token emission event published over /v1/ws. Fields: type, request_id, model, delta."
+ },
+ {
+  "path": "/protobuf/realtime#msg-InferenceProgressEvent",
+  "page": "realtime.proto",
+  "title": "InferenceProgressEvent",
+  "text": "Inference execution progress event published over /v1/ws. Fields: type, request_id, completed_tokens, status."
+ },
+ {
+  "path": "/protobuf/realtime#msg-ModelLoadEvent",
+  "page": "realtime.proto",
+  "title": "ModelLoadEvent",
+  "text": "Model load lifecycle event published over /v1/ws. Fields: type, model, status."
+ },
+ {
+  "path": "/protobuf/realtime#msg-EventEnvelope",
+  "page": "realtime.proto",
+  "title": "EventEnvelope",
+  "text": "Canonical organization-scoped WebSocket event envelope emitted on GET /v1/ws. Fields: org_id, sequence, token, inference_progress, model_load."
+ },
+ {
+  "path": "/protobuf/realtime#msg-RealtimeSubscribeRequest",
+  "page": "realtime.proto",
+  "title": "RealtimeSubscribeRequest",
+  "text": "Client control frame sent on /v1/ws to filter subscribed event channels. Fields: type, channels, last_sequence."
+ },
+ {
+  "path": "/protobuf/realtime#msg-RealtimeSubscribeAck",
+  "page": "realtime.proto",
+  "title": "RealtimeSubscribeAck",
+  "text": "Server acknowledgment emitted after admitting a realtime subscription filter. Fields: type, org_id, channels, current_sequence."
+ },
+ {
+  "path": "/protobuf/realtime#msg-RealtimeHeartbeat",
+  "page": "realtime.proto",
+  "title": "RealtimeHeartbeat",
+  "text": "Server liveness heartbeat frame paired with WebSocket ping/pong frames every 15 seconds. Fields: type, server_epoch, interval_seconds."
+ },
+ {
+  "path": "/protobuf/realtime#msg-RealtimeError",
+  "page": "realtime.proto",
+  "title": "RealtimeError",
+  "text": "Structured protocol error frame emitted before closing a lagged or invalid realtime session. Fields: type, code, message, fatal."
+ },
+ {
+  "path": "/protobuf/realtime#enums",
+  "page": "realtime.proto",
+  "title": "InferenceProgressStatus",
+  "text": "Execution status for an inference.progress event. Values: INFERENCE_PROGRESS_STATUS_UNSPECIFIED, INFERENCE_PROGRESS_STATUS_QUEUED, INFERENCE_PROGRESS_STATUS_RUNNING, INFERENCE_PROGRESS_STATUS_COMPLETED, INFERENCE_PROGRESS_STATUS_FAILED."
+ },
+ {
+  "path": "/protobuf/realtime#enums",
+  "page": "realtime.proto",
+  "title": "ModelLoadStatus",
+  "text": "Serving load state for a model load event. Values: MODEL_LOAD_STATUS_UNSPECIFIED, MODEL_LOAD_STATUS_LOADING, MODEL_LOAD_STATUS_READY, MODEL_LOAD_STATUS_FAILED."
+ }
+]

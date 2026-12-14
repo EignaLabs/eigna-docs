@@ -1,0 +1,72 @@
+/* Code: the only place with a monospace. Four calm tints carry the meaning, the rest is ink. */
+.code {
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.75;
+  letter-spacing: 0;
+  font-weight: 400;
+  tab-size: 2;
+  color: color-mix(in srgb, var(--ink) 88%, transparent);
+}
+.tk-c {
+  color: var(--faint);
+}
+.tk-k {
+  color: var(--ice);
+}
+.tk-s {
+  color: var(--mineral);
+}
+.tk-n {
+  color: var(--sand);
+}
+.tk-p {
+  color: var(--soft);
+}
+/* the line under the cursor lifts a little, so long blocks are easy to follow */
+.code-line {
+  display: block;
+  padding-inline: 22px;
+  transition: background-color 160ms var(--ease-out);
+}
+.code:hover .code-line:hover {
+  background: var(--fill);
+}
+/* long lines run out softly at the right edge instead of being cut */
+.code-scroll {
+  overflow: auto;
+  overscroll-behavior-x: contain;
+}
+.code-in {
+  animation: fade 360ms var(--ease-out) both;
+}
+.scroll-none {
+  scrollbar-width: none;
+}
+.scroll-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* copied: the two sheets step back and the check draws itself */
+.copy-glyph .sheets {
+  transform-origin: center;
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 420ms var(--ease-out);
+}
+.copy-glyph .check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 420ms var(--ease-out),
+    opacity 120ms;
+}
+.copy-glyph[data-copied] .sheets {
+  opacity: 0;
+  transform: scale(0.7);
+}
+.copy-glyph[data-copied] .check {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}

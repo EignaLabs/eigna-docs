@@ -1,31 +1,38 @@
-import { protoReference, realtimeReference, restReference } from "@/lib/data";
-import type { SearchItem, TopTabId } from "@/lib/types";
+import type { IconName } from "@/components/icons/eigna-line";
+import { outline } from "@/lib/outline";
+import type { TopTabId } from "@/lib/types";
 
 export interface TopTabSpec {
   id: TopTabId;
   label: string;
   href: string;
+  icon: IconName;
+  /** One line for the phone menu, the home page and the 404. */
+  text: string;
 }
 
 export const TOP_TABS: TopTabSpec[] = [
-  { id: "architecture", label: "Bots & Platform", href: "/" },
-  { id: "security", label: "Security", href: "/security/post-quantum" },
-  { id: "rest", label: "REST API", href: "/api-reference" },
-  { id: "websockets", label: "WebSockets", href: "/websockets" },
-  { id: "protobuf", label: "Protobuf", href: "/protobuf" },
-  { id: "sdks", label: "SDKs", href: "/sdks" },
+  { id: "architecture", label: "Guides", href: "/getting-started", icon: "document", text: "Set up, connect Bots and plugins, choose compute" },
+  { id: "security", label: "Security", href: "/security/post-quantum", icon: "security", text: "Transport, vaults, the privacy firewall, model safety" },
+  { id: "rest", label: "REST API", href: "/api-reference", icon: "server", text: "Every public endpoint of api.eigna.ai" },
+  { id: "websockets", label: "WebSockets", href: "/websockets", icon: "stream", text: "Realtime events on /v1/ws" },
+  { id: "protobuf", label: "Protobuf", href: "/protobuf", icon: "schema", text: "The contracts behind every request" },
+  { id: "sdks", label: "SDKs", href: "/sdks", icon: "package", text: "Rust, TypeScript and Python" },
 ];
 
 export function normalizePathname(raw: string): string {
   const withoutHash = raw.split("#")[0]?.split("?")[0] ?? "/";
   const trimmed = withoutHash.replace(/\/+$/, "");
-  return trimmed === "" ? "/" : trimmed;
+  const p = trimmed === "" ? "/" : trimmed;
+  if (p === "/rest" || p.startsWith("/rest/")) return p.replace("/rest", "/api-reference");
+  return p;
 }
 
-export function resolveTopTab(pathname: string): TopTabId {
+export function resolveTopTab(pathname: string): TopTabId | null {
   const p = normalizePathname(pathname);
+  if (p === "/") return null;
   if (p.startsWith("/security")) return "security";
-  if (p.startsWith("/api-reference") || p === "/rest" || p.startsWith("/rest/")) return "rest";
+  if (p.startsWith("/api-reference")) return "rest";
   if (p.startsWith("/websockets")) return "websockets";
   if (p.startsWith("/protobuf")) return "protobuf";
   if (p.startsWith("/sdks")) return "sdks";
@@ -35,327 +42,237 @@ export function resolveTopTab(pathname: string): TopTabId {
 export interface SidebarLink {
   label: string;
   href: string;
-  badge?: string;
-  mono?: boolean;
+  icon?: IconName;
+  /** HTTP method, stream direction or a count, set quietly at the end of the row. */
+  hint?: string;
 }
 
 export interface SidebarGroup {
   title: string;
   items: SidebarLink[];
+  /** A group with an icon folds; the one that holds the open page is always open. */
+  icon?: IconName;
 }
 
-export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
-  if (tab === "architecture") {
-    return [
-      {
-        title: "Overview",
-        items: [
-          { label: "Introduction", href: "/" },
-          { label: "Getting started", href: "/getting-started" },
-          { label: "System architecture", href: "/architecture/overview" },
-        ],
-      },
-      {
-        title: "Bots ACP and MCP",
-        items: [
-          { label: "Bots and ACP", href: "/architecture/acp" },
-          { label: "Bots and MCP plugins", href: "/architecture/plugins-mcp" },
-        ],
-      },
-      {
-        title: "Platform and models",
-        items: [
-          { label: "Specialist models and Voice", href: "/architecture/specialist-models" },
-          { label: "Cloud Bots and Local Control", href: "/architecture/cloud-bots" },
-          { label: "Plans and dedicated compute", href: "/architecture/plans" },
-        ],
-      },
-    ];
-  }
+/** The names of the endpoint groups as they read in a menu, and their icons. */
+const TAGS: Record<string, { label: string; icon: IconName }> = {
+  Inference: { label: "Inference", icon: "answer" },
+  Models: { label: "Models", icon: "model" },
+  "Audio & Media": { label: "Audio and media", icon: "image" },
+  Voice: { label: "Voice", icon: "voice" },
+  "RAG & Documents": { label: "Documents and retrieval", icon: "sources" },
+  MCP: { label: "MCP", icon: "plugin" },
+  Usage: { label: "Usage", icon: "benchmark" },
+};
+export const tagLabel = (tag: string) => TAGS[tag]?.label ?? tag.replace(/ & /g, " and ");
+export const tagIcon = (tag: string): IconName => TAGS[tag]?.icon ?? "server";
+export const tagNames = [...new Set(outline.operations.map((op) => op.tag))];
 
-  if (tab === "security") {
-    return [
-      {
-        title: "Security and custody",
-        items: [
-          { label: "Post-quantum (eigna://)", href: "/security/post-quantum" },
-          { label: "Zero-knowledge vaults", href: "/security/zero-knowledge-vault" },
-          { label: "Privacy firewall", href: "/security/privacy-firewall" },
-          { label: "Weight-space safety ablation", href: "/security/safety-ablation" },
-        ],
-      },
-    ];
-  }
+export const GUIDES: SidebarGroup[] = [
+  {
+    title: "Start",
+    items: [
+      { label: "Introduction", href: "/", icon: "document" },
+      { label: "Getting started", href: "/getting-started", icon: "gate" },
+      { label: "System architecture", href: "/architecture/overview", icon: "network" },
+    ],
+  },
+  {
+    title: "Bots",
+    items: [
+      { label: "Bots and ACP", href: "/architecture/acp", icon: "bot" },
+      { label: "Bots and MCP plugins", href: "/architecture/plugins-mcp", icon: "plugin" },
+      { label: "Cloud Bots and local control", href: "/architecture/cloud-bots", icon: "cloud" },
+    ],
+  },
+  {
+    title: "Models and plans",
+    items: [
+      { label: "Specialist models and voice", href: "/architecture/specialist-models", icon: "expert" },
+      { label: "Plans and dedicated compute", href: "/architecture/plans", icon: "gpu" },
+    ],
+  },
+];
+
+const SECURITY: SidebarGroup[] = [
+  {
+    title: "Security and custody",
+    items: [
+      { label: "Post-quantum security", href: "/security/post-quantum", icon: "security" },
+      { label: "Zero-knowledge vaults", href: "/security/zero-knowledge-vault", icon: "lock" },
+      { label: "Privacy firewall", href: "/security/privacy-firewall", icon: "filter" },
+      { label: "Safety ablation", href: "/security/safety-ablation", icon: "policy" },
+    ],
+  },
+];
+
+export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
+  if (tab === "security") return SECURITY;
 
   if (tab === "rest") {
-    const groups: SidebarGroup[] = [
+    return [
       {
-        title: "Gateway reference",
-        items: [
-          { label: "All endpoints", href: "/api-reference", badge: String(restReference.stats.operationCount) },
-        ],
+        title: "REST API",
+        items: [{ label: "All endpoints", href: "/api-reference", icon: "server", hint: String(outline.stats.operations) }],
       },
+      ...tagNames.map((tag) => ({
+        title: tagLabel(tag),
+        icon: tagIcon(tag),
+        items: outline.operations
+          .filter((op) => op.tag === tag)
+          .map((op) => ({ label: op.summary, href: `/api-reference/op/${op.id}`, hint: op.method })),
+      })),
     ];
-    for (const tag of restReference.tags) {
-      const ops = restReference.operations.filter((o) => o.tag === tag.name);
-      groups.push({
-        title: tag.name,
-        items: ops.map((op) => ({
-          label: op.summary,
-          href: `/api-reference/op/${op.id}`,
-          badge: op.method,
-        })),
-      });
-    }
-    return groups;
   }
 
   if (tab === "websockets") {
-    const orgEvents = realtimeReference.channels.filter((c) => c.group === "Organization Events");
-    const ctrl = realtimeReference.channels.filter((c) => c.group === "Session Control");
+    const rows = (group: string): SidebarLink[] =>
+      outline.channels
+        .filter((c) => c.group === group)
+        .map((c) => ({ label: c.eventType, href: `/websockets/${c.id}`, hint: c.direction === "publish" ? "Send" : "Receive" }));
     return [
-      {
-        title: "Realtime protocol",
-        items: [
-          { label: "WebSocket overview (/v1/ws)", href: "/websockets" },
-        ],
-      },
-      {
-        title: "Organization events",
-        items: orgEvents.map((c) => ({
-          label: c.eventType,
-          href: `/websockets/${c.id}`,
-          badge: c.direction === "publish" ? "PUB" : "SUB",
-          mono: true,
-        })),
-      },
-      {
-        title: "Session control",
-        items: ctrl.map((c) => ({
-          label: c.eventType,
-          href: `/websockets/${c.id}`,
-          badge: c.direction === "publish" ? "PUB" : "SUB",
-          mono: true,
-        })),
-      },
+      { title: "Realtime", items: [{ label: "Connecting to /v1/ws", href: "/websockets", icon: "stream" }] },
+      { title: "Organization events", items: rows("Organization Events") },
+      { title: "Session control", items: rows("Session Control") },
     ];
   }
 
   if (tab === "protobuf") {
     return [
+      { title: "Contracts", items: [{ label: "Downloads and code generation", href: "/protobuf", icon: "import" }] },
       {
-        title: "Contracts and tooling",
-        items: [
-          { label: "Downloads and buf / buffa", href: "/protobuf" },
-        ],
-      },
-      {
-        title: "eigna.v1 Protobuf files",
-        items: protoReference.files.map((f) => ({
-          label: f.name,
-          href: `/protobuf/${f.id}`,
-          badge: String(f.messages.length),
-          mono: true,
-        })),
+        title: "Files in eigna.v1",
+        items: outline.protos.map((f) => ({ label: f.name, href: `/protobuf/${f.id}`, icon: "file" as const, hint: String(f.messages) })),
       },
     ];
   }
 
-  return [
-    {
-      title: "Official SDKs",
-      items: [
-        { label: "SDK quickstarts", href: "/sdks" },
-        { label: "Rust (eigna-sdk)", href: "/sdks#rust" },
-        { label: "TypeScript (@eigna/sdk)", href: "/sdks#typescript" },
-        { label: "Python (eigna-sdk)", href: "/sdks#python" },
-      ],
-    },
-  ];
+  if (tab === "sdks") {
+    return [
+      {
+        title: "Official SDKs",
+        items: [
+          { label: "Quickstarts", href: "/sdks", icon: "package" },
+          { label: "Rust", href: "/sdks#rust", icon: "code" },
+          { label: "TypeScript", href: "/sdks#typescript", icon: "code" },
+          { label: "Python", href: "/sdks#python", icon: "code" },
+        ],
+      },
+    ];
+  }
+
+  return GUIDES;
 }
 
-let cachedSearchIndex: SearchItem[] | null = null;
+export interface PageMeta {
+  title: string;
+  description: string;
+}
 
-export function getSearchIndex(): SearchItem[] {
-  if (cachedSearchIndex) return cachedSearchIndex;
-  const items: SearchItem[] = [
-    {
-      id: "page-intro",
-      title: "Introduction",
-      subtitle: "Private models, Eigna Bots, ACP, MCP plugins, and client-held post-quantum custody",
-      category: "Page",
-      path: "/",
-      keywords: "introduction architecture overview eigna bots private models acp mcp api",
-    },
-    {
-      id: "page-getting-started",
-      title: "Getting started",
-      subtitle: "Sign in on app.eigna.ai, install Eigna Bots Desktop/Mobile, templates, Factory, and Orchestrator Bot",
-      category: "Page",
-      path: "/getting-started",
-      keywords: "getting started quickstart invite sso onboarding app.eigna.ai bots.eigna.ai workspace orchestrator bot templates founder student factory",
-    },
-    {
-      id: "page-acp",
-      title: "Bots and ACP (Agent Client Protocol)",
-      subtitle: "ACP Client Authority, local acp.sock and port 17945 server, Mobile Remote Computer, eigna/factory, computer.screen",
-      category: "Page",
-      path: "/architecture/acp",
-      keywords: "acp agent client protocol initialize session prompt permission gate acp.sock 17945 eigna/bots eigna/factory computer.screen computer.input computer.control sub-bots",
-    },
-    {
-      id: "page-mcp",
-      title: "Bots and MCP plugins",
-      subtitle: "1-click OAuth plugins, QR channels, 1Password Touch ID, custom Streamable HTTP MCP servers, and POST /mcp",
-      category: "Page",
-      path: "/architecture/plugins-mcp",
-      keywords: "mcp plugins side-port tools list tools call custom mcp streamable http 2025-03-26 2025-06-18 oauth 1password telegram whatsapp signal needs you approval",
-    },
-    {
-      id: "page-specialists",
-      title: "Specialist models, Voice and Meeting Notes",
-      subtitle: "Always-on Eigna Base router, Live Duplex Voice, Bot-free Meeting Notes (/v1/meetings/notes), X-Eigna-Direct-Specialist",
-      category: "Page",
-      path: "/architecture/specialist-models",
-      keywords: "eigna base router specialist pathology histopathology radiology legal coding voice duplex meeting notes /v1/meetings/notes direct specialist header",
-    },
-    {
-      id: "page-cloud-bots",
-      title: "Cloud Bots, Local Control and Sync",
-      subtitle: "Strict 1 VM per top-level Bot, 0 per Group, 0 extra per Sub-Bot, Local Computer screen control, Desktop/Mobile sync",
-      category: "Page",
-      path: "/architecture/cloud-bots",
-      keywords: "cloud bots microvm vm ownership sub-bots local computer screen cursor control remote computer mobile encrypted sync desktop",
-    },
-    {
-      id: "page-plans",
-      title: "Plans and dedicated compute",
-      subtitle: "Free Local vs Pro (€50/mo) and Enterprise S/M/L/XL, €0.00/token on Eigna models, approved 3-day trials, billing",
-      category: "Page",
-      path: "/architecture/plans",
-      keywords: "plans pricing flat bill eur free local pro enterprise dedicated gpu single tenant unlimited weight downloads trial stripe billing",
-    },
-    {
-      id: "page-arch",
-      title: "System architecture overview",
-      subtitle: "Three isolated protocol rails: eigna://, ACP, and MCP #plugins",
-      category: "Page",
-      path: "/architecture/overview",
-      keywords: "architecture three layer commutator boundary isolation matrix",
-    },
-    {
-      id: "page-pq",
-      title: "Post-quantum security (eigna://)",
-      subtitle: "Hybrid post-quantum key exchange, digital signatures, and TLS 1.3 transport security",
-      category: "Page",
-      path: "/security/post-quantum",
-      keywords: "post quantum hybrid tls encryption security custody transport",
-    },
-    {
-      id: "page-vault",
-      title: "Zero-knowledge client vaults",
-      subtitle: "Self-custody encryption with mandatory WebAuthn Passkey reveal",
-      category: "Page",
-      path: "/security/zero-knowledge-vault",
-      keywords: "vault zero knowledge passkey webauthn ciphertext envelope",
-    },
-    {
-      id: "page-firewall",
-      title: "External harness privacy firewall",
-      subtitle: "Deterministic [EIGNA_..._N] context masking and fail-closed blocking",
-      category: "Page",
-      path: "/security/privacy-firewall",
-      keywords: "privacy firewall redaction masking fail closed external harness",
-    },
-    {
-      id: "page-safety-ablation",
-      title: "Weight-space safety ablation",
-      subtitle: "Mandatory default weight-space ablation, permanent CBRN removal, verified restricted domains",
-      category: "Page",
-      path: "/security/safety-ablation",
-      keywords: "safety ablation weight space cbrn weapons offensive cybersecurity biomedicine fail closed gate",
-    },
-    {
-      id: "page-rest",
-      title: "REST API reference",
-      subtitle: `${restReference.stats.operationCount} public OpenAPI operations plus Meeting Notes CRUD on api.eigna.ai`,
-      category: "Page",
-      path: "/api-reference",
-      keywords: "rest api openapi endpoints reference inference models voice media audio video rag documents mcp usage meetings notes",
-    },
-    {
-      id: "page-ws",
-      title: "WebSockets (/v1/ws) and realtime streams",
-      subtitle: `${realtimeReference.stats.channelCount} channels over wss://api.eigna.ai/v1/ws`,
-      category: "Page",
-      path: "/websockets",
-      keywords: "websocket ws realtime stream asyncapi event envelope protobuf",
-    },
-    {
-      id: "page-proto",
-      title: "Protobuf contracts and buf / buffa guide",
-      subtitle: `${protoReference.stats.protoFileCount} .proto schemas and eigna-v1.binpb downloads`,
-      category: "Page",
-      path: "/protobuf",
-      keywords: "protobuf proto3 binpb buf buffa sha256 download",
-    },
-    {
-      id: "page-sdks",
-      title: "Official SDKs (Rust, TypeScript, Python)",
-      subtitle: "Quickstarts for EignaLabs/eigna-sdks across REST, Meeting Notes, and WebSockets",
-      category: "Page",
-      path: "/sdks",
-      keywords: "sdk rust buffa typescript python client install quickstart meeting notes",
-    },
-  ];
+const PAGES: Record<string, PageMeta> = {
+  "/": {
+    title: "AI of your own, Bots of your own",
+    description: "The documentation of Eigna: private models, Eigna Bots, ACP, MCP plugins, security, REST API, WebSockets, Protobuf contracts and SDKs.",
+  },
+  "/getting-started": {
+    title: "Getting started",
+    description: "Create your workspace on app.eigna.ai, install Eigna Bots on desktop and phone, pick a template and connect your first plugins.",
+  },
+  "/architecture/overview": {
+    title: "System architecture",
+    description: "Models, Bots and plugins run on three separate rails. What each rail can reach, and what never crosses between them.",
+  },
+  "/architecture/acp": {
+    title: "Bots and ACP",
+    description: "Connect scripts, local AI apps or your phone to your Bots over JSON-RPC 2.0: transports, methods and working examples.",
+  },
+  "/architecture/plugins-mcp": {
+    title: "Bots and MCP plugins",
+    description: "Connect outside tools to your Bots, add a custom MCP server, or call your Eigna models from any MCP client.",
+  },
+  "/architecture/specialist-models": {
+    title: "Specialist models, voice and meeting notes",
+    description: "How Eigna Base routes to your specialist models, how meeting notes work without a bot in the call, and how to call a specialist directly.",
+  },
+  "/architecture/cloud-bots": {
+    title: "Cloud Bots, local control and sync",
+    description: "Run Bots on your computer or in their own Linux microVM, control your screen from your phone, and keep devices in sync.",
+  },
+  "/architecture/plans": {
+    title: "Plans and dedicated compute",
+    description: "Flat plans in EUR without a price per token on Eigna models, from free local use to dedicated GPUs for one organization.",
+  },
+  "/security/post-quantum": {
+    title: "Post-quantum security",
+    description: "How eigna:// protects sessions, API traffic and vaults with hybrid post-quantum security on top of TLS 1.3.",
+  },
+  "/security/zero-knowledge-vault": {
+    title: "Zero-knowledge vaults",
+    description: "Your device creates and holds the keys. What is stored on each side, and why Eigna cannot read it.",
+  },
+  "/security/privacy-firewall": {
+    title: "Privacy firewall",
+    description: "What Eigna Bots masks before a turn leaves for an outside app, how masking is reversed, and what is blocked.",
+  },
+  "/security/safety-ablation": {
+    title: "Safety ablation",
+    description: "Which capabilities are removed from the weights of every Eigna model, and how verified organizations are handled.",
+  },
+  "/api-reference": {
+    title: "REST API reference",
+    description: `All ${outline.stats.operations} public endpoints of api.eigna.ai with parameters, schemas, status codes and examples in cURL, TypeScript, Python and Rust.`,
+  },
+  "/websockets": {
+    title: "WebSockets and realtime events",
+    description: `Connect to wss://api.eigna.ai/v1/ws: authentication, ordering, reconnects and all ${outline.stats.channels} channels with payloads.`,
+  },
+  "/protobuf": {
+    title: "Protobuf contracts",
+    description: "Download the eigna.v1 schemas and the compiled descriptor, verify their SHA-256 digests and generate typed clients.",
+  },
+  "/sdks": {
+    title: "Official SDKs",
+    description: "Install the Eigna SDK for Rust, TypeScript or Python and make your first REST, meeting notes and realtime calls.",
+  },
+};
 
-  for (const op of restReference.operations) {
-    items.push({
-      id: `op-${op.id}`,
-      title: `${op.method} ${op.path}`,
-      subtitle: `${op.summary} · ${op.tag}`,
-      category: "REST Endpoint",
-      badge: op.method,
-      path: `/api-reference/op/${op.id}`,
-      keywords: `${op.method} ${op.path} ${op.operationId} ${op.summary} ${op.tag} ${op.description}`,
-    });
-  }
+const NOT_FOUND: PageMeta = { title: "This page is not here", description: "The address does not lead to a page of the Eigna documentation." };
 
-  for (const ch of realtimeReference.channels) {
-    items.push({
-      id: `ws-${ch.id}`,
-      title: ch.channel,
-      subtitle: `${ch.eventType} · ${ch.summary}`,
-      category: "WebSocket",
-      badge: ch.direction === "publish" ? "PUB" : "SUB",
-      path: `/websockets/${ch.id}`,
-      keywords: `${ch.channel} ${ch.eventType} ${ch.protoMessage} ${ch.summary}`,
-    });
-  }
+/** Title and description of a page, or null when there is no such page. */
+export function findPage(pathname: string): PageMeta | null {
+  const p = normalizePathname(pathname);
+  if (PAGES[p]) return PAGES[p];
+  const op = outline.operations.find((o) => p === `/api-reference/op/${o.id}`);
+  if (op) return { title: op.summary, description: `${op.method} ${op.path} on api.eigna.ai: parameters, request and response schemas, status codes and examples in four languages.` };
+  const channel = outline.channels.find((c) => p === `/websockets/${c.id}`);
+  if (channel) return { title: channel.eventType, description: `${channel.summary} on ${channel.channel}: payload schema, example frame and client code.` };
+  const proto = outline.protos.find((f) => p === `/protobuf/${f.id}`);
+  if (proto) return { title: proto.name, description: `${proto.name} of the eigna.v1 contracts: services, messages, fields, enums and the canonical source.` };
+  return null;
+}
 
-  for (const file of protoReference.files) {
-    items.push({
-      id: `proto-file-${file.id}`,
-      title: file.name,
-      subtitle: `${file.packageName} · ${file.messages.length} messages, ${file.services.length} services`,
-      category: "Protobuf",
-      badge: "PROTO",
-      path: `/protobuf/${file.id}`,
-      keywords: `${file.name} ${file.file} ${file.messages.map((m) => m.name).join(" ")} ${file.services.map((s) => s.name).join(" ")}`,
-    });
-    for (const msg of file.messages) {
-      items.push({
-        id: `proto-msg-${file.id}-${msg.name}`,
-        title: `eigna.v1.${msg.name}`,
-        subtitle: `${file.name} · ${msg.doc || `${msg.fields.length} fields`}`,
-        category: "Protobuf",
-        badge: "MSG",
-        path: `/protobuf/${file.id}#msg-${msg.name}`,
-        keywords: `${msg.name} ${file.name} ${msg.doc} ${msg.fields.map((f) => f.name).join(" ")}`,
-      });
-    }
-  }
+export const pageMeta = (pathname: string): PageMeta => findPage(pathname) ?? NOT_FOUND;
+export const documentTitle = (pathname: string) => `Eigna Docs: ${pageMeta(pathname).title}`;
 
-  cachedSearchIndex = items;
-  return items;
+/** Every page in reading order. The prerenderer, the sitemap and "previous and next" follow it. */
+export const PAGE_ORDER: string[] = [
+  ...GUIDES.flatMap((g) => g.items.map((i) => i.href)),
+  ...SECURITY.flatMap((g) => g.items.map((i) => i.href)),
+  "/api-reference",
+  ...tagNames.flatMap((tag) => outline.operations.filter((o) => o.tag === tag).map((o) => `/api-reference/op/${o.id}`)),
+  "/websockets",
+  ...outline.channels.map((c) => `/websockets/${c.id}`),
+  "/protobuf",
+  ...outline.protos.map((f) => `/protobuf/${f.id}`),
+  "/sdks",
+];
+
+const LABELS = new Map([...GUIDES, ...SECURITY].flatMap((g) => g.items.map((i) => [i.href, i.label] as const)));
+/** The name of a page as the menus use it. */
+export const pageLabel = (pathname: string) => LABELS.get(normalizePathname(pathname)) ?? pageMeta(pathname).title;
+
+export function neighbours(pathname: string): { previous: string | null; next: string | null } {
+  const at = PAGE_ORDER.indexOf(normalizePathname(pathname));
+  if (at < 0) return { previous: null, next: null };
+  return { previous: PAGE_ORDER[at - 1] ?? null, next: PAGE_ORDER[at + 1] ?? null };
 }

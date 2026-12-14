@@ -1,0 +1,139 @@
+/* The 3D figures: no frame around them. A soft light on the ground, the set on it, its words beside it. */
+.scene-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio, 1.9);
+  margin-block: -10px 8px;
+  overflow: hidden;
+}
+.scene-light {
+  position: absolute;
+  inset: 4% 8% 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 7%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 1400ms var(--ease-out);
+}
+:root[data-theme="light"] .scene-light {
+  background: radial-gradient(closest-side, #f0f2f4, transparent);
+}
+.scene-stage[data-state="ready"] .scene-light {
+  opacity: 1;
+}
+.scene-stage canvas {
+  z-index: 1;
+  animation: fade 900ms var(--ease-out) both;
+}
+.scene-label {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-out);
+}
+.scene-stage[data-state="ready"] .scene-label {
+  opacity: 1;
+  transition-delay: 500ms;
+}
+.scene-stage[data-state="ready"] .scene-label[data-dim] {
+  opacity: 0.42;
+  transition-delay: 0ms;
+}
+.scene-label > span {
+  position: absolute;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: 190px;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: -0.006em;
+}
+.scene-label[data-align="center"] > span {
+  top: 6px;
+  left: 0;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.scene-label[data-align="left"] > span {
+  top: 0;
+  left: 6px;
+  transform: translateY(-50%);
+}
+.scene-label b {
+  font-weight: 400;
+  color: var(--ink);
+}
+.scene-label i {
+  font-size: 13.5px;
+  font-style: normal;
+  color: var(--faint);
+}
+.scene-words {
+  animation: appear 620ms var(--ease-out) both;
+}
+
+/* without WebGL the words stand in a row */
+.scene-stage[data-state="flat"] {
+  aspect-ratio: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px 48px;
+  padding-block: 56px;
+}
+.scene-stage[data-state="flat"] .scene-label,
+.scene-stage[data-state="flat"] .scene-label > span {
+  position: static;
+  width: auto;
+  height: auto;
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 48rem) {
+  .scene-stage {
+    width: calc(100% + 2 * var(--pad));
+    margin-inline: calc(-1 * var(--pad));
+    aspect-ratio: 1 / 0.72;
+  }
+  .scene-label > span {
+    max-width: 120px;
+    font-size: 13.5px;
+  }
+  .scene-label i {
+    display: none;
+  }
+  /* the tab already names what is lit, so only the words below a part have room */
+  .scene-stage .scene-label[data-align="left"],
+  .scene-stage[data-state="ready"] .scene-label[data-dim] {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ the Figure on the start page */
+.figure-stage {
+  position: relative;
+}
+.figure-stage::before {
+  content: "";
+  position: absolute;
+  inset: 8% 24%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--aura), transparent);
+  filter: blur(8px);
+  opacity: 0;
+  transition: opacity 1800ms var(--ease-out) 400ms;
+}
+.figure-stage[data-mode="webgl"]::before {
+  opacity: 0.7;
+}
+.figure-stage-canvas {
+  position: absolute;
+  inset: -6% 0;
+  cursor: pointer;
+}

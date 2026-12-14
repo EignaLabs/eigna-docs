@@ -1,5 +1,8 @@
-import { Check, Copy } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { createContext, memo, useContext, useId, useMemo, useState } from "react";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { SlidingThumb } from "@/components/ui/SlidingThumb";
+import { normalizeLanguage, tokenize } from "@/lib/highlight";
+import { pickLanguage, useLanguage } from "@/lib/language";
 import { cn } from "@/lib/utils";
 
 export interface CodeTab {
@@ -14,238 +17,90 @@ interface CodeBlockProps {
   language?: string;
   title?: string;
   tabs?: CodeTab[];
-  maxHeightClass?: string;
+  /** Set when the tabs are programming languages: the choice then holds for every example of the site. */
+  languages?: boolean;
+  maxHeight?: number;
   className?: string;
 }
 
-const KEYWORD_SETS: Record<string, Set<string>> = {
-  protobuf: new Set([
-    "syntax",
-    "package",
-    "import",
-    "option",
-    "service",
-    "rpc",
-    "returns",
-    "message",
-    "enum",
-    "oneof",
-    "repeated",
-    "optional",
-    "map",
-    "reserved",
-    "extend",
-    "stream",
-    "true",
-    "false",
-  ]),
-  ts: new Set([
-    "import",
-    "from",
-    "export",
-    "const",
-    "let",
-    "async",
-    "await",
-    "for",
-    "of",
-    "if",
-    "return",
-    "new",
-    "true",
-    "false",
-    "null",
-  ]),
-  rust: new Set([
-    "use",
-    "pub",
-    "async",
-    "fn",
-    "let",
-    "mut",
-    "if",
-    "return",
-    "await",
-    "Ok",
-    "Err",
-    "Some",
-    "None",
-    "Result",
-    "true",
-    "false",
-  ]),
-  python: new Set([
-    "import",
-    "from",
-    "async",
-    "def",
-    "with",
-    "as",
-    "for",
-    "in",
-    "if",
-    "await",
-    "return",
-    "None",
-    "True",
-    "False",
-  ]),
-  bash: new Set(["curl", "shasum", "buf", "pnpm", "cargo", "uv"]),
-};
+/** Set by the index generator: every tab of an example is written out, so the search and the assistant know them all. */
+export const EveryTab = createContext(false);
 
-const PROTO_TYPES = new Set([
-  "string",
-  "bool",
-  "bytes",
-  "int32",
-  "int64",
-  "uint32",
-  "uint64",
-  "sint32",
-  "sint64",
-  "double",
-  "float",
-]);
+export const CodeLines = memo(function CodeLines({ code, language, title }: { code: string; language: string; title?: string }) {
+  const lang = normalizeLanguage(language);
+  const lines = useMemo(() => code.replace(/\n$/, "").split("\n").map((line) => tokenize(line, lang)), [code, lang]);
+  return (
+    <pre className="code m-0 w-max min-w-full py-[18px]" data-code={title ?? ""} data-lang={lang}>
+      <code>
+        {lines.map((tokens, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a line is its place
+          <span key={i} className="code-line">
+            {/* biome-ignore lint/suspicious/noArrayIndexKey: a token is its place */}
+            {tokens.map((t, k) => (t.tint ? <span key={k} className={`tk-${t.tint}`}>{t.text}</span> : t.text))}
+            {tokens.length === 1 && !tokens[0].text ? " " : null}
+          </span>
+        ))}
+      </code>
+    </pre>
+  );
+});
 
-function highlightLine(line: string, lang: string): ReactNode {
-  if (lang === "text" || !line) return line;
+export function CodeBlock({ code = "", language = "text", title, tabs, languages, maxHeight = 520, className }: CodeBlockProps) {
+  const preferred = useLanguage();
+  const everyTab = useContext(EveryTab);
+  const [own, setOwn] = useState(0);
+  const id = useId();
 
-  const trimmed = line.trimStart();
-  if (
-    ((lang === "protobuf" || lang === "ts" || lang === "rust") && trimmed.startsWith("//")) ||
-    ((lang === "python" || lang === "bash") && trimmed.startsWith("#"))
-  ) {
-    return <span className="text-ink-muted italic">{line}</span>;
-  }
+  const wanted = languages ? (tabs?.findIndex((t) => t.id === preferred) ?? -1) : own;
+  const at = wanted < 0 ? 0 : wanted;
+  const shown = tabs?.[at] ?? { id: "only", label: title ?? "", language, code };
 
-  const keywords = KEYWORD_SETS[lang];
-  const tokenRe =
-    /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/.*$|#.*$|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
-
-  const parts: ReactNode[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-  let keyIdx = 0;
-
-  while ((match = tokenRe.exec(line)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(line.slice(lastIndex, match.index));
-    }
-    const token = match[0];
-    let cls = "";
-
-    if ((token.startsWith("//") && (lang === "protobuf" || lang === "ts" || lang === "rust")) || (token.startsWith("#") && (lang === "python" || lang === "bash"))) {
-      cls = "text-ink-muted italic";
-    } else if (token.startsWith('"') || token.startsWith("'")) {
-      if (lang === "json" && line.slice(match.index + token.length).trimStart().startsWith(":")) {
-        cls = "text-ice-700 dark:text-ice-300";
-      } else {
-        cls = "text-mineral-700 dark:text-mineral-300";
-      }
-    } else if (/^\d/.test(token)) {
-      cls = "text-sand-700 dark:text-sand-300";
-    } else if (lang === "json" && (token === "true" || token === "false" || token === "null")) {
-      cls = "text-sand-700 dark:text-sand-300";
-    } else if (keywords?.has(token)) {
-      cls = "text-ice-700 dark:text-ice-300 font-medium";
-    } else if (lang === "protobuf" && PROTO_TYPES.has(token)) {
-      cls = "text-sand-700 dark:text-sand-300";
-    } else if (/^[A-Z][A-Za-z0-9_]+$/.test(token) && lang !== "json") {
-      cls = "text-ice-700 dark:text-ice-300";
-    }
-
-    parts.push(cls ? <span key={keyIdx++} className={cls}>{token}</span> : token);
-    lastIndex = match.index + token.length;
-  }
-
-  if (lastIndex < line.length) {
-    parts.push(line.slice(lastIndex));
-  }
-  return parts;
-}
-
-export function CodeBlock({
-  code,
-  language,
-  title,
-  tabs,
-  maxHeightClass = "max-h-[460px]",
-  className,
-}: CodeBlockProps) {
-  const [activeTab, setActiveTab] = useState(0);
-  const [copied, setCopied] = useState(false);
-
-  const activeText = tabs && tabs.length > 0 ? (tabs[activeTab]?.code ?? tabs[0].code) : (code ?? "");
-  const activeLang = (tabs && tabs.length > 0 ? (tabs[activeTab]?.language ?? tabs[0].label) : language ?? "text").toLowerCase();
-
-  const renderedLines = useMemo(() => {
-    return activeText.split("\n").map((line, i) => (
-      <span key={i} className="block">
-        {highlightLine(line, activeLang)}
-        {line === "" ? "\u00a0" : null}
-      </span>
-    ));
-  }, [activeLang, activeText]);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(activeText);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
-  };
+  if (everyTab) return (tabs ?? [shown]).map((t) => <CodeLines key={t.id} code={t.code} language={t.language ?? t.label} title={t.label} />);
 
   return (
-    <div
-      className={cn(
-        "overflow-hidden rounded-[4px] border border-hairline bg-[var(--doc-code-bg)]",
-        className,
-      )}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3 py-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-1">
-          {tabs && tabs.length > 0 ? (
-            tabs.map((tab, idx) => (
+    <div className={cn("overflow-hidden rounded-[18px] bg-raised light:bg-raised-2 inset-ring inset-ring-line light:inset-ring-transparent", className)}>
+      <div className="flex items-center justify-between gap-3 border-b border-line py-1.5 pr-2 pl-2">
+        {tabs ? (
+          <div role="tablist" aria-label={title ?? "Examples"} className="scroll-none relative flex min-w-0 items-center overflow-x-auto">
+            <SlidingThumb watch={at} />
+            {tabs.map((tab, i) => (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(idx)}
+                role="tab"
+                id={`${id}-${tab.id}`}
+                aria-selected={i === at}
+                aria-controls={`${id}-panel`}
+                tabIndex={i === at ? 0 : -1}
+                data-on={i === at ? "" : undefined}
+                onClick={() => (languages ? pickLanguage(tab.id) : setOwn(i))}
+                onKeyDown={(e) => {
+                  const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+                  if (!step) return;
+                  e.preventDefault();
+                  const to = (i + step + tabs.length) % tabs.length;
+                  if (languages) pickLanguage(tabs[to].id);
+                  else setOwn(to);
+                  (e.currentTarget.parentElement?.querySelectorAll("[role=tab]")[to] as HTMLElement | undefined)?.focus();
+                }}
                 className={cn(
-                  "rounded-full px-2.5 py-1 text-xs font-normal transition-colors cursor-pointer",
-                  idx === activeTab
-                    ? "border border-hairline-strong bg-surface-elevated text-ink"
-                    : "border border-transparent text-ink-muted hover:text-ink",
+                  "relative h-9 shrink-0 rounded-[10px] border-0 bg-transparent px-3 text-[13.5px] whitespace-nowrap transition-colors duration-200",
+                  i === at ? "text-ink" : "text-faint hover:text-ink",
                 )}
               >
                 {tab.label}
               </button>
-            ))
-          ) : (
-            <span className="font-mono text-[11.5px] font-normal text-ink-muted">
-              {title || activeLang || "Code"}
-            </span>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label="Copy code snippet"
-          className="inline-flex items-center gap-1 rounded-full border border-hairline px-2.5 py-1 text-[11px] font-normal text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink cursor-pointer"
-        >
-          {copied ? <Check className="h-3.5 w-3.5 text-mineral-700 dark:text-mineral-300" /> : <Copy className="h-3.5 w-3.5" />}
-          <span>{copied ? "Copied" : "Copy"}</span>
-        </button>
-      </div>
-      <pre
-        className={cn(
-          "doc-scroll overflow-auto p-3.5 font-mono text-[12.5px] leading-relaxed text-ink",
-          maxHeightClass,
+            ))}
+          </div>
+        ) : (
+          <p className="min-w-0 truncate py-1.5 pl-3.5 text-[13.5px] text-soft">{title}</p>
         )}
-      >
-        <code>{renderedLines}</code>
-      </pre>
+        <CopyButton text={shown.code} className="max-xs:[&>span]:sr-only" />
+      </div>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region has to be reachable by keyboard */}
+      <div key={shown.id} id={`${id}-panel`} role={tabs ? "tabpanel" : undefined} aria-labelledby={tabs ? `${id}-${shown.id}` : undefined} tabIndex={0} className="code-scroll scroll-thin code-in" style={{ maxHeight }}>
+        <CodeLines code={shown.code} language={shown.language ?? shown.label} />
+      </div>
     </div>
   );
 }

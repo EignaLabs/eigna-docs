@@ -1,0 +1,346 @@
+/* The dock in the corner: back to the top, and under it the assistant. The same mark, places and motion as on
+   bots.eigna.ai. Ice is light only: the star while it thinks, the caret while it writes. */
+.dock {
+  --spark-light: var(--ice);
+  --spark-inverse: #3e5a73;
+  position: fixed;
+  right: clamp(14px, 2.2vw, 32px);
+  bottom: clamp(14px, 2.2vw, 28px);
+  z-index: 45;
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  pointer-events: none;
+}
+:root[data-theme="light"] .dock {
+  --spark-inverse: #9db6cc;
+}
+.dock > * {
+  pointer-events: auto;
+}
+.dock-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--bg-1) 94%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  transition:
+    transform 500ms var(--ease-out),
+    opacity 400ms var(--ease-out),
+    visibility 0s;
+}
+.to-top {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.92);
+  transition:
+    transform 500ms var(--ease-out),
+    opacity 300ms var(--ease-out),
+    visibility 0s linear 500ms;
+}
+.to-top[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    transform 600ms var(--ease-out),
+    opacity 400ms var(--ease-out),
+    visibility 0s;
+}
+.to-top-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  overflow: visible;
+}
+.to-top-ring rect {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.to-top-arrow {
+  transition: transform 500ms var(--ease-out);
+}
+.to-top:hover .to-top-arrow {
+  transform: translateY(-3px);
+}
+
+/* ------------------------------------------------------------------ the star */
+.spark {
+  display: block;
+  width: auto;
+  overflow: visible;
+}
+.spark path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 500ms var(--ease-out);
+}
+@keyframes spark-glint {
+  /* four equal points: a quarter turn ends where it began */
+  0%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  85% {
+    opacity: 0.55;
+    transform: scale(0.72) rotate(45deg);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(90deg);
+  }
+}
+@keyframes spark-think {
+  50% {
+    transform: rotate(90deg) scale(0.78);
+  }
+  100% {
+    transform: rotate(180deg) scale(1);
+  }
+}
+[data-state="thinking"] > .spark path,
+.da-thinking .spark path {
+  fill: var(--spark-light);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-state="idle"] > .spark path {
+    animation: spark-glint 5.2s var(--ease-io) infinite;
+  }
+  [data-state="thinking"] > .spark path,
+  .da-thinking .spark path {
+    animation: spark-think 1.4s var(--ease-io) infinite;
+  }
+}
+.da-launcher {
+  --spark-light: var(--spark-inverse);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.da-launcher .spark {
+  height: 24px;
+}
+.da-launcher:hover {
+  transform: translateY(-2px);
+}
+.da-launcher:active,
+.da-launcher[data-open] {
+  transform: scale(0.96);
+}
+
+/* ------------------------------------------------------------------ the panel */
+@keyframes da-open {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.965);
+  }
+}
+@keyframes da-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes da-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+.da-scrim {
+  display: none;
+}
+.da-panel {
+  position: absolute;
+  right: 0;
+  bottom: 62px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(440px, calc(100vw - 28px));
+  height: min(700px, calc(100dvh - 124px));
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  background: var(--bg-1);
+  color: var(--ink);
+  box-shadow:
+    0 50px 100px -36px rgba(0, 0, 0, 0.5),
+    0 12px 28px -18px rgba(0, 0, 0, 0.3);
+  transform-origin: calc(100% - 26px) calc(100% + 36px);
+  animation: da-open 460ms var(--ease-out) both;
+  transition:
+    width 560ms var(--ease-out),
+    height 560ms var(--ease-out);
+}
+:root[data-theme="light"] .da-panel {
+  border-color: var(--line);
+  background: var(--bg-0);
+}
+.da-panel[data-wide] {
+  width: min(720px, calc(100vw - 64px));
+  height: calc(100dvh - 180px);
+}
+.dock:has(.da-panel) {
+  z-index: 60;
+}
+.da-in,
+.da-rise {
+  animation: da-up 560ms var(--ease-out) both;
+}
+.da-log {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation-delay: 80ms;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
+.da-thinking {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+  color: var(--soft);
+}
+.da-thinking span {
+  animation: da-up 500ms var(--ease-out) both;
+}
+@keyframes da-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+.da-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  border-radius: 1px;
+  vertical-align: -0.16em;
+  background: var(--spark-light);
+  animation: da-blink 1.1s ease-in-out infinite;
+}
+.da-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 17px;
+  background: var(--fill-2);
+  transition: background-color 200ms var(--ease-out);
+}
+.da-field:focus-within {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+.da-field textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  max-height: 140px;
+  padding: 8px 4px 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 22px;
+  resize: none;
+  outline: none;
+  field-sizing: content;
+}
+.da-field textarea::placeholder {
+  color: var(--faint);
+}
+.da-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  transition: opacity 200ms var(--ease-out);
+}
+.da-send:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.da-send[data-stop] {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+
+/* phones: a sheet over a dimmed page */
+@media (max-width: 640px) {
+  .dock {
+    grid-auto-flow: column;
+    gap: 8px;
+  }
+  .dock-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+  }
+  .da-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: var(--scrim);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: fade 400ms var(--ease-out) both;
+  }
+  .da-panel,
+  .da-panel[data-wide] {
+    --da-top: max(44px, calc(env(safe-area-inset-top) + 16px));
+    position: fixed;
+    inset: calc(var(--vv-top, 0px) + var(--da-top)) 0 auto 0;
+    z-index: 2;
+    width: auto;
+    height: calc(var(--vv-h, 100dvh) - var(--da-top));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0;
+    border-radius: 24px 24px 0 0;
+    animation: da-sheet 520ms var(--ease-out) both;
+  }
+  .dock:has(.da-panel) .da-launcher {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .da-panel::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: var(--line-strong);
+  }
+  .da-send {
+    width: 44px;
+    height: 44px;
+  }
+  .da-field textarea {
+    min-height: 44px;
+    padding-block: 11px;
+  }
+}

@@ -47,6 +47,8 @@ test("Terminology hygiene: zero legacy or disallowed product copy", () => {
   const hits = [];
   for (const file of files) {
     const rel = relative(ROOT, file);
+    // Server code is not copy: the model SDK names its endpoints itself.
+    if (rel.startsWith("api/")) continue;
     const content = readFileSync(file, "utf8");
     for (const rule of PUBLIC_COPY_RULES) {
       const m = content.match(rule.re);
@@ -126,17 +128,18 @@ test("Deployment config and brand assets are present and valid", () => {
   );
 });
 
-test("Interactive architecture figures are compiled as React TSX components with SVG and theme sync", () => {
-  const expectedFigures = ["FigureArchitecture", "FigurePqVault", "FigurePrivacyFirewall"];
-  for (const name of expectedFigures) {
-    const tsxPath = join(ROOT, "src", "components", "figures", `${name}.tsx`);
-    assert.ok(existsSync(tsxPath), `Missing figure component: ${name}.tsx`);
-    const code = readFileSync(tsxPath, "utf8");
+test("The three 3D figures have words, modes and a stage that works without WebGL", () => {
+  const figures = { FigureArchitecture: "architecture", FigurePqVault: "vault", FigurePrivacyFirewall: "firewall" };
+  for (const [name, scene] of Object.entries(figures)) {
+    const code = readFileSync(join(ROOT, "src", "components", "figures", `${name}.tsx`), "utf8");
     assert.ok(code.includes(`export function ${name}()`), `${name}.tsx must export ${name}`);
-    assert.ok(code.includes("<svg") && code.includes("viewBox="), `${name}.tsx must render inline SVG`);
-    assert.ok(code.includes("MutationObserver"), `${name}.tsx must sync dark/light themes`);
-    assert.ok(code.includes("ef-inspector") && code.includes("ef-tabs"), `${name}.tsx must include tabs and inspector`);
+    assert.ok(code.includes(`@/components/three/${scene}`), `${name}.tsx must load its own scene`);
+    assert.ok(existsSync(join(ROOT, "src", "components", "three", `${scene}.ts`)), `Missing scene: ${scene}.ts`);
+    assert.ok(/description="[^"]{60,}"/.test(code), `${name}.tsx must describe its picture in words`);
+    assert.equal((code.match(/\bnote: "/g) ?? []).length, 3, `${name}.tsx must explain its three modes`);
   }
+  const shared = readFileSync(join(ROOT, "src", "components", "three", "SceneFigure.tsx"), "utf8");
+  assert.ok(shared.includes('role="tablist"') && shared.includes('setState("flat")') && shared.includes("setTheme"), "SceneFigure.tsx must offer modes, both themes and a flat fallback");
 });
 
 test("Platform guides, safety ablation, and /rest route alias are wired in routes and pages", () => {
@@ -221,4 +224,29 @@ test("Public security posture: zero wire-level cryptographic schematics or non-p
     }
   }
   assert.deepEqual(hits, [], `Security posture leaks found:\n${hits.join("\n")}`);
+});
+
+test("Brand: one typeface, no interface monospace, no dot separators, no icon packages", () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+  const packages = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+  assert.deepEqual(packages.filter((name) => name.startsWith("@fontsource")), ["@fontsource-variable/onest"]);
+  assert.equal(packages.includes("lucide-react"), false, "Icons come from src/components/icons (Eigna Line)");
+  const hits = [];
+  for (const file of files) {
+    const rel = relative(ROOT, file);
+    if (!rel.startsWith("src/") || rel.startsWith("src/generated/") || !/\.(tsx?|css)$/.test(rel)) continue;
+    const code = readFileSync(file, "utf8");
+    if (/\bfont-mono\b|--font-mono\b/.test(code)) hits.push(`${rel}: monospace outside of code blocks`);
+    if (/\u00b7|\u2022/.test(code.replace(/\/(?:[^/\n\\]|\\.)+\/[a-z]*/g, ""))) hits.push(`${rel}: dot separator`);
+    if (/\b(?:Inter|Geist|Roboto|Poppins|Manrope|Satoshi)\b/.test(code)) hits.push(`${rel}: foreign typeface`);
+  }
+  assert.deepEqual(hits, []);
+});
+
+test("Every page has a title and a description that fit a search result", () => {
+  const outline = JSON.parse(readFileSync(join(ROOT, "src", "generated", "outline.json"), "utf8"));
+  const pages = Object.keys(outline.toc);
+  assert.equal(pages.length, 16 + outline.operations.length + outline.channels.length + outline.protos.length);
+  const routes = readFileSync(join(ROOT, "src", "lib", "routes.ts"), "utf8");
+  for (const [, text] of routes.matchAll(/^\s+description: "([^"]+)"/gm)) assert.ok(text.length <= 165, `Too long for a search result: ${text}`);
 });
