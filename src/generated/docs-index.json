@@ -92,7 +92,7 @@
   "path": "/architecture/overview#three-rails",
   "page": "System architecture",
   "title": "Three rails, kept apart",
-  "text": "Choose a rail to see what travels on it. The request below the model is the one your client really sends. Eigna Bots On your device Your models Sealed for you Your Bots A disk each Plugins Behind the line A private request on eigna://. Prompts travel encrypted from end to end, straight into the models of your organization. No other organization can see them.",
+  "text": "Choose a rail to see where it leads, with an example of what travels on it. Eigna Bots On your device Your models Sealed for you Your Bots A disk each Plugins Behind the line A private request on eigna://. Prompts travel encrypted from end to end, straight into the models of your organization. No other organization can see them.",
   "codes": [
    {
     "title": "",

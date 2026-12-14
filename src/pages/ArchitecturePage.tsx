@@ -126,7 +126,7 @@ function OverviewPage() {
         <p>Eigna keeps models, Bots and outside plugins on three separate rails. Keys never cross from one to another.</p>
       </PageHead>
 
-      <Section id="three-rails" title="Three rails, kept apart" lead="Choose a rail to see what travels on it. The request below the model is the one your client really sends.">
+      <Section id="three-rails" title="Three rails, kept apart" lead="Choose a rail to see where it leads, with an example of what travels on it.">
         <FigureArchitecture />
       </Section>
 
