@@ -29,7 +29,7 @@ function renderOutboundCard() {
     <g data-dim-except="blocked">
       <text x="34" y="242" fill="var(--ef-text-sub)" font-family="var(--ef-sans)" font-size="11.5" font-weight="550">Read</text>
       <rect x="74" y="226" width="150" height="26" rx="6" fill="var(--ef-red-soft)" stroke="var(--ef-red-border)" stroke-width="1" />
-      <text x="149" y="239.5" text-anchor="middle" dominant-baseline="central" fill="var(--ef-red-text)" font-family="var(--ef-mono)" font-size="11" font-weight="650">~/.ssh/id_ed25519</text>
+      <text x="149" y="239.5" text-anchor="middle" dominant-baseline="central" fill="var(--ef-red-text)" font-family="var(--ef-mono)" font-size="11" font-weight="650">~/.ssh/id_private</text>
     </g>
 
     ${svgPill({
@@ -304,8 +304,8 @@ export function buildFigure3() {
           tone: "emerald",
           segments: [
             { text: "Sealed inside " },
-            { text: "X25519 + ML-KEM-1024", tone: "emerald" },
-            { text: " envelope → eigna://org/acme/model/finance\n" },
+            { text: "Hybrid Post-Quantum", tone: "emerald" },
+            { text: " channel → eigna://org/acme/model/finance\n" },
             { text: "Unmasked inside private model · 0 external hops", tone: "emerald" },
           ],
         },
@@ -362,7 +362,7 @@ export function buildFigure3() {
           tone: "slate",
           segments: [
             { text: "Read private key " },
-            { text: "~/.ssh/id_ed25519", tone: "red" },
+            { text: "~/.ssh/id_private", tone: "red" },
             { text: " and attach to external ACP session" },
           ],
         },

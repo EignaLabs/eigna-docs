@@ -5,7 +5,7 @@ import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCANNED_EXTENSIONS = new Set([".mdx", ".md", ".jsx", ".tsx", ".ts", ".js", ".mjs", ".json", ".svg", ".css", ".html"]);
+const SCANNED_EXTENSIONS = new Set([".mdx", ".md", ".jsx", ".tsx", ".ts", ".js", ".mjs", ".json", ".svg", ".css", ".html", ".proto"]);
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "tests"]);
 
 function collectFiles(dir, out = []) {
@@ -162,7 +162,7 @@ test("Platform guides, safety ablation, and /rest route alias are wired in route
   assert.ok(securitySrc.includes('"/security/safety-ablation"'), "SecurityPage.tsx must render /security/safety-ablation");
 });
 
-test("TSX prose hygiene: zero double-dash prose separators in documentation pages", () => {
+test("TSX prose hygiene: zero double-dash or em-dash prose separators in documentation pages", () => {
   const hits = [];
   for (const file of files) {
     if (extname(file) !== ".tsx") continue;
@@ -173,7 +173,52 @@ test("TSX prose hygiene: zero double-dash prose separators in documentation page
       if (/\s--\s/.test(line)) {
         hits.push(`${rel}:${idx + 1}: contains prose "--": ${line.trim()}`);
       }
+      if (line.includes("\u2014")) {
+        hits.push(`${rel}:${idx + 1}: contains em dash "—": ${line.trim()}`);
+      }
     });
   }
-  assert.deepEqual(hits, [], `Prose double-dash violations found in TSX pages:\n${hits.join("\n")}`);
+  assert.deepEqual(hits, [], `Prose dash violations found in TSX pages:\n${hits.join("\n")}`);
+});
+
+test("Interference v1.0 brand tokens, sentence-case navigation, and Bots ACP/MCP/API guides are enforced", () => {
+  const css = readFileSync(join(ROOT, "src", "index.css"), "utf8").toLowerCase();
+  for (const hex of ["#0d0e10", "#1b1d21", "#f2f3f5", "#6b7079", "#9db6cc", "#93ada4", "#b9a68c", "#c08e85"]) {
+    assert.ok(css.includes(hex), `Missing Interference v1.0 brand token ${hex} in src/index.css`);
+  }
+
+  const sidebar = readFileSync(join(ROOT, "src", "components", "layout", "Sidebar.tsx"), "utf8");
+  const topNav = readFileSync(join(ROOT, "src", "components", "layout", "TopNav.tsx"), "utf8");
+  assert.equal(/\buppercase\b/.test(sidebar), false, "Sidebar labels must use sentence case (no uppercase utility)");
+  assert.equal(/\buppercase\b/.test(topNav), false, "TopNav labels must use sentence case (no uppercase utility)");
+
+  const archSrc = readFileSync(join(ROOT, "src", "pages", "ArchitecturePage.tsx"), "utf8");
+  const restSrc = readFileSync(join(ROOT, "src", "pages", "RestApiPage.tsx"), "utf8");
+  const sdksSrc = readFileSync(join(ROOT, "src", "pages", "SdksPage.tsx"), "utf8");
+  for (const token of ["acp.sock", "17945", "eigna/factory", "computer.screen", "2025-03-26", "POST https://api.eigna.ai/mcp", "destructiveHint"]) {
+    assert.ok(archSrc.includes(token), `ArchitecturePage.tsx must document ${token}`);
+  }
+  assert.ok(restSrc.includes("/v1/meetings/notes"), "RestApiPage.tsx must document /v1/meetings/notes");
+  assert.ok(sdksSrc.includes("client.operations"), "SdksPage.tsx must match real EignaLabs/eigna-sdks client.operations API");
+});
+
+test("Public security posture: zero wire-level cryptographic schematics or non-public auth headers", () => {
+  const forbidden = [
+    { label: "custom PQ wire header", re: /X-Eigna-PQ-/i },
+    { label: "low-level wire cipher parameter", re: /\b(?:ml-?kem-?1024|ml-?dsa-?87|x25519|ed25519|hkdf-sha-384)\b/i },
+    { label: "canonical digest schematic", re: /EIGNA_ERR_|api-key-pop|\bu64_be\b/ },
+    { label: "non-public auth scheme", re: /\b(?:PqPopAuth|SessionCookieAuth)\b/ },
+  ];
+  const hits = [];
+  for (const file of files) {
+    const rel = relative(ROOT, file);
+    const content = readFileSync(file, "utf8");
+    for (const rule of forbidden) {
+      const m = content.match(rule.re);
+      if (m) {
+        hits.push(`${rel}: [${rule.label}] matched "${m[0]}"`);
+      }
+    }
+  }
+  assert.deepEqual(hits, [], `Security posture leaks found:\n${hits.join("\n")}`);
 });

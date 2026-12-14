@@ -1,6 +1,6 @@
 # Eigna Public Developer Documentation (`docs.eigna.ai`)
 
-Production developer documentation portal for Eigna private models, Eigna Bots, post-quantum transport (`eigna://`), Zero-Knowledge Client Vaults, ACP client authority, external `#plugins` over MCP, REST API, WebSockets (`/v1/ws`), Protobuf contracts, and official SDKs.
+Public developer documentation portal for Eigna private models, Eigna Bots, post-quantum security (`eigna://`), Zero-Knowledge Client Vaults, ACP client authority, external `#plugins` over MCP, public headless REST API, WebSockets (`/v1/ws`), Protobuf contracts, and official SDKs.
 
 Built with React, Vite, Tailwind CSS, and shadcn/ui, synchronized directly from `EignaLabs/eigna-backend` (`api/generated/`).
 

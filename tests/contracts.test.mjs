@@ -23,7 +23,7 @@ test("Contract SHA-256 integrity: every artifact in public/contracts/manifest.js
 
   assert.equal(manifest.protoSchemaVersion, "eigna.v1");
   const entries = Object.entries(manifest.files ?? {});
-  assert.ok(entries.length >= 15, `Expected at least 15 contract artifacts, got ${entries.length}`);
+  assert.equal(entries.length, 11, `Expected 11 public contract artifacts, got ${entries.length}`);
 
   for (const [relPath, spec] of entries) {
     const filePath = join(CONTRACTS_DIR, relPath);
@@ -52,7 +52,30 @@ test("REST API reference covers 100% of OpenAPI paths, operations, schemas, and 
   assert.equal(generated.stats.operationCount, expectedOps.length);
   assert.equal(generated.operations.length, expectedOps.length);
   assert.equal(generated.stats.schemaCount, Object.keys(openapi.components.schemas).length);
-  assert.ok(generated.operations.length >= 40, `Expected full REST surface, got ${generated.operations.length}`);
+  assert.equal(generated.operations.length, 20, `Expected 20 public headless REST ops, got ${generated.operations.length}`);
+  assert.deepEqual(Object.keys(openapi.components.securitySchemes ?? {}), ["BearerAuth"]);
+
+  const allowedRestPaths = new Set([
+    "/mcp",
+    "/v1/models",
+    "/v1/chat/completions",
+    "/v1/responses",
+    "/v1/embeddings",
+    "/v1/rerank",
+    "/v1/audio/transcriptions",
+    "/v1/images/generations",
+    "/v1/videos",
+    "/v1/videos/{id}",
+    "/v1/bots/voice/duplex",
+    "/v1/bots/voice/speech",
+    "/v1/bots/voices",
+    "/v1/bots/voices/clone",
+    "/v1/documents",
+    "/v1/documents/{id}",
+    "/v1/documents/{id}/index",
+    "/v1/rag/query",
+    "/v1/usage",
+  ]);
 
   const actualOps = new Set(generated.operations.map((o) => `${o.method} ${o.path}`));
   for (const expected of expectedOps) {
@@ -60,13 +83,13 @@ test("REST API reference covers 100% of OpenAPI paths, operations, schemas, and 
   }
 
   for (const op of generated.operations) {
+    assert.ok(allowedRestPaths.has(op.path), `Non-public path outside allowlist: ${op.path}`);
+    assert.deepEqual(op.security, ["BearerAuth"], `Unexpected auth scheme on ${op.operationId}`);
     assert.ok(op.examples.curl.includes("https://api.eigna.ai"), `Missing curl example for ${op.operationId}`);
+    assert.ok(op.examples.curl.includes("Authorization: Bearer"), `Missing Bearer auth in curl for ${op.operationId}`);
     assert.ok(op.examples.typescript.includes("@eigna/sdk"), `Missing TS example for ${op.operationId}`);
     assert.ok(op.examples.python.includes("eigna_sdk"), `Missing Python example for ${op.operationId}`);
     assert.ok(op.examples.rust.includes("eigna_sdk"), `Missing Rust example for ${op.operationId}`);
-    const segments = op.path.toLowerCase().split("/").filter(Boolean);
-    assert.equal(segments.includes("admin"), false, `Admin route leaked: ${op.path}`);
-    assert.equal(segments.includes("internal"), false, `Internal route leaked: ${op.path}`);
   }
 });
 
@@ -77,11 +100,24 @@ test("WebSocket realtime reference covers 100% of /v1/ws channels and EventEnvel
   assert.equal(generated.transport.url, "wss://api.eigna.ai/v1/ws");
   assert.equal(generated.stats.channelCount, rtContract.channels.length);
   assert.equal(generated.channels.length, rtContract.channels.length);
-  assert.equal(generated.channels.length, 15);
+  assert.equal(generated.channels.length, 8);
 
+  const allowedChannels = new Set([
+    "organization.events",
+    "organization.events.token",
+    "organization.events.inference_progress",
+    "organization.events.model_load",
+    "session.control.subscribe",
+    "session.control.subscribe_ack",
+    "session.control.heartbeat",
+    "session.control.error",
+  ]);
   const generatedNames = new Set(generated.channels.map((c) => c.channel));
   for (const ch of rtContract.channels) {
     assert.ok(generatedNames.has(ch.channel), `Missing channel in realtime-reference.json: ${ch.channel}`);
+  }
+  for (const name of generatedNames) {
+    assert.ok(allowedChannels.has(name), `WS channel outside public allowlist: ${name}`);
   }
 
   for (const ch of generated.channels) {
@@ -91,12 +127,21 @@ test("WebSocket realtime reference covers 100% of /v1/ws channels and EventEnvel
   }
 });
 
-test("Protobuf reference covers all 11 .proto files, downloads, and SHA-256 digests", () => {
+test("Protobuf reference covers all 7 public .proto files, downloads, and SHA-256 digests", () => {
   const manifest = JSON.parse(readFileSync(join(CONTRACTS_DIR, "manifest.json"), "utf8"));
   const generated = JSON.parse(readFileSync(join(GENERATED_DIR, "proto-reference.json"), "utf8"));
 
+  const allowedProtos = [
+    "proto/eigna/v1/annotations.proto",
+    "proto/eigna/v1/audio_media.proto",
+    "proto/eigna/v1/common.proto",
+    "proto/eigna/v1/inference.proto",
+    "proto/eigna/v1/mcp.proto",
+    "proto/eigna/v1/rag.proto",
+    "proto/eigna/v1/realtime.proto",
+  ];
   const expectedProtos = Object.keys(manifest.files).filter((k) => k.endsWith(".proto")).sort();
-  assert.equal(expectedProtos.length, 11);
+  assert.deepEqual(expectedProtos, allowedProtos, `Proto list drifted from public allowlist`);
   assert.equal(generated.stats.protoFileCount, expectedProtos.length);
   assert.equal(generated.files.length, expectedProtos.length);
   assert.equal(generated.downloads.length, Object.keys(manifest.files).length + 1);

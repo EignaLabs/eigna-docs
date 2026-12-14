@@ -27,6 +27,28 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
+    const titles: Record<string, string> = {
+      "/": "Eigna Docs · AI of your own, Bots of your own",
+      "/getting-started": "Getting started · Eigna Docs",
+      "/architecture/overview": "System architecture · Eigna Docs",
+      "/architecture/acp": "Bots and ACP · Eigna Docs",
+      "/architecture/plugins-mcp": "Bots and MCP plugins · Eigna Docs",
+      "/architecture/specialist-models": "Specialist models, Voice and Meeting Notes · Eigna Docs",
+      "/architecture/cloud-bots": "Cloud Bots, Local Control and Sync · Eigna Docs",
+      "/architecture/plans": "Plans and dedicated compute · Eigna Docs",
+      "/security/post-quantum": "Post-quantum security (eigna://) · Eigna Docs",
+      "/security/zero-knowledge-vault": "Zero-knowledge vaults · Eigna Docs",
+      "/security/privacy-firewall": "Privacy firewall · Eigna Docs",
+      "/security/safety-ablation": "Weight-space safety ablation · Eigna Docs",
+      "/api-reference": "REST API reference · Eigna Docs",
+      "/websockets": "WebSockets (/v1/ws) · Eigna Docs",
+      "/protobuf": "Protobuf contracts · Eigna Docs",
+      "/sdks": "Official SDKs · Eigna Docs",
+    };
+    document.title = titles[pathname] ?? "Eigna Docs · Bots, ACP, MCP, Security and API Reference";
+  }, [pathname]);
+
+  useEffect(() => {
     const onPopState = () => {
       setPathname(normalizePathname(window.location.pathname));
     };
@@ -71,6 +93,12 @@ export function App() {
 
   return (
     <div className="min-h-dvh bg-canvas text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-xs focus:text-canvas"
+      >
+        Skip to main content
+      </a>
       <TopNav
         activeTab={activeTab}
         theme={theme}
@@ -89,7 +117,7 @@ export function App() {
           onNavigate={navigate}
         />
 
-        <main className="min-w-0 flex-1 py-8 lg:py-10 lg:pl-10">
+        <main id="main-content" className="min-w-0 flex-1 py-8 lg:py-10 lg:pl-10">
           <div className="mx-auto max-w-4xl">
             {activeTab === "architecture" && PLATFORM_GUIDE_PATHS.has(pathname) ? (
               <PlatformGuidesPage pathname={pathname} onNavigate={navigate} />

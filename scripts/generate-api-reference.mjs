@@ -23,14 +23,10 @@ const TAG_ORDER = [
   "Inference",
   "Models",
   "Audio & Media",
+  "Voice",
   "RAG & Documents",
-  "Collector & Auto-Learning",
-  "Compute",
-  "Devices & Relay",
-  "Zero-Knowledge Vault",
-  "MCP & Plugins",
-  "Feedback",
-  "Platform",
+  "MCP",
+  "Usage",
 ];
 
 function parseArgs(argv) {
@@ -194,7 +190,7 @@ function sampleFromNormalized(node, schemas, fieldName = "", depth = 0, seen = n
       return [{ role: "user", content: "Summarize our latest deployment checklist." }];
     }
     if (lower === "documents") {
-      return ["Post-quantum key agreement combines X25519 with ML-KEM-1024."];
+      return ["Eigna protects organization data with hybrid post-quantum encryption."];
     }
     if (lower === "channels") {
       return ["organization.events"];
@@ -229,10 +225,10 @@ function sampleFromNormalized(node, schemas, fieldName = "", depth = 0, seen = n
       return "8f3c2a19d4e701ab4c5f9b81e2d34a70c9e8b7a6543210fedcba9876543210ab";
     }
     if (lower.includes("question") || lower.includes("query") || lower.includes("prompt") || lower.includes("input")) {
-      return "How does Eigna verify replay-safe Proof-of-Possession headers?";
+      return "Summarize our latest deployment checklist.";
     }
     if (lower.includes("content") || lower.includes("text")) {
-      return "Encrypted payloads are verified before decapsulation.";
+      return "Organization knowledge stays isolated per tenant.";
     }
     if (lower.includes("role")) return "user";
     if (lower.includes("suite")) return "eigna-v1";
@@ -254,10 +250,6 @@ function sampleFromNormalized(node, schemas, fieldName = "", depth = 0, seen = n
 
 function samplePathParam(name) {
   const lower = name.toLowerCase();
-  if (lower === "record_id") return "rec_01j9vlt001";
-  if (lower === "device_id") return "dev_01j9abc001";
-  if (lower === "machine_id") return "gpu_01j9mach01";
-  if (lower === "plugin_id") return "issue-tracker";
   if (lower === "id") return "doc_01j9rag001";
   return `example_${lower}`;
 }
@@ -278,24 +270,11 @@ function buildRestExamples(op) {
 
   const authSchemes = op.security;
   const usesBearer = authSchemes.includes("BearerAuth");
-  const usesPq = authSchemes.includes("PqPopAuth");
-  const usesSession = authSchemes.includes("SessionCookieAuth") && !usesBearer && !usesPq;
 
   // 1. cURL
   const curlLines = [`curl -X ${op.method} "${fullUrl}"`];
   if (usesBearer) {
     curlLines.push(`  -H "Authorization: Bearer $EIGNA_API_KEY"`);
-  } else if (usesPq) {
-    curlLines.push(`  -H "X-Eigna-PQ-Auth: eigna-pq1"`);
-    curlLines.push(`  -H "X-Eigna-PQ-Key-Id: $EIGNA_KEY_ID"`);
-    curlLines.push(`  -H "X-Eigna-PQ-Timestamp: $EIGNA_TS"`);
-    curlLines.push(`  -H "X-Eigna-PQ-Nonce: $EIGNA_NONCE"`);
-    curlLines.push(`  -H "X-Eigna-PQ-Signature: $EIGNA_POP_SIG"`);
-  } else if (usesSession) {
-    curlLines.push(`  -H "Cookie: eigna_session=$EIGNA_SESSION_COOKIE"`);
-    if (op.method !== "GET") {
-      curlLines.push(`  -H "Origin: https://app.eigna.ai"`);
-    }
   }
   if (hasBody) {
     curlLines.push(`  -H "Content-Type: application/json"`);
@@ -304,12 +283,20 @@ function buildRestExamples(op) {
   const curl = curlLines.join(" \\\n");
 
   // 2. TypeScript (@eigna/sdk)
+  const pathParams = op.parameters.filter((param) => param.in === "path");
   const tsArgs = [];
-  for (const p of op.parameters.filter((param) => param.in === "path")) {
-    tsArgs.push(`  ${p.name}: ${JSON.stringify(samplePathParam(p.name))},`);
+  if (pathParams.length > 0) {
+    const entries = pathParams
+      .map((p) => `    ${p.name}: ${JSON.stringify(samplePathParam(p.name))},`)
+      .join("\n");
+    tsArgs.push(`  path: {\n${entries}\n  },`);
   }
-  for (const q of queryParams.slice(0, 2)) {
-    tsArgs.push(`  ${q.name}: ${JSON.stringify(q.example)},`);
+  if (queryParams.length > 0) {
+    const entries = queryParams
+      .slice(0, 2)
+      .map((q) => `    ${q.name}: ${JSON.stringify(q.example)},`)
+      .join("\n");
+    tsArgs.push(`  query: {\n${entries}\n  },`);
   }
   if (hasBody) {
     const indented = bodyJson.split("\n").map((line, i) => (i === 0 ? line : `  ${line}`)).join("\n");
@@ -317,16 +304,14 @@ function buildRestExamples(op) {
   }
   const tsCall =
     tsArgs.length > 0
-      ? `const result = await client.${op.operationId}({\n${tsArgs.join("\n")}\n});`
-      : `const result = await client.${op.operationId}();`;
+      ? `const result = await client.operations.${op.operationId}({\n${tsArgs.join("\n")}\n});`
+      : `const result = await client.operations.${op.operationId}();`;
   const typescript = [
     `import { EignaClient } from "@eigna/sdk";`,
     ``,
     `const client = new EignaClient({`,
     `  baseUrl: "https://api.eigna.ai",`,
-    usesPq && !usesBearer
-      ? `  pqKey: process.env.EIGNA_PQ_KEY!,`
-      : `  apiKey: process.env.EIGNA_API_KEY!,`,
+    `  apiKey: process.env.EIGNA_API_KEY!,`,
     `});`,
     ``,
     tsCall,
@@ -336,11 +321,18 @@ function buildRestExamples(op) {
   // 3. Python (eigna_sdk)
   const pyMethodName = toSnakeCase(op.operationId);
   const pyArgs = [];
-  for (const p of op.parameters.filter((param) => param.in === "path")) {
-    pyArgs.push(`    ${p.name}=${JSON.stringify(samplePathParam(p.name))},`);
+  if (pathParams.length > 0) {
+    const entries = pathParams
+      .map((p) => `${JSON.stringify(p.name)}: ${JSON.stringify(samplePathParam(p.name))}`)
+      .join(", ");
+    pyArgs.push(`    path_params={${entries}},`);
   }
-  for (const q of queryParams.slice(0, 2)) {
-    pyArgs.push(`    ${q.name}=${JSON.stringify(q.example)},`);
+  if (queryParams.length > 0) {
+    const entries = queryParams
+      .slice(0, 2)
+      .map((q) => `${JSON.stringify(q.name)}: ${JSON.stringify(q.example)}`)
+      .join(", ");
+    pyArgs.push(`    params={${entries}},`);
   }
   if (hasBody) {
     const pyBody = bodyJson
@@ -350,21 +342,19 @@ function buildRestExamples(op) {
       .split("\n")
       .map((line, i) => (i === 0 ? line : `    ${line}`))
       .join("\n");
-    pyArgs.push(`    body=${pyBody},`);
+    pyArgs.push(`    json_body=${pyBody},`);
   }
   const pyCall =
     pyArgs.length > 0
-      ? `result = client.${pyMethodName}(\n${pyArgs.join("\n")}\n)`
-      : `result = client.${pyMethodName}()`;
+      ? `result = client.operations.${pyMethodName}(\n${pyArgs.join("\n")}\n)`
+      : `result = client.operations.${pyMethodName}()`;
   const python = [
     `import os`,
     `from eigna_sdk import EignaClient`,
     ``,
     `client = EignaClient(`,
     `    base_url="https://api.eigna.ai",`,
-    usesPq && !usesBearer
-      ? `    pq_key=os.environ["EIGNA_PQ_KEY"],`
-      : `    api_key=os.environ["EIGNA_API_KEY"],`,
+    `    api_key=os.environ["EIGNA_API_KEY"],`,
     `)`,
     ``,
     pyCall,
@@ -373,16 +363,38 @@ function buildRestExamples(op) {
 
   // 4. Rust (eigna_sdk + buffa)
   const rsMethod = toSnakeCase(op.operationId);
-  const rsReqType = `${toPascalCase(op.operationId)}Request`;
+  const rsParamLines = [];
+  if (pathParams.length > 0) {
+    for (const p of pathParams) {
+      rsParamLines.push(
+        `    params.path_params.insert(${JSON.stringify(p.name)}.into(), ${JSON.stringify(samplePathParam(p.name))}.into());`,
+      );
+    }
+  }
+  if (queryParams.length > 0) {
+    for (const q of queryParams.slice(0, 2)) {
+      rsParamLines.push(
+        `    params.query.push((${JSON.stringify(q.name)}.into(), ${JSON.stringify(String(q.example))}.into()));`,
+      );
+    }
+  }
+  if (hasBody) {
+    rsParamLines.push(`    params.body = Some(serde_json::json!(${JSON.stringify(op.requestBody.example)}));`);
+  }
+  const rsMut = rsParamLines.length > 0 ? "mut " : "";
   const rust = [
-    `use eigna_sdk::{EignaClient, proto::eigna::v1::${rsReqType}};`,
+    `use eigna_sdk::{EignaClient, EignaClientConfig, OperationCallParams};`,
     ``,
     `#[tokio::main]`,
-    `async fn main() -> Result<(), eigna_sdk::Error> {`,
-    `    let client = EignaClient::from_env()?; // https://api.eigna.ai`,
-    `    let req = ${rsReqType}::default();`,
-    `    let resp = client.${rsMethod}(&req).await?;`,
-    `    println!("{resp:?}");`,
+    `async fn main() -> Result<(), Box<dyn std::error::Error>> {`,
+    `    let client = EignaClient::new(EignaClientConfig {`,
+    `        bearer_token: Some(std::env::var("EIGNA_API_KEY")?),`,
+    `        ..Default::default()`,
+    `    });`,
+    `    let ${rsMut}params = OperationCallParams::default();`,
+    ...rsParamLines,
+    `    let resp = client.operations().${rsMethod}(params).await?;`,
+    `    println!("{resp}");`,
     `    Ok(())`,
     `}`,
   ].join("\n");

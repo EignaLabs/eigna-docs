@@ -8,63 +8,47 @@
   "files": {
     "eigna-public-rest.openapi.json": {
       "format": "openapi-3.1",
-      "sha256": "31616bf1724d8d5d5b803d89c410b273e33beb4e9869d1b62d763f94b3b6586d"
+      "sha256": "d38bd017a06c2d201429443242fcff079513899a0834290a2650b81d22c72624"
     },
     "eigna-realtime-contract.json": {
       "format": "eigna-realtime-contract-v1",
-      "sha256": "c769aa0b0a2c0d03137cf0ab3b79c055b13b0f142cdcaa61fec2e3294e5b7c19"
+      "sha256": "d53b26de3934bec5e9f144947ca279b1008ea9c53b2ab93bd805b96005a9f241"
     },
     "eigna-realtime.asyncapi.json": {
       "format": "asyncapi-3.0",
-      "sha256": "6e84d637312f2afda2b82597d3173966b943297a6785e0712cbd043165ce5f3b"
+      "sha256": "69bfe77f6ecea98d3b746e63971c195d908b7e38811822be65e6de9b7b7cf10a"
     },
     "eigna-v1.binpb": {
       "format": "protobuf-file-descriptor-set",
-      "sha256": "f6b097be8ec0d3e80fe0a14733cae639ff663e93db98fb559aff27854d255e24"
+      "sha256": "3213d9984dd4fc50a5bd4442757cd271cea13522b2896a4f0a7944d070be3efe"
     },
     "proto/eigna/v1/annotations.proto": {
       "format": "proto3",
-      "sha256": "a71fa2fbcbd615cb4b1fd01f42848fe7c6a5983b52a909e8d2e4452d14265bd4"
+      "sha256": "2117e4f57d57d61de85ac438d820a7de421d0ee6d6b1df2bc71207decf62fc39"
     },
     "proto/eigna/v1/audio_media.proto": {
       "format": "proto3",
-      "sha256": "a6c4bf49d1f3d9dd3b60451816b603148ce50e5f855a2ee14539737464c51891"
-    },
-    "proto/eigna/v1/collector.proto": {
-      "format": "proto3",
-      "sha256": "5a754adb9767aeb8e1decb7fd485af8dcaf9bce71d60ad2d72ef727d2af34728"
+      "sha256": "2d7408b6cd086776fd761f35653c087fb82d7899a3e40f1d5c020ec4c621c669"
     },
     "proto/eigna/v1/common.proto": {
       "format": "proto3",
-      "sha256": "2169d4a01b88960511e7005cfdafd3ec2759533a8b005e4d45889398d85925e4"
-    },
-    "proto/eigna/v1/compute.proto": {
-      "format": "proto3",
-      "sha256": "6e8c82c5bc9140f99963a0ba79724c6fba5fffb491cd13b96e89107a9ed4f645"
-    },
-    "proto/eigna/v1/devices.proto": {
-      "format": "proto3",
-      "sha256": "176349137a5d7788d4b5e62e07ffd46f37765e4b9bb82188507670ebdd4f6ffb"
+      "sha256": "a690cee003fcd3783c432dcc60f35b2783f7bc6f6538e558fc17f66cb3d9f114"
     },
     "proto/eigna/v1/inference.proto": {
       "format": "proto3",
-      "sha256": "c45f19cf7550c63b62c1774abf90c2e9fc388b84fd92f048419e4aaeeb9a8407"
+      "sha256": "8e9b5d351ec02d240e7dbb42a6511cb29ff17d517a85fab00b7ca5812a359288"
     },
     "proto/eigna/v1/mcp.proto": {
       "format": "proto3",
-      "sha256": "e006e0b528a03f38b90f1add5475dba71daafb88c0cfa5d977f9698705e9b433"
+      "sha256": "2a304f1654b2a7166282c0b40e1ac248f50e384374180fe614047f5b75db1f37"
     },
     "proto/eigna/v1/rag.proto": {
       "format": "proto3",
-      "sha256": "7e9a159dc38367097568c098ed36095bbae8b6c86c76190b8e8d791956f5fec2"
+      "sha256": "c37f08c030d7a3b73751473751f95397fe4b1bfcb97173cd638f0377d3f570dc"
     },
     "proto/eigna/v1/realtime.proto": {
       "format": "proto3",
-      "sha256": "b2f6596632959ae0c92be74a7cf31ab52a5488a668f4b40c2e5d0a83a0c6ddae"
-    },
-    "proto/eigna/v1/vault.proto": {
-      "format": "proto3",
-      "sha256": "4796c0507abd5cbf55e4368a3487103ea14b93082cac7fcffcf4c076a61b22b1"
+      "sha256": "dc6737c048e3716db7a8b592477fef23886fa75b129f9fc8382b7bc8244fa246"
     }
   }
 }

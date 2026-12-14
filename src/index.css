@@ -6,8 +6,10 @@
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
-/* Eigna Interference design tokens for docs.eigna.ai.
-   Graphite #0B0C10 dark default, Mist #F7F8FA light toggle, hairline borders, zero decorative noise. */
+/* Eigna Interference v1.0 design tokens for docs.eigna.ai.
+   Dark (default): Graphite #0D0E10 canvas, Steel #1B1D21 surfaces, 12% white hairlines.
+   Light (day): White #FFFFFF canvas, Mist #F2F3F5 surfaces, Slate #6B7079 muted, 14% Graphite hairlines.
+   Status signals only: Ice, Mineral, Sand, Oxide. Zero shadows, zero gradients, sentence case labels. */
 @theme {
   --font-sans: "Onest Variable", "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
@@ -22,43 +24,58 @@
   --color-hairline: var(--doc-hairline);
   --color-hairline-strong: var(--doc-hairline-strong);
 
+  --color-graphite: #0d0e10;
+  --color-steel: #1b1d21;
+  --color-silver: #d5d8dc;
+  --color-mist: #f2f3f5;
+  --color-slate-ink: #6b7079;
+
+  --color-ice-50: #eaf1f7;
   --color-ice-300: #9db6cc;
   --color-ice-500: #6b8fae;
   --color-ice-700: #3e5a73;
+
+  --color-mineral-50: #e7efec;
   --color-mineral-300: #93ada4;
   --color-mineral-700: #3f5a52;
+
+  --color-sand-50: #f2ece3;
   --color-sand-300: #b9a68c;
+  --color-sand-700: #6b5a43;
+
+  --color-oxide-50: #f4e9e6;
   --color-oxide-300: #c08e85;
+  --color-oxide-700: #7a3f35;
 }
 
 :root,
 :root[data-theme="dark"],
 .dark {
-  --doc-canvas: #0b0c10;
-  --doc-surface: #101218;
-  --doc-surface-elevated: #151821;
-  --doc-surface-subtle: #13161e;
-  --doc-ink: #f4f6f9;
-  --doc-ink-secondary: #a6b0bf;
-  --doc-ink-muted: #6f7a8a;
-  --doc-hairline: rgba(255, 255, 255, 0.085);
-  --doc-hairline-strong: rgba(255, 255, 255, 0.16);
-  --doc-code-bg: #0c0e14;
+  --doc-canvas: #0d0e10;
+  --doc-surface: #1b1d21;
+  --doc-surface-elevated: #23262b;
+  --doc-surface-subtle: #14161a;
+  --doc-ink: #ffffff;
+  --doc-ink-secondary: #d5d8dc;
+  --doc-ink-muted: rgba(213, 216, 220, 0.62);
+  --doc-hairline: rgba(255, 255, 255, 0.12);
+  --doc-hairline-strong: rgba(255, 255, 255, 0.24);
+  --doc-code-bg: #14161a;
   --doc-accent: #9db6cc;
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-  --doc-canvas: #f7f8fa;
-  --doc-surface: #ffffff;
+  --doc-canvas: #ffffff;
+  --doc-surface: #f2f3f5;
   --doc-surface-elevated: #ffffff;
-  --doc-surface-subtle: #eff2f6;
+  --doc-surface-subtle: #f2f3f5;
   --doc-ink: #0d0e10;
-  --doc-ink-secondary: #47505e;
-  --doc-ink-muted: #6b7485;
-  --doc-hairline: rgba(13, 14, 16, 0.09);
-  --doc-hairline-strong: rgba(13, 14, 16, 0.17);
-  --doc-code-bg: #f1f4f8;
+  --doc-ink-secondary: #373b42;
+  --doc-ink-muted: #6b7079;
+  --doc-hairline: rgba(13, 14, 16, 0.14);
+  --doc-hairline-strong: rgba(13, 14, 16, 0.26);
+  --doc-code-bg: #f2f3f5;
   --doc-accent: #3e5a73;
   color-scheme: light;
 }
@@ -79,7 +96,12 @@ body {
   overflow-x: clip;
 }
 
-/* Override figure sans font to use Eigna Onest seamlessly */
+:where(a:any-link, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--doc-accent);
+  outline-offset: 2px;
+}
+
+/* Sync interactive architectural figures with Onest and IBM Plex Mono */
 .ef-root {
   --ef-sans: var(--font-sans);
   --ef-mono: var(--font-mono);
@@ -92,8 +114,8 @@ dialog[open] {
 }
 
 dialog::backdrop {
-  background: rgba(5, 6, 10, 0.68);
-  backdrop-filter: blur(6px);
+  background: rgba(13, 14, 16, 0.72);
+  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -102,4 +124,10 @@ dialog::backdrop {
 .doc-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--doc-hairline-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

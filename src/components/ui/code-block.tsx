@@ -138,18 +138,18 @@ function highlightLine(line: string, lang: string): ReactNode {
       cls = "text-ink-muted italic";
     } else if (token.startsWith('"') || token.startsWith("'")) {
       if (lang === "json" && line.slice(match.index + token.length).trimStart().startsWith(":")) {
-        cls = "text-sky-600 dark:text-sky-300";
+        cls = "text-ice-700 dark:text-ice-300";
       } else {
-        cls = "text-emerald-700 dark:text-emerald-300";
+        cls = "text-mineral-700 dark:text-mineral-300";
       }
     } else if (/^\d/.test(token)) {
-      cls = "text-amber-700 dark:text-amber-300";
+      cls = "text-sand-700 dark:text-sand-300";
     } else if (lang === "json" && (token === "true" || token === "false" || token === "null")) {
-      cls = "text-amber-700 dark:text-amber-300";
+      cls = "text-sand-700 dark:text-sand-300";
     } else if (keywords?.has(token)) {
-      cls = "text-sky-700 dark:text-sky-300 font-medium";
+      cls = "text-ice-700 dark:text-ice-300 font-medium";
     } else if (lang === "protobuf" && PROTO_TYPES.has(token)) {
-      cls = "text-amber-700 dark:text-amber-300";
+      cls = "text-sand-700 dark:text-sand-300";
     } else if (/^[A-Z][A-Za-z0-9_]+$/.test(token) && lang !== "json") {
       cls = "text-ice-700 dark:text-ice-300";
     }
@@ -200,7 +200,7 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-hairline bg-[var(--doc-code-bg)]",
+        "overflow-hidden rounded-[4px] border border-hairline bg-[var(--doc-code-bg)]",
         className,
       )}
     >
@@ -213,18 +213,18 @@ export function CodeBlock({
                 type="button"
                 onClick={() => setActiveTab(idx)}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  "rounded-full px-2.5 py-1 text-xs font-normal transition-colors cursor-pointer",
                   idx === activeTab
-                    ? "bg-surface-elevated text-ink shadow-xs ring-1 ring-hairline-strong"
-                    : "text-ink-muted hover:text-ink",
+                    ? "border border-hairline-strong bg-surface-elevated text-ink"
+                    : "border border-transparent text-ink-muted hover:text-ink",
                 )}
               >
                 {tab.label}
               </button>
             ))
           ) : (
-            <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-              {title || activeLang || "code"}
+            <span className="font-mono text-[11.5px] font-normal text-ink-muted">
+              {title || activeLang || "Code"}
             </span>
           )}
         </div>
@@ -232,9 +232,9 @@ export function CodeBlock({
           type="button"
           onClick={handleCopy}
           aria-label="Copy code snippet"
-          className="inline-flex items-center gap-1 rounded-md border border-hairline px-2 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-full border border-hairline px-2.5 py-1 text-[11px] font-normal text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink cursor-pointer"
         >
-          {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+          {copied ? <Check className="h-3.5 w-3.5 text-mineral-700 dark:text-mineral-300" /> : <Copy className="h-3.5 w-3.5" />}
           <span>{copied ? "Copied" : "Copy"}</span>
         </button>
       </div>
