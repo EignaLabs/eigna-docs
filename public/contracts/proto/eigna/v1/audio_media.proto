@@ -150,22 +150,6 @@ message GetVideoGenerationResponse {
   optional string error = 9 [json_name = "error"];
 }
 
-// Request body for POST /v1/bots/avatar.
-message GenerateBotAvatarRequest {
-  // Visual description of the bot avatar emblem (1 to 300 characters).
-  string prompt = 1 [json_name = "prompt"];
-}
-
-// Response body for POST /v1/bots/avatar.
-message GenerateBotAvatarResponse {
-  // Base64-encoded square PNG avatar bytes.
-  string image_b64 = 1 [json_name = "image_b64"];
-  // Output image media type (image/png).
-  string mime_type = 2 [json_name = "mime_type"];
-  // Public Eigna media model identifier that rendered the avatar.
-  string model = 3 [json_name = "model"];
-}
-
 // Voice profile entry returned by GET /v1/bots/voices.
 message BotVoiceSummary {
   // Authorized voice identifier (built-in or organization-scoped cloned voice).
@@ -294,7 +278,7 @@ service AudioMediaService {
       summary: "Transcribe audio"
       description: "Transcribes uploaded audio via Eigna-hosted speech inference with per-organization monthly metering. Returns 402 Payment Required when the free monthly tier is exhausted."
       tag: "Audio & Media"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       content_type: "multipart/form-data"
       success_status: 200
     };
@@ -309,7 +293,7 @@ service AudioMediaService {
       summary: "Generate image"
       description: "Generates a PNG image encoded as b64_json without logging prompt contents."
       tag: "Audio & Media"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       content_type: "application/json"
       success_status: 200
     };
@@ -324,7 +308,7 @@ service AudioMediaService {
       summary: "Generate video"
       description: "Generates an MP4 video clip encoded as b64_json (200 completed or 202 queued) without logging prompt contents."
       tag: "Audio & Media"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       content_type: "application/json"
       success_status: 200
     };
@@ -339,22 +323,7 @@ service AudioMediaService {
       summary: "Get video generation status"
       description: "Returns the current status, progress, or completed MP4 clip for a video generation job."
       tag: "Audio & Media"
-      auth: "bearer_or_pq"
-      content_type: "application/json"
-      success_status: 200
-    };
-  }
-
-  // Generate a custom bot emblem avatar image.
-  rpc GenerateBotAvatar(GenerateBotAvatarRequest) returns (GenerateBotAvatarResponse) {
-    option (http) = {
-      method: "POST"
-      path: "/v1/bots/avatar"
-      operation_id: "generateBotAvatar"
-      summary: "Generate bot avatar"
-      description: "Generates a square dark studio PNG avatar image for a bot from a short text prompt."
-      tag: "Bots & Voice"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       content_type: "application/json"
       success_status: 200
     };
@@ -368,8 +337,8 @@ service AudioMediaService {
       operation_id: "listBotVoices"
       summary: "List bot voices"
       description: "Lists built-in Eigna studio voices together with cloned voices strictly isolated to the authenticated organization."
-      tag: "Bots & Voice"
-      auth: "bearer_or_pq"
+      tag: "Voice"
+      auth: "bearer"
       success_status: 200
     };
   }
@@ -382,8 +351,8 @@ service AudioMediaService {
       operation_id: "cloneBotVoice"
       summary: "Clone bot voice"
       description: "Creates a zero-shot cloned voice scoped with a deterministic organization prefix from a reference audio sample."
-      tag: "Bots & Voice"
-      auth: "bearer_or_pq"
+      tag: "Voice"
+      auth: "bearer"
       content_type: "application/json"
       success_status: 201
     };
@@ -397,8 +366,8 @@ service AudioMediaService {
       operation_id: "synthesizeBotSpeech"
       summary: "Synthesize bot speech"
       description: "Converts plain text into base64-encoded WAV speech using a built-in or organization-authorized voice."
-      tag: "Bots & Voice"
-      auth: "bearer_or_pq"
+      tag: "Voice"
+      auth: "bearer"
       content_type: "application/json"
       success_status: 200
     };
@@ -412,8 +381,8 @@ service AudioMediaService {
       operation_id: "runBotDuplexVoice"
       summary: "Run duplex voice turn"
       description: "Generates a concise spoken reply and synthesizes WAV audio in one full-duplex bot voice turn."
-      tag: "Bots & Voice"
-      auth: "bearer_or_pq"
+      tag: "Voice"
+      auth: "bearer"
       content_type: "application/json"
       success_status: 200
     };

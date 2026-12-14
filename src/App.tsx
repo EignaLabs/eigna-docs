@@ -36,7 +36,7 @@ export function App() {
       "/architecture/specialist-models": "Specialist models, Voice and Meeting Notes · Eigna Docs",
       "/architecture/cloud-bots": "Cloud Bots, Local Control and Sync · Eigna Docs",
       "/architecture/plans": "Plans and dedicated compute · Eigna Docs",
-      "/security/post-quantum": "Post-quantum protocol (eigna://) · Eigna Docs",
+      "/security/post-quantum": "Post-quantum security (eigna://) · Eigna Docs",
       "/security/zero-knowledge-vault": "Zero-knowledge vaults · Eigna Docs",
       "/security/privacy-firewall": "Privacy firewall · Eigna Docs",
       "/security/safety-ablation": "Weight-space safety ablation · Eigna Docs",

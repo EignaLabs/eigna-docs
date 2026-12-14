@@ -15,11 +15,10 @@ interface WebSocketsPageProps {
 
 const WS_CONNECT_TS = `import { EignaClient } from "@eigna/sdk";
 
-// Authenticate with Bearer or X-Eigna-PQ-Auth headers over TLS 1.3 (X25519MLKEM768)
+// Authenticate with your organization API key over TLS 1.3
 const client = new EignaClient({
   baseUrl: "https://api.eigna.ai",
   apiKey: process.env.EIGNA_API_KEY,
-  pqAuthHeader: process.env.EIGNA_PQ_AUTH,
 });
 
 const realtime = client.realtime();
@@ -42,10 +41,9 @@ from eigna_sdk import EignaClient
 client = EignaClient(
     base_url="https://api.eigna.ai",
     api_key=os.environ.get("EIGNA_API_KEY"),
-    pq_auth_header=os.environ.get("EIGNA_PQ_AUTH"),
 )
 
-# Inspect canonical realtime channel metadata and connect via WebSocket client
+# Inspect canonical realtime endpoint and connect with your WebSocket client
 print(client.realtime_url())`;
 
 const WS_CONNECT_RUST = `use buffa::MessageView;
@@ -256,8 +254,8 @@ export function WebSocketsPage({ pathname, onNavigate }: WebSocketsPageProps) {
               <span>Authentication</span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
-              Send <code className="font-mono text-ink">Authorization: Bearer &lt;key&gt;</code> or replay-safe{" "}
-              <code className="font-mono text-ink">X-Eigna-PQ-Auth</code> headers during the WebSocket upgrade handshake.
+              Send <code className="font-mono text-ink">Authorization: Bearer EIGNA_API_KEY</code> during the WebSocket
+              upgrade handshake over TLS 1.3.
             </p>
           </div>
           <div className="rounded-[4px] border border-hairline bg-surface p-4">

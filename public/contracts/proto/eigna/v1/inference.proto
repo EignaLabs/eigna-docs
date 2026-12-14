@@ -243,10 +243,7 @@ message ModelSummary {
   optional bool can_share = 12 [json_name = "can_share"];
   // Dynamic model capability flags.
   optional ModelCapabilities capabilities = 13 [json_name = "capabilities"];
-  // Provider-sanitized GPU, machine ID, VRAM usage, and precision telemetry.
-  optional ModelHardwareTelemetry hardware = 14 [json_name = "hardware"];
-  // Starting open-weight base models for authenticated client views (omitted when empty).
-  repeated string base_models = 15 [json_name = "base_models"];
+  reserved 14, 15;
 }
 
 // Request for GET /v1/models.
@@ -328,43 +325,7 @@ message RerankResponse {
   repeated RerankResult results = 2 [json_name = "results"];
 }
 
-// Binary rating recorded for completion feedback.
-enum FeedbackRating {
-  // Unspecified rating.
-  FEEDBACK_RATING_UNSPECIFIED = 0;
-  // Positive rating.
-  FEEDBACK_RATING_LIKE = 1;
-  // Negative rating.
-  FEEDBACK_RATING_DISLIKE = 2;
-}
-
-// Request body for POST /v1/feedback.
-message SubmitFeedbackRequest {
-  // Server-issued completion identifier from a captured chat completion.
-  string completion_id = 1 [json_name = "completion_id"];
-  // Server-issued model version tag from the same completion.
-  string model_version = 2 [json_name = "model_version"];
-  // User rating: like or dislike.
-  FeedbackRating rating = 3 [json_name = "rating"];
-  // Explicit consent flag allowing use in organization model training.
-  bool training_consent = 4 [json_name = "training_consent"];
-  // Optional rationale up to 2000 characters.
-  optional string reason = 5 [json_name = "reason"];
-  // Optional corrected assistant answer up to 16384 characters.
-  optional string corrected_answer = 6 [json_name = "corrected_answer"];
-}
-
-// Response body for POST /v1/feedback.
-message SubmitFeedbackResponse {
-  // Accepted completion identifier.
-  string completion_id = 1 [json_name = "completion_id"];
-  // Persisted rating value.
-  FeedbackRating rating = 2 [json_name = "rating"];
-  // Persisted training consent flag.
-  bool training_consent = 3 [json_name = "training_consent"];
-}
-
-// Public inference, embedding, reranking, model discovery, and feedback service.
+// Public inference, embedding, reranking, and model discovery service.
 service InferenceService {
   // Execute a chat completion using an entitled Eigna model with optional SSE streaming.
   rpc CreateChatCompletion(CreateChatCompletionRequest) returns (CreateChatCompletionResponse) {
@@ -375,7 +336,7 @@ service InferenceService {
       summary: "Create chat completion"
       description: "Runs chat inference on an entitled Eigna model or canonical eigna:// model URI. Supports standard JSON replies and Server-Sent Events streaming when stream is true."
       tag: "Inference"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       content_type: "application/json"
       streaming: true
       success_status: 200
@@ -391,7 +352,7 @@ service InferenceService {
       summary: "Create response"
       description: "Generates a structured response payload from an entitled Eigna model."
       tag: "Inference"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       content_type: "application/json"
       streaming: true
       success_status: 200
@@ -407,7 +368,7 @@ service InferenceService {
       summary: "List entitled models"
       description: "Returns the public Eigna models that the authenticated organization is entitled to call, including readiness metadata."
       tag: "Models"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       success_status: 200
     };
   }
@@ -421,7 +382,7 @@ service InferenceService {
       summary: "Create embeddings"
       description: "Computes dense vector embeddings through the public eigna-embed model."
       tag: "Inference"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       content_type: "application/json"
       success_status: 200
     };
@@ -436,24 +397,9 @@ service InferenceService {
       summary: "Rerank documents"
       description: "Scores candidate passages for relevance against a query using the public eigna-rerank model."
       tag: "Inference"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       content_type: "application/json"
       success_status: 200
-    };
-  }
-
-  // Submit explicit user feedback and optional training consent for a captured completion.
-  rpc SubmitFeedback(SubmitFeedbackRequest) returns (SubmitFeedbackResponse) {
-    option (http) = {
-      method: "POST"
-      path: "/v1/feedback"
-      operation_id: "submitFeedback"
-      summary: "Submit completion feedback"
-      description: "Records user rating, optional correction, and explicit training consent bound to a server-captured completion."
-      tag: "Feedback"
-      auth: "session"
-      content_type: "application/json"
-      success_status: 201
     };
   }
 }

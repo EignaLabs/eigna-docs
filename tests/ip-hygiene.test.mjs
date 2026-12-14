@@ -5,7 +5,7 @@ import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCANNED_EXTENSIONS = new Set([".mdx", ".md", ".jsx", ".tsx", ".ts", ".js", ".mjs", ".json", ".svg", ".css", ".html"]);
+const SCANNED_EXTENSIONS = new Set([".mdx", ".md", ".jsx", ".tsx", ".ts", ".js", ".mjs", ".json", ".svg", ".css", ".html", ".proto"]);
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "tests"]);
 
 function collectFiles(dir, out = []) {
@@ -200,4 +200,25 @@ test("Interference v1.0 brand tokens, sentence-case navigation, and Bots ACP/MCP
   }
   assert.ok(restSrc.includes("/v1/meetings/notes"), "RestApiPage.tsx must document /v1/meetings/notes");
   assert.ok(sdksSrc.includes("client.operations"), "SdksPage.tsx must match real EignaLabs/eigna-sdks client.operations API");
+});
+
+test("Public security posture: zero wire-level cryptographic schematics or non-public auth headers", () => {
+  const forbidden = [
+    { label: "custom PQ wire header", re: /X-Eigna-PQ-/i },
+    { label: "low-level wire cipher parameter", re: /\b(?:ml-?kem-?1024|ml-?dsa-?87|x25519|ed25519|hkdf-sha-384)\b/i },
+    { label: "canonical digest schematic", re: /EIGNA_ERR_|api-key-pop|\bu64_be\b/ },
+    { label: "non-public auth scheme", re: /\b(?:PqPopAuth|SessionCookieAuth)\b/ },
+  ];
+  const hits = [];
+  for (const file of files) {
+    const rel = relative(ROOT, file);
+    const content = readFileSync(file, "utf8");
+    for (const rule of forbidden) {
+      const m = content.match(rule.re);
+      if (m) {
+        hits.push(`${rel}: [${rule.label}] matched "${m[0]}"`);
+      }
+    }
+  }
+  assert.deepEqual(hits, [], `Security posture leaks found:\n${hits.join("\n")}`);
 });

@@ -31,46 +31,6 @@
       "summary": "Ordered organization-scoped event envelope on /v1/ws"
     },
     {
-      "channel": "organization.events.device_relay_ready",
-      "direction": "subscribe",
-      "event_type": "device.relay.ready",
-      "proto_message": "eigna.v1.DeviceRelayReadyEvent",
-      "schema_ref": "#/components/schemas/DeviceRelayReadyEvent",
-      "summary": "Zero-knowledge device relay mailbox notification"
-    },
-    {
-      "channel": "organization.events.gpu_machine_refused",
-      "direction": "subscribe",
-      "event_type": "gpu.machine.refused",
-      "proto_message": "eigna.v1.GpuMachineRefusedEvent",
-      "schema_ref": "#/components/schemas/GpuMachineRefusedEvent",
-      "summary": "Dedicated GPU machine admission refusal event"
-    },
-    {
-      "channel": "organization.events.gpu_machine_start",
-      "direction": "subscribe",
-      "event_type": "gpu.machine.start",
-      "proto_message": "eigna.v1.GpuMachineStartEvent",
-      "schema_ref": "#/components/schemas/GpuMachineStartEvent",
-      "summary": "Dedicated GPU machine start lifecycle event"
-    },
-    {
-      "channel": "organization.events.gpu_machine_stop",
-      "direction": "subscribe",
-      "event_type": "gpu.machine.stop",
-      "proto_message": "eigna.v1.GpuMachineStopEvent",
-      "schema_ref": "#/components/schemas/GpuMachineStopEvent",
-      "summary": "Dedicated GPU machine stop lifecycle event"
-    },
-    {
-      "channel": "organization.events.gpu_machine_switch",
-      "direction": "subscribe",
-      "event_type": "gpu.machine.switch",
-      "proto_message": "eigna.v1.GpuMachineSwitchEvent",
-      "schema_ref": "#/components/schemas/GpuMachineSwitchEvent",
-      "summary": "Dedicated GPU machine weight switch lifecycle event"
-    },
-    {
       "channel": "organization.events.inference_progress",
       "direction": "subscribe",
       "event_type": "inference.progress",
@@ -87,28 +47,12 @@
       "summary": "Model weight load status update"
     },
     {
-      "channel": "organization.events.queue",
-      "direction": "subscribe",
-      "event_type": "queue",
-      "proto_message": "eigna.v1.QueueEvent",
-      "schema_ref": "#/components/schemas/QueueEvent",
-      "summary": "Organization inference queue depth snapshot"
-    },
-    {
       "channel": "organization.events.token",
       "direction": "subscribe",
       "event_type": "token",
       "proto_message": "eigna.v1.TokenEvent",
       "schema_ref": "#/components/schemas/TokenEvent",
       "summary": "Incremental inference token emission"
-    },
-    {
-      "channel": "organization.events.training_run",
-      "direction": "subscribe",
-      "event_type": "training.run",
-      "proto_message": "eigna.v1.TrainingRunEvent",
-      "schema_ref": "#/components/schemas/TrainingRunEvent",
-      "summary": "Training run status and fractional progress"
     },
     {
       "channel": "session.control.error",

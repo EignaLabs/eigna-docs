@@ -227,8 +227,8 @@ export function RestApiPage({ pathname, onNavigate }: RestApiPageProps) {
         <p className="text-xs leading-relaxed text-ink-secondary">
           Bot-free meeting capture routes are live on <code className="font-mono text-ink">api.eigna.ai</code> and
           supported in TypeScript, Python, and Rust SDKs. Audio input is transcribed and discarded immediately (
-          <code className="font-mono text-ink">audio_discarded: true</code>); text notes are stored segmented by{" "}
-          <code className="font-mono text-ink">org_id</code> and <code className="font-mono text-ink">user_id</code>.
+          <code className="font-mono text-ink">audio_discarded: true</code>). Structured text notes stay scoped to your
+          account and organization.
         </p>
         <div className="overflow-x-auto rounded-[4px] border border-hairline bg-surface">
           <table className="w-full min-w-[520px] border-collapse text-left text-xs">
@@ -260,30 +260,30 @@ export function RestApiPage({ pathname, onNavigate }: RestApiPageProps) {
         <CodeBlock title="Meeting Notes CRUD (cURL)" language="bash" code={MEETING_NOTES_CRUD_CURL} />
       </section>
 
-      {/* Common PQ Error Codes */}
+      {/* Standard HTTP Error Status Codes */}
       <section className="space-y-3 pt-4">
-        <h2 className="text-lg font-normal tracking-tight text-ink">Common gateway and PQ auth error codes</h2>
+        <h2 className="text-lg font-normal tracking-tight text-ink">Standard HTTP error status codes</h2>
         <div className="overflow-x-auto rounded-[4px] border border-hairline bg-surface">
           <table className="w-full min-w-[520px] border-collapse text-left text-xs">
             <thead className="border-b border-hairline bg-surface-subtle text-xs text-ink-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">HTTP status</th>
-                <th scope="col" className="px-4 py-3 font-medium">Error code</th>
-                <th scope="col" className="px-4 py-3 font-medium">Meaning</th>
+                <th scope="col" className="px-4 py-3 font-medium">Category</th>
+                <th scope="col" className="px-4 py-3 font-medium">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline text-ink-secondary">
               {[
-                ["401", "EIGNA_ERR_SIG_VERIFY_FAILED", "Either Ed25519 or ML-DSA-87 PoP signature failed verification."],
-                ["401", "EIGNA_ERR_TIMESTAMP_OUT_OF_WINDOW", "X-Eigna-PQ-Timestamp fell outside the allowed 300s clock-skew window."],
-                ["401", "EIGNA_ERR_REPLAY_DETECTED", "The (key_id, nonce) tuple was already consumed."],
-                ["403", "EIGNA_ERR_IDENTITY_MISMATCH", "Fingerprint, canonical URI, or associated data binding did not match."],
-                ["426", "EIGNA_ERR_UNSUPPORTED_SUITE", "Request advertised an unknown or downgraded cryptographic suite."],
-              ].map(([status, code, meaning]) => (
-                <tr key={code}>
+                ["400", "Bad Request", "Check required JSON fields, parameter ranges, and content type."],
+                ["401", "Unauthorized", "Verify your Authorization: Bearer EIGNA_API_KEY credential."],
+                ["403", "Forbidden", "Confirm your organization is entitled to the target model or resource."],
+                ["429", "Too Many Requests", "Back off and retry with exponential jitter. Official SDKs handle this automatically."],
+                ["500 / 503", "Transient Gateway Error", "Retry safely with the same Idempotency-Key header."],
+              ].map(([status, category, action]) => (
+                <tr key={status}>
                   <td className="px-4 py-3 font-mono font-medium text-ink">{status}</td>
-                  <td className="px-4 py-3 font-mono text-ink">{code}</td>
-                  <td className="px-4 py-3">{meaning}</td>
+                  <td className="px-4 py-3 font-medium text-ink">{category}</td>
+                  <td className="px-4 py-3">{action}</td>
                 </tr>
               ))}
             </tbody>

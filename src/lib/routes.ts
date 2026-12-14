@@ -76,7 +76,7 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
   if (tab === "security") {
     return [
       {
-        title: "Cryptography and custody",
+        title: "Security and custody",
         items: [
           { label: "Post-quantum (eigna://)", href: "/security/post-quantum" },
           { label: "Zero-knowledge vaults", href: "/security/zero-knowledge-vault" },
@@ -166,7 +166,7 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
       title: "Official SDKs",
       items: [
         { label: "SDK quickstarts", href: "/sdks" },
-        { label: "Rust (buffa 0.9.2)", href: "/sdks#rust" },
+        { label: "Rust (eigna-sdk)", href: "/sdks#rust" },
         { label: "TypeScript (@eigna/sdk)", href: "/sdks#typescript" },
         { label: "Python (eigna-sdk)", href: "/sdks#python" },
       ],
@@ -201,7 +201,7 @@ export function getSearchIndex(): SearchItem[] {
       subtitle: "ACP Client Authority, local acp.sock and port 17945 server, Mobile Remote Computer, eigna/factory, computer.screen",
       category: "Page",
       path: "/architecture/acp",
-      keywords: "acp agent client protocol initialize session prompt permission gate acp.sock 17945 tailscale eigna/bots eigna/factory computer.screen computer.input computer.control sub-bots",
+      keywords: "acp agent client protocol initialize session prompt permission gate acp.sock 17945 eigna/bots eigna/factory computer.screen computer.input computer.control sub-bots",
     },
     {
       id: "page-mcp",
@@ -225,7 +225,7 @@ export function getSearchIndex(): SearchItem[] {
       subtitle: "Strict 1 VM per top-level Bot, 0 per Group, 0 extra per Sub-Bot, Local Computer screen control, Desktop/Mobile sync",
       category: "Page",
       path: "/architecture/cloud-bots",
-      keywords: "cloud bots microvm vm ownership sub-bots local computer screen cursor control remote computer mobile tailscale encrypted sync desktop",
+      keywords: "cloud bots microvm vm ownership sub-bots local computer screen cursor control remote computer mobile encrypted sync desktop",
     },
     {
       id: "page-plans",
@@ -245,11 +245,11 @@ export function getSearchIndex(): SearchItem[] {
     },
     {
       id: "page-pq",
-      title: "Post-quantum protocol (eigna://)",
-      subtitle: "X25519 + ML-KEM-1024, Ed25519 + ML-DSA-87, eigna_pq1 keys, and X-Eigna-PQ-Auth",
+      title: "Post-quantum security (eigna://)",
+      subtitle: "Hybrid post-quantum key exchange, digital signatures, and TLS 1.3 transport security",
       category: "Page",
       path: "/security/post-quantum",
-      keywords: "post quantum ml-kem-1024 ml-dsa-87 x25519 ed25519 pop auth replay",
+      keywords: "post quantum hybrid tls encryption security custody transport",
     },
     {
       id: "page-vault",
@@ -278,10 +278,10 @@ export function getSearchIndex(): SearchItem[] {
     {
       id: "page-rest",
       title: "REST API reference",
-      subtitle: `${restReference.stats.operationCount} OpenAPI operations plus Meeting Notes CRUD on api.eigna.ai`,
+      subtitle: `${restReference.stats.operationCount} public OpenAPI operations plus Meeting Notes CRUD on api.eigna.ai`,
       category: "Page",
       path: "/api-reference",
-      keywords: "rest api openapi endpoints reference billing cloud-vms bots routines plugins oauth meetings notes",
+      keywords: "rest api openapi endpoints reference inference models voice media audio video rag documents mcp usage meetings notes",
     },
     {
       id: "page-ws",
@@ -297,12 +297,12 @@ export function getSearchIndex(): SearchItem[] {
       subtitle: `${protoReference.stats.protoFileCount} .proto schemas and eigna-v1.binpb downloads`,
       category: "Page",
       path: "/protobuf",
-      keywords: "protobuf proto3 binpb buf buffa 0.9.2 sha256 download",
+      keywords: "protobuf proto3 binpb buf buffa sha256 download",
     },
     {
       id: "page-sdks",
       title: "Official SDKs (Rust, TypeScript, Python)",
-      subtitle: "Quickstarts for EignaLabs/eigna-sdks across REST, Meeting Notes, WebSockets, and PQ auth",
+      subtitle: "Quickstarts for EignaLabs/eigna-sdks across REST, Meeting Notes, and WebSockets",
       category: "Page",
       path: "/sdks",
       keywords: "sdk rust buffa typescript python client install quickstart meeting notes",

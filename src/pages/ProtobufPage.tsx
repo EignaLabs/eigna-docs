@@ -23,10 +23,10 @@ buf generate eigna-v1.binpb --template buf.gen.yaml`;
 
 const BUFFA_RUST_SNIPPET = `# Cargo.toml
 [dependencies]
-buffa = "0.9.2"
+buffa = "0.9"
 
 [build-dependencies]
-buffa-build = "0.9.2"
+buffa-build = "0.9"
 
 # build.rs: compile verified eigna-v1.binpb with zero-copy MessageView support
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -275,7 +275,7 @@ export function ProtobufPage({ pathname, onNavigate }: ProtobufPageProps) {
 
       <section className="space-y-3">
         <h2 className="text-xl font-normal tracking-tight text-ink">
-          Local client generation (<code className="font-mono text-lg">buf</code> and Rust <code className="font-mono text-lg">buffa 0.9.2</code>)
+          Local client generation (<code className="font-mono text-lg">buf</code> and Rust <code className="font-mono text-lg">buffa</code>)
         </h2>
         <p className="text-xs leading-relaxed text-ink-secondary">
           Generate typed clients directly from the verified <code className="font-mono text-ink">eigna-v1.binpb</code>{" "}
@@ -284,7 +284,7 @@ export function ProtobufPage({ pathname, onNavigate }: ProtobufPageProps) {
         <CodeBlock
           tabs={[
             { id: "buf", label: "buf CLI (local image)", language: "bash", code: BUF_LOCAL_SNIPPET },
-            { id: "buffa", label: "Rust buffa 0.9.2", language: "rust", code: BUFFA_RUST_SNIPPET },
+            { id: "buffa", label: "Rust buffa", language: "rust", code: BUFFA_RUST_SNIPPET },
           ]}
         />
       </section>

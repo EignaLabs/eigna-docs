@@ -36,14 +36,14 @@ const MODES: FigureMode[] = [
     "label": "1. Seal & Upload",
     "tone": "emerald",
     "status": "Encrypted Locally → Blind Upload",
-    "inspectorTitle": "Live Payload Inspector · POST /v1/vault/records",
+    "inspectorTitle": "Live Payload Inspector · Encrypted Vault Upload",
     "badges": [
       {
-        "text": "X25519 + ML-KEM-1024",
+        "text": "Hybrid Post-Quantum",
         "tone": "emerald"
       },
       {
-        "text": "AES-256-GCM",
+        "text": "Authenticated Encryption",
         "tone": "emerald"
       },
       {
@@ -64,23 +64,23 @@ const MODES: FigureMode[] = [
           "tone": "emerald"
         },
         {
-          "text": "\nContent: Contract draft · Acme · Margin 68.4%\nAction: Sealed locally in client RAM before upload"
+          "text": "\nContent: Contract draft · Acme · Margin 68.4%\nAction: Sealed locally in client memory before upload"
         }
       ]
     },
     "right": {
-      "label": "Sent to POST /v1/vault/records",
+      "label": "Sent to Encrypted Vault Storage",
       "tone": "slate",
       "segments": [
         {
-          "text": "{ \"uri\": \"eigna://vault/vlt-org-primary\",\n  \"suite\": \"eigna-v1\", \"kem_ct\": \"mL8k...2q==\",\n  \"ciphertext\": \""
+          "text": "{ \"vault\": \"eigna://vault/primary\",\n  \"payload\": \""
         },
         {
           "text": "9f3a c81e 4b07 d2a1...",
           "tone": "amber"
         },
         {
-          "text": "\" }"
+          "text": "\",\n  \"plaintext_bytes\": 0 }"
         }
       ]
     },
@@ -91,7 +91,7 @@ const MODES: FigureMode[] = [
     "label": "2. What Eigna DB Sees",
     "tone": "amber",
     "status": "0 Bytes Plaintext on Server",
-    "inspectorTitle": "Live Storage Inspector · Eigna Cloud DB Row",
+    "inspectorTitle": "Live Storage Inspector · Remote Vault Row",
     "badges": [
       {
         "text": "0 Bytes Plaintext",
@@ -102,13 +102,13 @@ const MODES: FigureMode[] = [
         "tone": "amber"
       },
       {
-        "text": "Opaque Envelope",
+        "text": "Opaque Ciphertext",
         "tone": "slate"
       }
     ],
     "kind": "code",
-    "code": "record_id:           \"rec_01j9vault001\"\nvault_uri:           \"eigna://vault/vlt-org-primary\"\nciphertext:          \"9f3a c81e 4b07 d2a1 7e04 b19c f652 0a83 3d88 e1f0 94ab 6c21...\"\nprivate_key_stored:  false   // Eigna servers hold 0 bytes of plaintext",
-    "note": "Even with full database access, Eigna stores only authenticated ciphertext bytes and public verification fingerprints."
+    "code": "vault:               \"eigna://vault/primary\"\nciphertext:          \"9f3a c81e 4b07 d2a1 7e04 b19c f652 0a83 3d88 e1f0 94ab 6c21...\"\nprivate_key_stored:  false   // Eigna servers hold 0 bytes of plaintext",
+    "note": "Even with full database access, Eigna stores only opaque encrypted bytes and public verification metadata."
   },
   {
     "id": "reveal",
@@ -131,7 +131,7 @@ const MODES: FigureMode[] = [
       }
     ],
     "kind": "code",
-    "code": "1. WebAuthn Passkey prompt → Touch ID / Hardware Key verified (userVerification: \"required\")\n2. GET /v1/vault/records/rec_01j9vault001 → downloads opaque ciphertext to your device\n3. Decrypted strictly in local device memory → \"Q4-board-memo.pdf\" revealed & zeroized on idle",
+    "code": "1. WebAuthn Passkey prompt → Touch ID / Hardware Key verified (userVerification: \"required\")\n2. Eigna Bots downloads opaque ciphertext to your device\n3. Decrypted strictly in local device memory → \"Q4-board-memo.pdf\" revealed & cleared on idle",
     "note": "Background scripts or remote servers cannot unlock vault records without a fresh live biometric or hardware Passkey assertion."
   }
 ];
@@ -194,7 +194,7 @@ export function FigurePqVault() {
       <figure className="ef-card" data-mode={active.id}>
         <div className="ef-header">
           <div className="ef-title-wrap">
-            <span className="ef-eyebrow">Figure 02 · Zero-knowledge vault</span>
+            <span className="ef-eyebrow">FIG 02 · ZERO-KNOWLEDGE VAULT</span>
             <span className="ef-title">Zero-Knowledge Vault & Passkey Custody</span>
           </div>
           <span className="ef-status-pill" data-tone={active.tone}>
@@ -235,7 +235,7 @@ export function FigurePqVault() {
             className="ef-svg"
             viewBox="0 0 760 400"
             role="img"
-            aria-label={"Zero-Knowledge Vault and Passkey Custody: Plaintext documents like Q4-board-memo.pdf encrypt locally on your device inside a post-quantum X25519 plus ML-KEM-1024 and AES-256-GCM seal while private keys remain behind WebAuthn Passkey verification. Eigna Cloud DB persists opaque hex ciphertext only and holds zero bytes of plaintext."}
+            aria-label={"Zero-Knowledge Vault and Passkey Custody: Plaintext documents like Q4-board-memo.pdf encrypt locally on your device using hybrid post-quantum authenticated encryption while private keys remain behind WebAuthn Passkey verification. Eigna remote storage persists opaque ciphertext only and holds zero bytes of plaintext."}
           >
             <defs>
       <linearGradient id="fig2-cyl-grad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -319,7 +319,7 @@ export function FigurePqVault() {
 
     <text x="100" y="241" fill="var(--ef-text)" fontFamily="var(--ef-sans)" fontSize="12.5" fontWeight="700">Touch ID / Passkey</text>
     <text x="100" y="259" fill="var(--ef-sky-text)" fontFamily="var(--ef-mono)" fontSize="10.5" fontWeight="600">WebAuthn UV: req</text>
-    <text x="100" y="277" fill="var(--ef-text-muted)" fontFamily="var(--ef-mono)" fontSize="10">eigna_pq1_... key</text>
+    <text x="100" y="277" fill="var(--ef-text-muted)" fontFamily="var(--ef-mono)" fontSize="10">Local custody key</text>
 
     
     <g>
@@ -348,13 +348,13 @@ export function FigurePqVault() {
     <g>
     <rect x="288" y="248" width="164" height="24" rx="12" fill="var(--ef-card)" stroke="var(--ef-emerald-border)" strokeWidth="1" />
     
-    <text x="370" y="260.5" textAnchor="middle" dominantBaseline="central" fill="var(--ef-emerald-text)" fontFamily="var(--ef-mono)" fontSize="10.5" fontWeight="600" letterSpacing="0.01em">X25519 + ML-KEM-1024</text>
+    <text x="370" y="260.5" textAnchor="middle" dominantBaseline="central" fill="var(--ef-emerald-text)" fontFamily="var(--ef-mono)" fontSize="10.5" fontWeight="600" letterSpacing="0.01em">Hybrid Post-Quantum</text>
   </g>
 
     <g>
     <rect x="288" y="278" width="164" height="24" rx="12" fill="var(--ef-card)" stroke="var(--ef-border-strong)" strokeWidth="1" />
     
-    <text x="370" y="290.5" textAnchor="middle" dominantBaseline="central" fill="var(--ef-text-sub)" fontFamily="var(--ef-mono)" fontSize="10.5" fontWeight="600" letterSpacing="0.01em">AES-256-GCM · ML-DSA</text>
+    <text x="370" y="290.5" textAnchor="middle" dominantBaseline="central" fill="var(--ef-text-sub)" fontFamily="var(--ef-mono)" fontSize="10.5" fontWeight="600" letterSpacing="0.01em">Authenticated Seal</text>
   </g>
 
     <g data-only="seal cloud">

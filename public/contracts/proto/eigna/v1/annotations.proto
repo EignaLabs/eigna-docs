@@ -18,7 +18,7 @@ message HttpRule {
   string description = 5 [json_name = "description"];
   // OpenAPI tag used to group related operations.
   string tag = 6 [json_name = "tag"];
-  // Authentication scheme: "bearer_or_pq", "session", or "none".
+  // Authentication scheme: "bearer".
   string auth = 7 [json_name = "auth"];
   // Request payload media type; defaults to "application/json" when omitted.
   string content_type = 8 [json_name = "content_type"];

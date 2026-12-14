@@ -173,7 +173,7 @@ export function PlatformGuidesPage({ pathname, onNavigate }: PlatformGuidesPageP
               ["01", "Capture locally", "Records mic + system audio on your computer. No bot joins the call."],
               ["02", "Transcribe", "Cloud transcription merges with your rough notes."],
               ["03", "Discard audio", "Raw audio is deleted immediately (audio_discarded: true)."],
-              ["04", "Store text only", "Saved in bucket segmented by org_id and user_id."],
+              ["04", "Store text only", "Saved as text scoped to your account and organization."],
             ].map(([step, title, body]) => (
               <div key={step} className="rounded-[4px] border border-hairline bg-surface p-3.5">
                 <span className="font-mono text-[11px] text-ink-muted">{step}</span>
@@ -277,12 +277,12 @@ export function PlatformGuidesPage({ pathname, onNavigate }: PlatformGuidesPageP
             {
               icon: Cloud,
               title: "Mobile runs two remote modes only",
-              body: "iOS and Android connect to Cloud Bots or to your computer over Tailscale/LAN ACP (:17945). No local VMs run on mobile.",
+              body: "iOS and Android connect to Cloud Bots or to your computer over private LAN ACP (:17945). No local VMs run on mobile.",
             },
             {
               icon: Bot,
               title: "Encrypted cross-device sync",
-              body: "Threads, notes, and vault records sync via eigna-envelope-v1 ciphertext. Switching orgs updates company models without hiding your Bots.",
+              body: "Threads, notes, and vault records sync as end-to-end encrypted ciphertext. Switching orgs updates company models without hiding your Bots.",
             },
             {
               icon: Terminal,

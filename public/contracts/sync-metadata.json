@@ -5,7 +5,7 @@
   "sourceSha": "db60c7d25fdc34f01103e9f6825aae2540835fa9",
   "schemaVersion": "1.0.0",
   "protoSchemaVersion": "eigna.v1",
-  "manifestSha256": "6d118ed48468c18c92948658b6de3d6d55a44c1960d34ffb3a8727d9b4afc038",
-  "fileCount": 22,
-  "protoFileCount": 17
+  "manifestSha256": "eb55ee1498b66f13dd613259f0ec79f924590f35d81cc03955c51dfec7b89811",
+  "fileCount": 12,
+  "protoFileCount": 7
 }

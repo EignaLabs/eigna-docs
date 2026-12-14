@@ -204,7 +204,7 @@ service RagService {
       summary: "Upload document"
       description: "Validates sharing labels, encrypts, and stores a document scoped strictly to the authenticated organization."
       tag: "RAG & Documents"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       content_type: "application/json"
       success_status: 201
     };
@@ -219,7 +219,7 @@ service RagService {
       summary: "Get document"
       description: "Decrypts and returns a stored document belonging strictly to the authenticated organization."
       tag: "RAG & Documents"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       success_status: 200
     };
   }
@@ -233,7 +233,7 @@ service RagService {
       summary: "Delete document"
       description: "Removes a document from retrieval indexing before erasing its encrypted object."
       tag: "RAG & Documents"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       success_status: 200
     };
   }
@@ -247,7 +247,7 @@ service RagService {
       summary: "Index document"
       description: "Indexes an encrypted organization document for grounded retrieval."
       tag: "RAG & Documents"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       success_status: 200
     };
   }
@@ -261,7 +261,7 @@ service RagService {
       summary: "Query grounded RAG"
       description: "Retrieves exact authorized document passages and citations scoped strictly to the authenticated organization."
       tag: "RAG & Documents"
-      auth: "bearer_or_pq"
+      auth: "bearer"
       content_type: "application/json"
       success_status: 200
     };

@@ -467,15 +467,15 @@ export function buildFigure1() {
         status: "eigna:// PQ · Sealed",
         inspectorTitle: "Live Wire Inspector · Private Model Request",
         badges: [
-          { text: "X25519 + ML-KEM-1024", tone: "emerald" },
-          { text: "AES-256-GCM", tone: "emerald" },
-          { text: "Ed25519 + ML-DSA-87", tone: "slate" },
+          { text: "Hybrid PQ", tone: "emerald" },
+          { text: "End-to-End Sealed", tone: "emerald" },
+          { text: "Tenant Isolated", tone: "slate" },
         ],
         kind: "code",
         code: `POST https://api.eigna.ai/v1/chat/completions
-Target:   eigna://org/acme/model/coding
-Auth:     X-Eigna-PQ-Auth: eigna-pq1  |  PoP: Ed25519+ML-DSA-87
-Envelope: { "v": 1, "suite": "eigna-v1", "ciphertext": "9f3a c81e 4b07 d2a1..." }`,
+Authorization: Bearer EIGNA_API_KEY
+Model:         eigna://org/acme/model/coding
+Transport:     TLS 1.3 + hybrid post-quantum channel (sealed per tenant)`,
         note: "Prompts travel end-to-end encrypted directly into your sealed organization model runtime with zero cross-tenant exposure.",
       },
       {

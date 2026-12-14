@@ -66,7 +66,7 @@ function renderDeviceColumn() {
 
     <text x="100" y="241" fill="var(--ef-text)" font-family="var(--ef-sans)" font-size="12.5" font-weight="700">Touch ID / Passkey</text>
     <text x="100" y="259" fill="var(--ef-sky-text)" font-family="var(--ef-mono)" font-size="10.5" font-weight="600">WebAuthn UV: req</text>
-    <text x="100" y="277" fill="var(--ef-text-muted)" font-family="var(--ef-mono)" font-size="10">eigna_pq1_... key</text>
+    <text x="100" y="277" fill="var(--ef-text-muted)" font-family="var(--ef-mono)" font-size="10">Local custody key</text>
 
     <!-- Bottom guarantee pill -->
     ${svgPill({
@@ -137,7 +137,7 @@ function renderSealCapsuleColumn() {
       cy: 260,
       w: 164,
       h: 24,
-      text: "X25519 + ML-KEM-1024",
+      text: "Hybrid Post-Quantum",
       fill: "var(--ef-card)",
       stroke: "var(--ef-emerald-border)",
       textFill: "var(--ef-emerald-text)",
@@ -149,7 +149,7 @@ function renderSealCapsuleColumn() {
       cy: 290,
       w: 164,
       h: 24,
-      text: "AES-256-GCM · ML-DSA",
+      text: "Authenticated Seal",
       fill: "var(--ef-card)",
       stroke: "var(--ef-border-strong)",
       textFill: "var(--ef-text-sub)",
@@ -386,17 +386,17 @@ export function buildFigure2() {
     title: "Zero-Knowledge Vault & Passkey Custody",
     viewBox: "0 0 760 400",
     ariaLabel:
-      "Zero-Knowledge Vault and Passkey Custody: Plaintext documents like Q4-board-memo.pdf encrypt locally on your device inside a post-quantum X25519 plus ML-KEM-1024 and AES-256-GCM seal while private keys remain behind WebAuthn Passkey verification. Eigna Cloud DB persists opaque hex ciphertext only and holds zero bytes of plaintext.",
+      "Zero-Knowledge Vault and Passkey Custody: Plaintext documents like Q4-board-memo.pdf encrypt locally on your device using hybrid post-quantum authenticated encryption while private keys remain behind WebAuthn Passkey verification. Eigna remote storage persists opaque ciphertext only and holds zero bytes of plaintext.",
     modes: [
       {
         id: "seal",
         label: "1. Seal & Upload",
         tone: "emerald",
         status: "Encrypted Locally → Blind Upload",
-        inspectorTitle: "Live Payload Inspector · POST /v1/vault/records",
+        inspectorTitle: "Live Payload Inspector · Encrypted Vault Upload",
         badges: [
-          { text: "X25519 + ML-KEM-1024", tone: "emerald" },
-          { text: "AES-256-GCM", tone: "emerald" },
+          { text: "Hybrid Post-Quantum", tone: "emerald" },
+          { text: "Authenticated Encryption", tone: "emerald" },
           { text: "Private Key: Local Only", tone: "slate" },
         ],
         kind: "split",
@@ -406,16 +406,16 @@ export function buildFigure2() {
           segments: [
             { text: "File: " },
             { text: "Q4-board-memo.pdf", tone: "emerald" },
-            { text: "\nContent: Contract draft · Acme · Margin 68.4%\nAction: Sealed locally in client RAM before upload" },
+            { text: "\nContent: Contract draft · Acme · Margin 68.4%\nAction: Sealed locally in client memory before upload" },
           ],
         },
         right: {
-          label: "Sent to POST /v1/vault/records",
+          label: "Sent to Encrypted Vault Storage",
           tone: "slate",
           segments: [
-            { text: '{ "uri": "eigna://vault/vlt-org-primary",\n  "suite": "eigna-v1", "kem_ct": "mL8k...2q==",\n  "ciphertext": "' },
+            { text: '{ "vault": "eigna://vault/primary",\n  "payload": "' },
             { text: "9f3a c81e 4b07 d2a1...", tone: "amber" },
-            { text: '" }' },
+            { text: '",\n  "plaintext_bytes": 0 }' },
           ],
         },
         note: "Encryption finishes before the request touches the network. Private keys are never serialized or sent to Eigna.",
@@ -425,18 +425,17 @@ export function buildFigure2() {
         label: "2. What Eigna DB Sees",
         tone: "amber",
         status: "0 Bytes Plaintext on Server",
-        inspectorTitle: "Live Storage Inspector · Eigna Cloud DB Row",
+        inspectorTitle: "Live Storage Inspector · Remote Vault Row",
         badges: [
           { text: "0 Bytes Plaintext", tone: "amber" },
           { text: "Server Can Decrypt: NO", tone: "amber" },
-          { text: "Opaque Envelope", tone: "slate" },
+          { text: "Opaque Ciphertext", tone: "slate" },
         ],
         kind: "code",
-        code: `record_id:           "rec_01j9vault001"
-vault_uri:           "eigna://vault/vlt-org-primary"
+        code: `vault:               "eigna://vault/primary"
 ciphertext:          "9f3a c81e 4b07 d2a1 7e04 b19c f652 0a83 3d88 e1f0 94ab 6c21..."
 private_key_stored:  false   // Eigna servers hold 0 bytes of plaintext`,
-        note: "Even with full database access, Eigna stores only authenticated ciphertext bytes and public verification fingerprints.",
+        note: "Even with full database access, Eigna stores only opaque encrypted bytes and public verification metadata.",
       },
       {
         id: "reveal",
@@ -451,8 +450,8 @@ private_key_stored:  false   // Eigna servers hold 0 bytes of plaintext`,
         ],
         kind: "code",
         code: `1. WebAuthn Passkey prompt → Touch ID / Hardware Key verified (userVerification: "required")
-2. GET /v1/vault/records/rec_01j9vault001 → downloads opaque ciphertext to your device
-3. Decrypted strictly in local device memory → "Q4-board-memo.pdf" revealed & zeroized on idle`,
+2. Eigna Bots downloads opaque ciphertext to your device
+3. Decrypted strictly in local device memory → "Q4-board-memo.pdf" revealed & cleared on idle`,
         note: "Background scripts or remote servers cannot unlock vault records without a fresh live biometric or hardware Passkey assertion.",
       },
     ],

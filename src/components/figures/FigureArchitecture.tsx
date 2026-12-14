@@ -39,20 +39,20 @@ const MODES: FigureMode[] = [
     "inspectorTitle": "Live Wire Inspector · Private Model Request",
     "badges": [
       {
-        "text": "X25519 + ML-KEM-1024",
+        "text": "Hybrid PQ",
         "tone": "emerald"
       },
       {
-        "text": "AES-256-GCM",
+        "text": "End-to-End Sealed",
         "tone": "emerald"
       },
       {
-        "text": "Ed25519 + ML-DSA-87",
+        "text": "Tenant Isolated",
         "tone": "slate"
       }
     ],
     "kind": "code",
-    "code": "POST https://api.eigna.ai/v1/chat/completions\nTarget:   eigna://org/acme/model/coding\nAuth:     X-Eigna-PQ-Auth: eigna-pq1  |  PoP: Ed25519+ML-DSA-87\nEnvelope: { \"v\": 1, \"suite\": \"eigna-v1\", \"ciphertext\": \"9f3a c81e 4b07 d2a1...\" }",
+    "code": "POST https://api.eigna.ai/v1/chat/completions\nAuthorization: Bearer EIGNA_API_KEY\nModel:         eigna://org/acme/model/coding\nTransport:     TLS 1.3 + hybrid post-quantum channel (sealed per tenant)",
     "note": "Prompts travel end-to-end encrypted directly into your sealed organization model runtime with zero cross-tenant exposure."
   },
   {
@@ -163,7 +163,7 @@ export function FigureArchitecture() {
       <figure className="ef-card" data-mode={active.id}>
         <div className="ef-header">
           <div className="ef-title-wrap">
-            <span className="ef-eyebrow">Figure 01 · Three-layer architecture</span>
+            <span className="ef-eyebrow">FIG 01 · THREE-LAYER ARCHITECTURE</span>
             <span className="ef-title">How Eigna Connects</span>
           </div>
           <span className="ef-status-pill" data-tone={active.tone}>

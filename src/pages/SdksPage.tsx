@@ -1,9 +1,9 @@
 import { ExternalLink, Package, ShieldCheck, Terminal } from "lucide-react";
-import { protoReference, restReference } from "@/lib/data";
+import { protoReference, realtimeReference, restReference } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { CodeBlock } from "@/components/ui/code-block";
 
-const RUST_INSTALL = `cargo add eigna-sdk buffa@0.9.2 tokio --features tokio/full`;
+const RUST_INSTALL = `cargo add eigna-sdk buffa tokio --features tokio/full`;
 
 const RUST_QUICKSTART = `use buffa::{Message, MessageView};
 use eigna_sdk::{
@@ -12,26 +12,25 @@ use eigna_sdk::{
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Supports Bearer tokens (EIGNA_API_KEY) and replay-safe X-Eigna-PQ-Auth headers
+    // Authenticate with your organization API key over TLS 1.3
     let client = EignaClient::new(EignaClientConfig {
         bearer_token: Some(std::env::var("EIGNA_API_KEY")?),
-        pq_auth_header: std::env::var("EIGNA_PQ_AUTH").ok(),
         ..Default::default()
     });
 
-    // 1. Call any generated REST operation on api.eigna.ai
+    // 1. Call any public REST operation on api.eigna.ai
     let models = client
         .operations()
         .list_models(OperationCallParams::default())
         .await?;
     println!("Models: {models}");
 
-    // 2. Zero-copy Protobuf v3 decoding with buffa 0.9.2 MessageView
+    // 2. Zero-copy Protobuf v3 decoding with buffa MessageView
     let req = proto::CreateChatCompletionRequest {
         model: "eigna://org/acme_01/model/coding-v1".into(),
         messages: vec![proto::ChatMessage {
             role: "user".into(),
-            content: "Review our post-quantum replay store settings.".into(),
+            content: "Summarize the latest deployment checklist.".into(),
             ..Default::default()
         }],
         ..Default::default()
@@ -52,14 +51,13 @@ const TS_INSTALL = `pnpm add @eigna/sdk`;
 
 const TS_QUICKSTART = `import { EignaClient } from "@eigna/sdk";
 
-// 1. Initialize with Bearer token or X-Eigna-PQ-Auth Proof-of-Possession header
+// 1. Initialize with your organization API key
 const client = new EignaClient({
   baseUrl: "https://api.eigna.ai",
   apiKey: process.env.EIGNA_API_KEY,
-  pqAuthHeader: process.env.EIGNA_PQ_AUTH,
 });
 
-// 2. Call any of the generated REST operations
+// 2. Call public REST operations
 const models = await client.operations.listModels();
 const reply = await client.operations.createChatCompletion({
   body: {
@@ -69,15 +67,15 @@ const reply = await client.operations.createChatCompletion({
 });
 console.log(models, reply);
 
-// 3. Create and list org + user segmented Meeting Notes
+// 3. Create and list Meeting Notes (audio discarded immediately on server)
 const note = await client.createMeetingNote({
   title: "Weekly product review",
   participants: ["Omar", "Ana"],
-  transcript: "Confirmed Pro plan billing rollout and ACP docs update.",
+  transcript: "Confirmed release checklist and public API guide.",
 });
 console.log(note.id, note.audio_discarded);
 
-// 4. Stream realtime events over wss://api.eigna.ai/v1/ws
+// 4. Stream realtime inference events over wss://api.eigna.ai/v1/ws
 const realtime = client.realtime();
 realtime.channels.organizationEventsToken({
   onMessage: (frame) => console.log("token frame:", frame),
@@ -89,14 +87,13 @@ const PY_INSTALL = `uv add eigna-sdk`;
 const PY_QUICKSTART = `import os
 from eigna_sdk import EignaClient
 
-# 1. Initialize with Bearer token or X-Eigna-PQ-Auth header (zero runtime dependencies)
+# 1. Initialize with your organization API key (zero runtime dependencies)
 client = EignaClient(
     base_url="https://api.eigna.ai",
     api_key=os.environ.get("EIGNA_API_KEY"),
-    pq_auth_header=os.environ.get("EIGNA_PQ_AUTH"),
 )
 
-# 2. Call any generated REST operation
+# 2. Call public REST operations
 models = client.operations.list_models()
 reply = client.operations.create_chat_completion(
     json_body={
@@ -111,7 +108,7 @@ note = client.create_meeting_note(
     {
         "title": "Weekly product review",
         "participants": ["Omar", "Ana"],
-        "transcript": "Confirmed Pro plan billing rollout and ACP docs update.",
+        "transcript": "Confirmed release checklist and public API guide.",
     }
 )
 print(note.id, note.audio_discarded)`;
@@ -122,7 +119,7 @@ export function SdksPage() {
       <header className="space-y-3 border-b border-hairline pb-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="mineral">EignaLabs/eigna-sdks</Badge>
-          <Badge variant="default">Rust · buffa 0.9.2</Badge>
+          <Badge variant="default">Rust · eigna-sdk</Badge>
           <Badge variant="default">TypeScript · @eigna/sdk</Badge>
           <Badge variant="default">Python · eigna-sdk</Badge>
         </div>
@@ -131,9 +128,10 @@ export function SdksPage() {
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">
           Official Eigna SDKs compile locally from the verified{" "}
-          <code className="font-mono text-ink">eigna.v1</code> Protobuf contracts ({protoReference.stats.protoFileCount}{" "}
-          <code className="font-mono text-ink">.proto</code> files, {restReference.stats.operationCount} OpenAPI
-          operations, Meeting Notes CRUD, and 15 WebSocket channels) with automatic{" "}
+          <code className="font-mono text-ink">eigna.v1</code> public Protobuf contracts (
+          {protoReference.stats.protoFileCount} <code className="font-mono text-ink">.proto</code> files,{" "}
+          {restReference.stats.operationCount} REST operations, Meeting Notes CRUD, and{" "}
+          {realtimeReference.stats.channelCount} WebSocket channels) with automatic{" "}
           <code className="font-mono text-ink">Idempotency-Key</code> headers and bounded retries.
         </p>
         <div className="pt-1">
@@ -154,8 +152,8 @@ export function SdksPage() {
         {[
           {
             icon: ShieldCheck,
-            title: "Bearer and PQ auth",
-            desc: "Every SDK supports Authorization: Bearer tokens and replay-safe X-Eigna-PQ-Auth headers over TLS 1.3.",
+            title: "Bearer auth over TLS 1.3",
+            desc: "Every SDK authenticates with Authorization: Bearer EIGNA_API_KEY over TLS 1.3 with built-in request integrity.",
           },
           {
             icon: Terminal,
@@ -165,7 +163,7 @@ export function SdksPage() {
           {
             icon: Package,
             title: "Zero-copy Rust views",
-            desc: "The Rust SDK compiles all 17 .proto files with buffa 0.9.2 for zero-copy MessageView decoding on /v1/ws.",
+            desc: `The Rust SDK compiles all ${protoReference.stats.protoFileCount} public .proto files with buffa for zero-copy MessageView decoding on /v1/ws.`,
           },
         ].map((item) => {
           const Icon = item.icon;
@@ -184,7 +182,7 @@ export function SdksPage() {
       <section id="rust" className="scroll-mt-20 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl font-normal tracking-tight text-ink">Rust (eigna-sdk)</h2>
-          <Badge variant="sand">buffa 0.9.2</Badge>
+          <Badge variant="sand">buffa</Badge>
         </div>
         <CodeBlock title="Install" language="bash" code={RUST_INSTALL} />
         <CodeBlock title="REST, Protobuf zero-copy views, and WebSockets (Rust)" language="rust" code={RUST_QUICKSTART} />

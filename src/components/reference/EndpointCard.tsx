@@ -1,4 +1,4 @@
-import { KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { KeyRound, Lock } from "lucide-react";
 import { useState } from "react";
 import type { RestOperation, SchemaNode } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -14,9 +14,7 @@ interface EndpointCardProps {
 }
 
 function authBadgeLabel(scheme: string): { label: string; variant: "mineral" | "ice" | "sand" | "default" } {
-  if (scheme === "PqPopAuth") return { label: "X-Eigna-PQ-Auth", variant: "mineral" };
-  if (scheme === "BearerAuth") return { label: "Bearer", variant: "ice" };
-  if (scheme === "SessionCookieAuth") return { label: "Session cookie", variant: "sand" };
+  if (scheme === "BearerAuth") return { label: "Bearer API Key", variant: "ice" };
   return { label: "Public", variant: "default" };
 }
 
@@ -63,9 +61,7 @@ export function EndpointCard({
             const info = authBadgeLabel(scheme);
             return (
               <Badge key={scheme} variant={info.variant}>
-                {scheme === "PqPopAuth" ? (
-                  <ShieldCheck className="h-3 w-3" />
-                ) : scheme === "BearerAuth" ? (
+                {scheme === "BearerAuth" ? (
                   <KeyRound className="h-3 w-3" />
                 ) : (
                   <Lock className="h-3 w-3" />

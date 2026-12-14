@@ -80,11 +80,11 @@ const MODES: FigureMode[] = [
           "text": "Sealed inside "
         },
         {
-          "text": "X25519 + ML-KEM-1024",
+          "text": "Hybrid Post-Quantum",
           "tone": "emerald"
         },
         {
-          "text": " envelope → eigna://org/acme/model/finance\n"
+          "text": " channel → eigna://org/acme/model/finance\n"
         },
         {
           "text": "Unmasked inside private model · 0 external hops",
@@ -186,7 +186,7 @@ const MODES: FigureMode[] = [
           "text": "Read private key "
         },
         {
-          "text": "~/.ssh/id_ed25519",
+          "text": "~/.ssh/id_private",
           "tone": "red"
         },
         {
@@ -279,7 +279,7 @@ export function FigurePrivacyFirewall() {
       <figure className="ef-card" data-mode={active.id}>
         <div className="ef-header">
           <div className="ef-title-wrap">
-            <span className="ef-eyebrow">Figure 03 · Privacy firewall</span>
+            <span className="ef-eyebrow">FIG 03 · PRIVACY FIREWALL</span>
             <span className="ef-title">External Harness Privacy Firewall</span>
           </div>
           <span className="ef-status-pill" data-tone={active.tone}>
@@ -421,7 +421,7 @@ export function FigurePrivacyFirewall() {
     <g data-dim-except="blocked">
       <text x="34" y="242" fill="var(--ef-text-sub)" fontFamily="var(--ef-sans)" fontSize="11.5" fontWeight="550">Read</text>
       <rect x="74" y="226" width="150" height="26" rx="6" fill="var(--ef-red-soft)" stroke="var(--ef-red-border)" strokeWidth="1" />
-      <text x="149" y="239.5" textAnchor="middle" dominantBaseline="central" fill="var(--ef-red-text)" fontFamily="var(--ef-mono)" fontSize="11" fontWeight="650">~/.ssh/id_ed25519</text>
+      <text x="149" y="239.5" textAnchor="middle" dominantBaseline="central" fill="var(--ef-red-text)" fontFamily="var(--ef-mono)" fontSize="11" fontWeight="650">~/.ssh/id_private</text>
     </g>
 
     <g>

@@ -22,22 +22,11 @@ const DEFAULT_OUT_DIR = join(ROOT, "src", "generated");
 const TAG_ORDER = [
   "Inference",
   "Models",
-  "Bots & Voice",
-  "Bot Routines",
-  "Cloud VMs",
-  "MCP & Plugins",
-  "Plugin OAuth",
   "Audio & Media",
+  "Voice",
   "RAG & Documents",
-  "Collector & Auto-Learning",
-  "Billing",
-  "Onboarding",
-  "Compute",
-  "Devices & Relay",
-  "Zero-Knowledge Vault",
-  "Settings",
-  "Feedback",
-  "Platform",
+  "MCP",
+  "Usage",
 ];
 
 function parseArgs(argv) {
@@ -201,7 +190,7 @@ function sampleFromNormalized(node, schemas, fieldName = "", depth = 0, seen = n
       return [{ role: "user", content: "Summarize our latest deployment checklist." }];
     }
     if (lower === "documents") {
-      return ["Post-quantum key agreement combines X25519 with ML-KEM-1024."];
+      return ["Eigna protects organization data with hybrid post-quantum encryption."];
     }
     if (lower === "channels") {
       return ["organization.events"];
@@ -236,10 +225,10 @@ function sampleFromNormalized(node, schemas, fieldName = "", depth = 0, seen = n
       return "8f3c2a19d4e701ab4c5f9b81e2d34a70c9e8b7a6543210fedcba9876543210ab";
     }
     if (lower.includes("question") || lower.includes("query") || lower.includes("prompt") || lower.includes("input")) {
-      return "How does Eigna verify replay-safe Proof-of-Possession headers?";
+      return "Summarize our latest deployment checklist.";
     }
     if (lower.includes("content") || lower.includes("text")) {
-      return "Encrypted payloads are verified before decapsulation.";
+      return "Organization knowledge stays isolated per tenant.";
     }
     if (lower.includes("role")) return "user";
     if (lower.includes("suite")) return "eigna-v1";
@@ -261,14 +250,6 @@ function sampleFromNormalized(node, schemas, fieldName = "", depth = 0, seen = n
 
 function samplePathParam(name) {
   const lower = name.toLowerCase();
-  if (lower === "record_id") return "rec_01j9vlt001";
-  if (lower === "device_id") return "dev_01j9abc001";
-  if (lower === "machine_id") return "gpu_01j9mach01";
-  if (lower === "plugin_id") return "issue-tracker";
-  if (lower === "bot_id") return "bot_orchestrator";
-  if (lower === "routine_id") return "rtn_daily_brief";
-  if (lower === "channel") return "telegram";
-  if (lower === "provider") return "google";
   if (lower === "id") return "doc_01j9rag001";
   return `example_${lower}`;
 }
@@ -289,24 +270,11 @@ function buildRestExamples(op) {
 
   const authSchemes = op.security;
   const usesBearer = authSchemes.includes("BearerAuth");
-  const usesPq = authSchemes.includes("PqPopAuth");
-  const usesSession = authSchemes.includes("SessionCookieAuth") && !usesBearer && !usesPq;
 
   // 1. cURL
   const curlLines = [`curl -X ${op.method} "${fullUrl}"`];
   if (usesBearer) {
     curlLines.push(`  -H "Authorization: Bearer $EIGNA_API_KEY"`);
-  } else if (usesPq) {
-    curlLines.push(`  -H "X-Eigna-PQ-Auth: eigna-pq1"`);
-    curlLines.push(`  -H "X-Eigna-PQ-Key-Id: $EIGNA_KEY_ID"`);
-    curlLines.push(`  -H "X-Eigna-PQ-Timestamp: $EIGNA_TS"`);
-    curlLines.push(`  -H "X-Eigna-PQ-Nonce: $EIGNA_NONCE"`);
-    curlLines.push(`  -H "X-Eigna-PQ-Signature: $EIGNA_POP_SIG"`);
-  } else if (usesSession) {
-    curlLines.push(`  -H "Cookie: eigna_session=$EIGNA_SESSION_COOKIE"`);
-    if (op.method !== "GET") {
-      curlLines.push(`  -H "Origin: https://app.eigna.ai"`);
-    }
   }
   if (hasBody) {
     curlLines.push(`  -H "Content-Type: application/json"`);
@@ -343,9 +311,7 @@ function buildRestExamples(op) {
     ``,
     `const client = new EignaClient({`,
     `  baseUrl: "https://api.eigna.ai",`,
-    usesPq && !usesBearer
-      ? `  pqAuthHeader: process.env.EIGNA_PQ_AUTH!,`
-      : `  apiKey: process.env.EIGNA_API_KEY!,`,
+    `  apiKey: process.env.EIGNA_API_KEY!,`,
     `});`,
     ``,
     tsCall,
@@ -388,9 +354,7 @@ function buildRestExamples(op) {
     ``,
     `client = EignaClient(`,
     `    base_url="https://api.eigna.ai",`,
-    usesPq && !usesBearer
-      ? `    pq_auth_header=os.environ["EIGNA_PQ_AUTH"],`
-      : `    api_key=os.environ["EIGNA_API_KEY"],`,
+    `    api_key=os.environ["EIGNA_API_KEY"],`,
     `)`,
     ``,
     pyCall,
@@ -424,9 +388,7 @@ function buildRestExamples(op) {
     `#[tokio::main]`,
     `async fn main() -> Result<(), Box<dyn std::error::Error>> {`,
     `    let client = EignaClient::new(EignaClientConfig {`,
-    usesPq && !usesBearer
-      ? `        pq_auth_header: Some(std::env::var("EIGNA_PQ_AUTH")?),`
-      : `        bearer_token: Some(std::env::var("EIGNA_API_KEY")?),`,
+    `        bearer_token: Some(std::env::var("EIGNA_API_KEY")?),`,
     `        ..Default::default()`,
     `    });`,
     `    let ${rsMut}params = OperationCallParams::default();`,

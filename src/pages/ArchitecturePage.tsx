@@ -10,7 +10,7 @@ interface ArchitecturePageProps {
   onNavigate: (href: string) => void;
 }
 
-const ACP_LOCAL_CONNECT_BASH = `# 1. Read the session token written by Eigna Bots Desktop (mode 0600)
+const ACP_LOCAL_CONNECT_BASH = `# 1. Read your local session token from Eigna Bots Desktop
 TOKEN=$(jq -r .token ~/.eigna-bots/acp.json)
 
 # 2. Initialize a local ACP v1 session over Unix socket (macOS / Linux)
@@ -48,7 +48,7 @@ const ACP_SESSION_PROMPT_JSON = `// 1. Open a session for a Bot
 const ACP_INSPECT_FACTORY_JSON = `// List Bots, Sub-Bots, and VM ownership
 { "jsonrpc": "2.0", "id": 4, "method": "eigna/bots", "params": { "authToken": "SESSION_TOKEN" } }
 
-// Read a Bot's Factory graph (.eigna-factory.json)
+// Read a Bot's Factory workflow graph
 {
   "jsonrpc": "2.0",
   "id": 5,
@@ -95,7 +95,7 @@ curl -sS -X POST https://api.eigna.ai/mcp \\
       "name": "chat",
       "arguments": {
         "model": "eigna://org/ORG_ID/model/MODEL_SLUG",
-        "messages": [{ "role": "user", "content": "Check our replay store settings." }]
+        "messages": [{ "role": "user", "content": "Summarize our latest deployment checklist." }]
       }
     }
   }'`;
@@ -198,7 +198,7 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
                   <td className="px-4 py-2.5">Scoped tool args only</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-2.5 font-medium text-ink">Private eigna_pq1 key</td>
+                  <td className="px-4 py-2.5 font-medium text-ink">Private custody keys</td>
                   <td className="px-4 py-2.5">Never (device only)</td>
                   <td className="px-4 py-2.5">Never</td>
                   <td className="px-4 py-2.5">Never</td>
@@ -268,8 +268,8 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
           <h2 className="text-lg font-normal tracking-tight text-ink">Connect in 3 steps</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
-              ["01", "Read the session token", "Open ~/.eigna-bots/acp.json (mode 0600) for the active socket and 32-byte token."],
-              ["02", "Send initialize", "Pass X-Eigna-Acp-Token or params.authToken. Invalid tokens fail closed with -32001."],
+              ["01", "Read the session token", "Read the active socket path and session token written by Eigna Bots Desktop."],
+              ["02", "Send initialize", "Pass params.authToken with your session token. Invalid tokens fail closed."],
               ["03", "Call a Bot or screen", "Use session/new + session/prompt, eigna/factory, or computer.screen."],
             ].map(([step, title, body]) => (
               <div key={step} className="rounded-[4px] border border-hairline bg-surface p-4">
@@ -317,7 +317,7 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
                 <tr>
                   <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">macOS and Linux</td>
                   <td className="px-4 py-2.5 font-mono text-ink whitespace-nowrap">~/.eigna-bots/acp.sock</td>
-                  <td className="px-4 py-2.5">Unix socket (0600) + session token</td>
+                  <td className="px-4 py-2.5">Owner-only Unix socket + session token</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">Windows</td>
@@ -331,8 +331,8 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
                 </tr>
                 <tr>
                   <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">Mobile Remote Computer</td>
-                  <td className="px-4 py-2.5 font-mono text-ink whitespace-nowrap">TAILSCALE_IP:17945</td>
-                  <td className="px-4 py-2.5">Opt-in (EIGNA_ACP_BIND override) + QR token</td>
+                  <td className="px-4 py-2.5 font-mono text-ink whitespace-nowrap">PRIVATE_LAN_HOST:17945</td>
+                  <td className="px-4 py-2.5">Opt-in remote binding + QR session token</td>
                 </tr>
               </tbody>
             </table>
@@ -359,10 +359,10 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
                   ["session/request_permission", "ACP v1", "Pause until Eigna Bots approves or denies a sensitive action."],
                   ["session/cancel", "ACP v1", "Abort an active turn and stop child processes."],
                   ["eigna/status (app.state)", "Inspect", "Read active org, route, models, devices, and cloud quota."],
-                  ["eigna/bots (bots.list)", "Inspect", "List top-level Bots, Sub-Bots, and vm_owner_bot_id."],
+                  ["eigna/bots (bots.list)", "Inspect", "List top-level Bots, Sub-Bots, and VM ownership."],
                   ["bots.messages", "Inspect", "Read recent messages for a Bot or Group."],
                   ["eigna/plugins · eigna/approvals", "Inspect", "List connected plugins or pending Needs you approvals."],
-                  ["eigna/factory", "Workflow", "Read a Bot's Factory graph (.eigna-factory.json) and gates."],
+                  ["eigna/factory", "Workflow", "Read a Bot's Factory workflow graph and gates."],
                   ["eigna/canvas · requestChange", "Canvas", "Inspect artifacts or request a Canvas revision."],
                   ["computer.screen", "Control", "Capture live local screen frame, cursor, and selection box."],
                   ["computer.input", "Control", "Send click, move, drag_select, type, key, or scroll."],
@@ -441,7 +441,7 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
             </div>
             <p className="text-xs leading-relaxed text-ink-secondary">
               Point any MCP client at <code className="font-mono text-ink">https://api.eigna.ai/mcp</code> with your
-              Bearer key or <code className="font-mono text-ink">X-Eigna-PQ-Auth</code> to call{" "}
+              Bearer API key to call{" "}
               <code className="font-mono text-ink">list_models</code> and <code className="font-mono text-ink">chat</code>.
             </p>
           </div>
@@ -477,7 +477,7 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
                 </tr>
                 <tr>
                   <td className="px-4 py-2.5 font-medium text-ink whitespace-nowrap">Custom MCP HTTP</td>
-                  <td className="px-4 py-2.5">Any Streamable HTTP 2025-03-26 server (plus Figma, Blender, X, Zernio, Higgsfield, Edel)</td>
+                  <td className="px-4 py-2.5">Any Streamable HTTP 2025-03-26 server (such as Figma, Blender, or your own HTTPS server)</td>
                   <td className="px-4 py-2.5">destructiveHint: true pauses</td>
                 </tr>
               </tbody>
@@ -511,7 +511,7 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
         {/* Track B: Call Eigna's hosted MCP server */}
         <section className="space-y-3">
           <h2 className="text-lg font-normal tracking-tight text-ink">
-            Call Eigna&rsquo;s hosted MCP server (<code className="font-mono text-base">POST /mcp</code>)
+            Call Eigna&rsquo;s hosted MCP server (<code className="font-mono text-base">POST https://api.eigna.ai/mcp</code>)
           </h2>
           <p className="text-xs leading-relaxed text-ink-secondary">
             Stateless Streamable HTTP (<code className="font-mono text-ink">2025-06-18</code> /{" "}
@@ -537,7 +537,7 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
         {/* Security rules strip */}
         <section className="grid gap-3 sm:grid-cols-3">
           {[
-            ["Zero vault key access", "Plugins never read eigna_pq1 keys, Passkeys, or encrypted /v1/vault/records."],
+            ["Zero vault key access", "Plugins never read private custody keys, Passkeys, or encrypted vault storage."],
             ["Strict URI scoping", "Lowercase eigna://plugin/SLUG rejects .., query smuggling, and non-ASCII."],
             ["Fail-closed tools", "Unknown tool names or bad args return JSON-RPC -32602 with zero side effects."],
           ].map(([title, desc]) => (
@@ -559,10 +559,10 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
           </button>
           <button
             type="button"
-            onClick={() => onNavigate("/api-reference/op/list-plugin-oauth-providers")}
+            onClick={() => onNavigate("/api-reference")}
             className="inline-flex items-center gap-1.5 font-mono text-ice-700 hover:underline dark:text-ice-300 cursor-pointer"
           >
-            GET /v1/plugins/oauth/providers
+            Full REST API reference
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -575,7 +575,7 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
     <div className="space-y-9">
       <header className="space-y-4 border-b border-hairline pb-7">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="mineral">eigna-v1 Post-Quantum</Badge>
+          <Badge variant="mineral">Post-Quantum Security</Badge>
           <Badge variant="default">{restReference.stats.operationCount} REST operations</Badge>
           <Badge variant="default">{realtimeReference.stats.channelCount} Realtime channels</Badge>
           <Badge variant="default">{protoReference.stats.protoFileCount} Protobuf schemas</Badge>
@@ -688,7 +688,7 @@ export function ArchitecturePage({ pathname, onNavigate }: ArchitecturePageProps
             {
               icon: ShieldCheck,
               title: "Hybrid post-quantum (eigna://)",
-              desc: "X25519 + ML-KEM-1024, Ed25519 + ML-DSA-87, HKDF-SHA-384, and AES-256-GCM.",
+              desc: "Hybrid post-quantum key exchange, digital signatures, and TLS 1.3 transport security.",
               href: "/security/post-quantum",
             },
             {

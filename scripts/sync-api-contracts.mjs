@@ -31,6 +31,49 @@ const REQUIRED_CORE_FILES = [
   "eigna-realtime-contract.json",
   "eigna-v1.binpb",
 ];
+const ALLOWED_REST_PATHS = new Set([
+  "/mcp",
+  "/v1/models",
+  "/v1/chat/completions",
+  "/v1/responses",
+  "/v1/embeddings",
+  "/v1/rerank",
+  "/v1/audio/transcriptions",
+  "/v1/images/generations",
+  "/v1/videos",
+  "/v1/videos/{id}",
+  "/v1/bots/voice/duplex",
+  "/v1/bots/voice/speech",
+  "/v1/bots/voices",
+  "/v1/bots/voices/clone",
+  "/v1/documents",
+  "/v1/documents/{id}",
+  "/v1/documents/{id}/index",
+  "/v1/rag/query",
+  "/v1/usage",
+  "/v1/meetings/notes",
+  "/v1/meetings/notes/{note_id}",
+]);
+const ALLOWED_SECURITY_SCHEMES = new Set(["BearerAuth"]);
+const ALLOWED_WS_CHANNELS = new Set([
+  "organization.events",
+  "organization.events.token",
+  "organization.events.inference_progress",
+  "organization.events.model_load",
+  "session.control.subscribe",
+  "session.control.subscribe_ack",
+  "session.control.heartbeat",
+  "session.control.error",
+]);
+const ALLOWED_PROTO_FILES = new Set([
+  "proto/eigna/v1/annotations.proto",
+  "proto/eigna/v1/audio_media.proto",
+  "proto/eigna/v1/common.proto",
+  "proto/eigna/v1/inference.proto",
+  "proto/eigna/v1/mcp.proto",
+  "proto/eigna/v1/rag.proto",
+  "proto/eigna/v1/realtime.proto",
+]);
 const BLOCKED_PATH_SEGMENTS = new Set(["admin", "internal", "debug", "private", "swagger", "openapi.json"]);
 
 function sha256Hex(buffer) {
@@ -140,14 +183,19 @@ function validatePublicBoundary(artifacts) {
     }
     const paths = Object.keys(openapi.paths ?? {});
     if (paths.length === 0) errors.push("OpenAPI specification contains zero paths");
+    const schemes = Object.keys(openapi.components?.securitySchemes ?? {});
+    for (const scheme of schemes) {
+      if (!ALLOWED_SECURITY_SCHEMES.has(scheme)) {
+        errors.push(`OpenAPI exposes non-public security scheme: ${scheme}`);
+      }
+    }
     for (const p of paths) {
       const segments = p
         .toLowerCase()
         .split("/")
         .filter(Boolean);
-      const allowedRoot = p === "/health" || p === "/mcp" || p.startsWith("/v1/");
-      if (!allowedRoot) {
-        errors.push(`OpenAPI path outside public boundary: ${p}`);
+      if (!ALLOWED_REST_PATHS.has(p)) {
+        errors.push(`OpenAPI path outside public developer allowlist: ${p}`);
       }
       for (const seg of segments) {
         if (BLOCKED_PATH_SEGMENTS.has(seg)) {
@@ -176,8 +224,8 @@ function validatePublicBoundary(artifacts) {
     }
     for (const ch of rt.channels ?? []) {
       const name = String(ch.channel ?? "");
-      if (!name.startsWith("organization.") && !name.startsWith("session.")) {
-        errors.push(`Realtime channel outside public namespace: ${name}`);
+      if (!ALLOWED_WS_CHANNELS.has(name)) {
+        errors.push(`Realtime channel outside public developer allowlist: ${name}`);
       }
     }
   }
@@ -199,11 +247,17 @@ function validatePublicBoundary(artifacts) {
     if (!relPath.endsWith(".proto")) continue;
     protoCount += 1;
     const text = bytes.toString("utf8");
+    if (!ALLOWED_PROTO_FILES.has(relPath)) {
+      errors.push(`${relPath}: proto file outside public developer allowlist`);
+    }
     if (!/^\s*package\s+eigna\.v1\s*;/m.test(text)) {
       errors.push(`${relPath}: missing canonical "package eigna.v1;" declaration`);
     }
     for (const match of text.matchAll(/path:\s*"([^"]+)"/g)) {
       const route = match[1];
+      if (!ALLOWED_REST_PATHS.has(route)) {
+        errors.push(`${relPath}: route "${route}" outside public developer allowlist`);
+      }
       const segments = route
         .toLowerCase()
         .split("/")
