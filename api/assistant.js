@@ -22,8 +22,11 @@ const model = () => {
   return wanted && /^claude-[a-z0-9.-]{3,60}$/.test(wanted) ? wanted : DEFAULT_MODEL;
 };
 
-/** A hard cap, thinking included. The length itself is set in the prompt; code needs more room than prose. */
-const MAX_TOKENS = 4096;
+/**
+ * A hard cap, thinking included (it is always on for this model). The length itself is set in the prompt; this only
+ * keeps a long code answer from being cut off. A cut answer is marked as cut in the panel, never shown as whole.
+ */
+const MAX_TOKENS = 8192;
 
 const perVisitor = createRateLimit({ ms: 60_000, max: 8 }, { ms: 3_600_000, max: 50 });
 /** Whatever happens, one instance never answers more than this: a ceiling for the bill. */

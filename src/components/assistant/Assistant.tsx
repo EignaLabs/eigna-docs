@@ -3,6 +3,7 @@ import { Answer } from "@/components/assistant/Answer";
 import { Spark } from "@/components/assistant/Spark";
 import { type IndexReason, useChat } from "@/components/assistant/useChat";
 import { Arrow, Icon } from "@/components/icons/Icon";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { useRoute } from "@/lib/router";
 import { pageMeta, resolveTopTab } from "@/lib/routes";
 import { MAX_QUESTION } from "../../../server/limits.js";
@@ -12,6 +13,7 @@ const FROM_INDEX: Record<IndexReason, string> = {
   busy: "Found in the docs. The assistant has had many questions, try it again in a few minutes.",
   unreachable: "Found in the docs. The assistant could not be reached.",
   personal: "Found in the docs. Your question looked like it held a key or personal details, so it was not sent.",
+  declined: "Found in the docs. The assistant could not answer this one.",
 };
 
 const THINKING = ["Reading your question", "Looking through the docs", "Writing the answer"];
@@ -68,6 +70,9 @@ function Panel({ id, chat, wide, onWide, onClose }: { id: string; chat: ReturnTy
   const stick = useRef(true);
   const titleId = useId();
   const { messages, busy, activity, live } = chat;
+  // The suggestions wait until the last answer has been typed out, so nothing moves under it while it is written.
+  const [typing, setTyping] = useState(false);
+  const lastAnswer = [...messages].reverse().find((m) => m.role === "assistant")?.id;
   const asked = new Set(messages.filter((m) => m.role === "user").map((m) => m.text.toLowerCase()));
   const suggestions = suggestionsFor(pathname)
     .filter((q) => !asked.has(q.toLowerCase()))
@@ -160,6 +165,7 @@ function Panel({ id, chat, wide, onWide, onClose }: { id: string; chat: ReturnTy
               title="Start over"
               onClick={() => {
                 chat.reset();
+                setTyping(false);
                 stick.current = true;
                 field.current?.focus({ preventScroll: true });
               }}
@@ -198,16 +204,19 @@ function Panel({ id, chat, wide, onWide, onClose }: { id: string; chat: ReturnTy
                   {m.state === "streaming" && !m.text ? (
                     <Thinking />
                   ) : (
-                    <Answer text={m.text} streaming={m.state === "streaming"}>
-                      {m.reason || m.state === "cut" || m.state === "stopped" ? (
-                        <p className="text-[12.5px] leading-[1.45] text-faint">{m.reason ? FROM_INDEX[m.reason] : m.state === "cut" ? "The answer broke off here." : "Stopped."}</p>
-                      ) : null}
+                    <Answer text={m.text} streaming={m.state === "streaming"} onTyping={m.id === lastAnswer ? setTyping : undefined}>
+                      <div className="da-rise -mt-1 flex items-center gap-3">
+                        <p className="m-0 flex-1 text-[12.5px] leading-[1.45] text-faint">
+                          {m.reason ? FROM_INDEX[m.reason] : m.state === "cut" ? "The answer broke off here. Ask again for the rest." : m.state === "stopped" ? "Stopped." : null}
+                        </p>
+                        <CopyButton text={m.text} label="Copy answer" className="-mr-2.5 h-8 shrink-0" />
+                      </div>
                     </Answer>
                   )}
                 </div>
               ),
             )}
-            {suggestions.length && !busy ? (
+            {suggestions.length && !busy && !typing ? (
               <div key={`${pathname}${messages.length}`} className="da-rise mt-1 grid">
                 {suggestions.map((q) => (
                   <button key={q} type="button" onClick={() => ask(q)} className="group flex min-h-[48px] items-center justify-between gap-4 border-0 border-t border-solid border-line bg-transparent px-0.5 py-2.5 text-left text-[14.5px] leading-[1.35] text-soft transition-colors duration-200 last:border-b hover:text-ink">

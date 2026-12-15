@@ -121,8 +121,9 @@ function useTypewriter(text: string, streaming: boolean): { shown: string; typin
   return instant ? { shown: text, typing: false } : { shown: text.slice(0, count), typing: streaming || count < target };
 }
 
-export function Answer({ text, streaming, children }: { text: string; streaming: boolean; children?: ReactNode }) {
+export function Answer({ text, streaming, onTyping, children }: { text: string; streaming: boolean; onTyping?: (typing: boolean) => void; children?: ReactNode }) {
   const { shown, typing } = useTypewriter(text, streaming);
+  useEffect(() => onTyping?.(typing), [typing, onTyping]);
   // While it is written, an unfinished link shows only its words.
   const { blocks, links } = parse(typing ? shown.replace(/\[([^\]\n]*)(\]\([^)\s]*)?$/, "$1") : shown);
   const caret = typing ? <span aria-hidden="true" className="da-caret" /> : null;

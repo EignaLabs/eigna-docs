@@ -4,7 +4,7 @@ import { ENDPOINT, MAX_ANSWER, MAX_MESSAGES, MAX_QUESTION, MAX_TOTAL, NDJSON } f
 import { hasPersonalData } from "../../../server/personal-data.js";
 
 /** Why an answer from the index stands where a written one was asked for. */
-export type IndexReason = "offline" | "busy" | "unreachable" | "personal";
+export type IndexReason = "offline" | "busy" | "unreachable" | "personal" | "declined";
 export interface Message {
   id: number;
   role: "user" | "assistant";
@@ -148,7 +148,7 @@ export function useChat(open: boolean, page: string) {
 
       let reason: IndexReason | undefined;
       let written = "";
-      let outcome: "done" | "stopped" | "index" = "index";
+      let outcome: "done" | "cut" | "stopped" | "index" = "index";
       if (hasPersonalData(text)) reason = "personal";
       else if (await check()) {
         let frame = 0;
@@ -169,11 +169,13 @@ export function useChat(open: boolean, page: string) {
                 update({ text: written });
               });
             });
-            if (end?.type === "done" && end.stop !== "refusal" && written.trim()) outcome = "done";
-            else {
-              reason = "unreachable";
-              if (end?.type === "done") written = "";
-            }
+            if (end?.type === "done" && end.stop === "max_tokens" && written.trim()) outcome = "cut";
+            else if (end?.type === "done" && end.stop !== "refusal" && written.trim()) outcome = "done";
+            else if (end?.type === "done" && end.stop === "refusal") {
+              // Declined, after the fallback too: what was written is not an answer.
+              reason = "declined";
+              written = "";
+            } else reason = "unreachable";
           } else reason = res.status === 429 ? "busy" : res.status === 503 ? "offline" : "unreachable";
         } catch {
           if (ctrl.signal.aborted) outcome = "stopped";
@@ -192,7 +194,13 @@ export function useChat(open: boolean, page: string) {
         // A beat, so the answer reads as one.
         await new Promise((r) => setTimeout(r, 420));
         if (gen !== generation.current) return;
-        update({ text: answer.text, state: "done", reason: answer.found || reason === "personal" ? reason : undefined });
+        // The answer from the index is typed out like a written one: it arrives as text still being written, and is
+        // done on the next frame, so the panel types it from the start.
+        setActivity("answering");
+        update({ text: answer.text, state: "streaming" });
+        await new Promise((r) => requestAnimationFrame(() => r(null)));
+        if (gen !== generation.current) return;
+        update({ state: "done", reason: answer.found || reason === "personal" ? reason : undefined });
       }
       if (abort.current === ctrl) abort.current = null;
       setActivity("idle");
