@@ -91,10 +91,10 @@ export function Footer({ className }: { className?: string }) {
         </div>
 
         <div className="mt-[clamp(32px,3.6vw,56px)] grid items-center gap-4 border-t border-line py-5 text-[13px] text-faint lg:grid-cols-[1fr_auto_1fr]">
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 lg:justify-start">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-4 sm:gap-y-2.5 lg:justify-start">
             <span suppressHydrationWarning>© {new Date().getFullYear()} Eigna Labs, Inc.</span>
             {LEGAL.map(([label, href]) => (
-              <a key={href} href={href} target="_blank" rel="noopener" className="transition-colors duration-200 hover:text-ink">
+              <a key={href} href={href} target="_blank" rel="noopener" className="relative transition-colors duration-200 after:absolute after:-inset-x-2 after:-inset-y-2.5 hover:text-ink">
                 {label}
               </a>
             ))}

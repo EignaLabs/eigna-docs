@@ -15,7 +15,8 @@ export function Address({ method, path, full }: { method: string; path: string; 
     <button
       type="button"
       onClick={() => copy(full)}
-      aria-label={`Copy ${full}`}
+      // The name starts with what the button shows, so it can be called by what is on screen.
+      aria-label={`${method} ${path}, copy ${full}`}
       className="group inline-flex min-h-12 max-w-full items-center gap-3.5 rounded-[14px] border-0 bg-fill px-4 py-2.5 text-left transition-colors duration-200 hover:bg-fill-2"
     >
       <span className="flex min-w-0 items-baseline gap-3">

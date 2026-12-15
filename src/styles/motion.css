@@ -41,31 +41,30 @@
   animation-delay: var(--d, 0ms);
 }
 
-/* reveals on scroll (see lib/reveal.ts) */
-html.motion [data-reveal] {
+/* reveals on scroll (see lib/reveal.ts): only what the script has marked to wait is hidden, never the first screen */
+html.motion [data-reveal].reveal-wait {
   opacity: 0;
   transform: translateY(20px);
 }
 html.motion [data-reveal].is-in {
-  opacity: 1;
-  transform: none;
   transition:
     opacity 800ms var(--ease-out),
     transform 900ms var(--ease-out);
   transition-delay: var(--d, 0ms);
 }
 /* a list: the block stands still, its rows arrive one after another and their hairlines draw */
-html.motion [data-reveal="rows"] {
+html.motion [data-reveal="rows"].reveal-wait {
   opacity: 1;
   transform: none;
 }
-html.motion [data-reveal="rows"] > * {
+html.motion [data-reveal="rows"].reveal-wait > * {
   opacity: 0;
   transform: translateY(16px);
 }
+html.motion [data-reveal="rows"].is-in {
+  transition: none;
+}
 html.motion [data-reveal="rows"].is-in > * {
-  opacity: 1;
-  transform: none;
   transition:
     opacity 700ms var(--ease-out),
     transform 900ms var(--ease-out);
