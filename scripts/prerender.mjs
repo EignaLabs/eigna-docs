@@ -77,7 +77,7 @@ for (const path of PAGE_ORDER) {
     `<meta property="og:image" content="${ORIGIN}/brand/share.png" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Eigna Docs: AI of your own" />`,
+    `<meta property="og:image:alt" content="Eigna Docs: Build on Eigna" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`,
   ].join("\n    ");

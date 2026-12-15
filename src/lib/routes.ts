@@ -171,7 +171,7 @@ export interface PageMeta {
 
 const PAGES: Record<string, PageMeta> = {
   "/": {
-    title: "AI of your own",
+    title: "Build on Eigna",
     description: "The documentation of Eigna: private models, Eigna Bots, ACP, MCP plugins, security, REST API, WebSockets, Protobuf contracts and SDKs.",
   },
   "/getting-started": {
