@@ -59,6 +59,43 @@ const ACP_COMPUTER_CONTROL_JSON = `// 1. Capture live screen frame, agent cursor
 // 3. Send an authorized pointer or keyboard action
 { "jsonrpc": "2.0", "id": 8, "method": "computer.input", "params": { "authToken": "SESSION_TOKEN", "action": "click", "x": 640, "y": 420 } }`;
 
+const ACP_HOSTED_CLI_BASH = `# Check hosted ACP status and list ready models
+eigna acp status
+eigna acp models
+
+# Send a prompt to https://api.eigna.ai/acp
+eigna acp prompt "Prepare a Factory plan for payment retries."
+
+# Run a local stdio ACP bridge backed by the hosted gateway
+eigna acp serve`;
+
+const ACP_HOSTED_CURL = `# 1. Initialize hosted ACP v1 with your eigna_pq1_... API key
+curl -sS -X POST https://api.eigna.ai/acp \\
+  -H "Authorization: Bearer $EIGNA_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1}}'
+
+# 2. Send a prompt over hosted ACP
+curl -sS -X POST https://api.eigna.ai/acp \\
+  -H "Authorization: Bearer $EIGNA_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "session/prompt",
+    "params": {
+      "model": "eigna://org/ORG_ID/model/MODEL_SLUG",
+      "prompt": [{ "type": "text", "text": "Prepare a Factory plan for payment retries." }]
+    }
+  }'`;
+
+const MCP_CLI_BRIDGE_BASH = `# List tools and call list_models with post-quantum request signing
+eigna mcp list-tools
+eigna mcp call list_models
+
+# Expose a local stdio MCP server for editors and agents
+eigna mcp serve`;
+
 const MCP_CLIENT_CONFIG_JSON = `{
   "mcpServers": {
     "eigna": {
@@ -223,10 +260,10 @@ function AcpPage() {
         facts={[
           ["Protocol", "ACP v1"],
           ["Encoding", "JSON-RPC 2.0"],
-          ["Reach", "Local socket or your private network"],
+          ["Endpoints", "Local socket, LAN or https://api.eigna.ai/acp"],
         ]}
       >
-        <p>Connect scripts, local AI apps or Eigna Bots on your phone to your Bots.</p>
+        <p>Connect scripts, local AI apps, the Eigna CLI or Eigna Bots on your phone to your Bots and hosted models.</p>
       </PageHead>
 
       <Section id="directions" title="Two directions">
@@ -274,10 +311,38 @@ function AcpPage() {
         </Note>
       </Section>
 
+      <Section
+        id="hosted-acp"
+        title="Hosted gateway ACP"
+        lead={
+          <p>
+            <Method name="POST" className="text-[13.5px]" /> <Term>https://api.eigna.ai/acp</Term> runs ACP over HTTPS for
+            remote scripts, CI jobs and the <Link href="/cli" className="link-text">Eigna CLI</Link>. It uses the same
+            one-time <Term>eigna_pq1_...</Term> API key as REST and MCP, signed per request with post-quantum proof of
+            possession in <Term>eigna</Term> and <Term>eigna-sdk</Term>, or sent as a Bearer token over TLS 1.3.
+          </p>
+        }
+      >
+        <Block>
+          <CodeBlock
+            title="Hosted ACP examples"
+            tabs={[
+              { id: "cli", label: "Eigna CLI", language: "bash", code: ACP_HOSTED_CLI_BASH },
+              { id: "curl", label: "cURL", language: "bash", code: ACP_HOSTED_CURL },
+            ]}
+          />
+        </Block>
+        <Note>
+          Run <Term>eigna auth login</Term> once and <Term>eigna acp</Term> signs every request without putting your
+          secret key on the wire. See the <Link href="/cli" className="link-text">Eigna CLI guide</Link> for setup.
+        </Note>
+      </Section>
+
       <Section id="transports" title="Transports">
         <Table
           columns={["Where", "Endpoint", "How it is protected"]}
           rows={[
+            ["Hosted gateway", <Term key="e">POST https://api.eigna.ai/acp</Term>, <>One-time <Term>eigna_pq1_...</Term> key, signed by <Term>eigna</Term> or <Term>eigna-sdk</Term>, or Bearer over TLS 1.3</>],
             ["macOS and Linux", <Term key="e">~/.eigna-bots/acp.sock</Term>, "Unix socket for its owner only, plus the session token"],
             ["Windows", <Term key="e">127.0.0.1:PORT</Term>, "Loopback TCP, plus the session token"],
             ["Without a window", <Term key="e">eigna-bots-desktop --acp</Term>, "One JSON-RPC message per line over stdio"],
@@ -296,6 +361,7 @@ function AcpPage() {
       </Section>
 
       <Onward>
+        <OnwardLink href="/cli">Use eigna acp from the CLI</OnwardLink>
         <OnwardLink href="/architecture/plugins-mcp">Connect plugins to your Bots</OnwardLink>
         <OnwardLink href="/security/privacy-firewall">See what the privacy firewall masks</OnwardLink>
       </Onward>
@@ -383,6 +449,7 @@ function PluginsPage() {
             title="Hosted MCP examples"
             tabs={[
               { id: "config", label: "Client configuration", language: "json", code: MCP_CLIENT_CONFIG_JSON },
+              { id: "cli", label: "Eigna CLI bridge", language: "bash", code: MCP_CLI_BRIDGE_BASH },
               { id: "curl", label: "List models and chat", language: "bash", code: MCP_GATEWAY_CALL_CURL },
             ]}
           />
@@ -391,6 +458,12 @@ function PluginsPage() {
           Replace <Term>EIGNA_API_KEY</Term>, <Term>ORG_ID</Term> and <Term>MODEL_SLUG</Term> with your own values. The last two
           come from <Term>list_models</Term>.
         </Note>
+        <Callout icon="terminal" title="One key for REST, MCP and ACP, plus a stdio bridge">
+          The same one-time <Term>eigna_pq1_...</Term> key authenticates REST, <Term>https://api.eigna.ai/mcp</Term> and{" "}
+          <Term>https://api.eigna.ai/acp</Term>. If your editor expects a local stdio MCP server, run{" "}
+          <Term>eigna mcp serve</Term> so the <Link href="/cli" className="link-text">Eigna CLI</Link> handles
+          post-quantum request signing for you.
+        </Callout>
       </Section>
 
       <Section id="plugin-safety" title="What a plugin can never do">

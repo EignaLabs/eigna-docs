@@ -19,6 +19,7 @@ import type { TopTabId } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const HomePage = lazy(() => import("@/pages/HomePage").then((m) => ({ default: m.HomePage })));
+const CliPage = lazy(() => import("@/pages/CliPage").then((m) => ({ default: m.CliPage })));
 const ArchitecturePage = lazy(() => import("@/pages/ArchitecturePage").then((m) => ({ default: m.ArchitecturePage })));
 const PlatformGuidesPage = lazy(() => import("@/pages/PlatformGuidesPage").then((m) => ({ default: m.PlatformGuidesPage })));
 const SecurityPage = lazy(() => import("@/pages/SecurityPage").then((m) => ({ default: m.SecurityPage })));
@@ -44,6 +45,7 @@ export function Page({ pathname }: { pathname: string }) {
     case "sdks":
       return <SdksPage />;
     default:
+      if (pathname === "/cli") return <CliPage />;
       return pathname.startsWith("/architecture/") && !PLATFORM_GUIDES.has(pathname) ? <ArchitecturePage pathname={pathname} /> : <PlatformGuidesPage pathname={pathname} />;
   }
 }

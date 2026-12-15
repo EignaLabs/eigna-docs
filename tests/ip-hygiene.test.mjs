@@ -156,6 +156,7 @@ test("Platform guides, safety ablation, and /rest route alias are wired in route
 
   const expectedRoutes = [
     "/getting-started",
+    "/cli",
     "/architecture/specialist-models",
     "/architecture/cloud-bots",
     "/architecture/plans",
@@ -166,6 +167,10 @@ test("Platform guides, safety ablation, and /rest route alias are wired in route
   }
   assert.ok(routesSrc.includes('p === "/rest"'), "Missing /rest route alias in src/lib/routes.ts");
   assert.ok(appSrc.includes("PlatformGuidesPage"), "App.tsx must render PlatformGuidesPage");
+  assert.ok(appSrc.includes("CliPage"), "App.tsx must render CliPage");
+  const cliSrc = readFileSync(join(ROOT, "src", "pages", "CliPage.tsx"), "utf8");
+  assert.ok(cliSrc.includes("eigna auth token"), "CliPage.tsx must document eigna auth token");
+  assert.ok(cliSrc.includes("https://api.eigna.ai/acp"), "CliPage.tsx must document hosted ACP");
   assert.ok(platformSrc.includes("X-Eigna-Direct-Specialist: 1"), "Specialist guide must document X-Eigna-Direct-Specialist: 1");
   assert.ok(platformSrc.includes("Orchestrator Bot"), "Getting Started guide must document Orchestrator Bot");
   assert.ok(securitySrc.includes('"/security/safety-ablation"'), "SecurityPage.tsx must render /security/safety-ablation");
@@ -252,7 +257,7 @@ test("Brand: one typeface, no interface monospace, no dot separators, no icon pa
 test("Every page has a title and a description that fit a search result", () => {
   const outline = JSON.parse(readFileSync(join(ROOT, "src", "generated", "outline.json"), "utf8"));
   const pages = Object.keys(outline.toc);
-  assert.equal(pages.length, 16 + outline.operations.length + outline.channels.length + outline.protos.length);
+  assert.equal(pages.length, 17 + outline.operations.length + outline.channels.length + outline.protos.length);
   const routes = readFileSync(join(ROOT, "src", "lib", "routes.ts"), "utf8");
   for (const [, text] of routes.matchAll(/^\s+description: "([^"]+)"/gm)) assert.ok(text.length <= 165, `Too long for a search result: ${text}`);
 });

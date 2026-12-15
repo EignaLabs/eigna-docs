@@ -32,6 +32,7 @@ const escape = (text) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").rep
 /** The file a page is written in, to load its code together with the page. */
 const moduleOf = (path) => {
   if (path === "/") return "src/pages/HomePage.tsx";
+  if (path === "/cli") return "src/pages/CliPage.tsx";
   if (path.startsWith("/security")) return "src/pages/SecurityPage.tsx";
   if (path.startsWith("/api-reference")) return "src/pages/RestApiPage.tsx";
   if (path.startsWith("/websockets")) return "src/pages/WebSocketsPage.tsx";

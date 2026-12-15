@@ -300,11 +300,33 @@
     "/getting-started": [
       {
         "id": "set-up",
-        "title": "Set up in four steps"
+        "title": "Set up in five steps"
       },
       {
         "id": "where",
         "title": "Where everything lives"
+      }
+    ],
+    "/cli": [
+      {
+        "id": "install",
+        "title": "Install"
+      },
+      {
+        "id": "api-keys",
+        "title": "One-time post-quantum API keys"
+      },
+      {
+        "id": "sign-in",
+        "title": "Sign in with browser PKCE"
+      },
+      {
+        "id": "commands",
+        "title": "Command reference"
+      },
+      {
+        "id": "examples",
+        "title": "Call REST, MCP, ACP and the harness"
       }
     ],
     "/architecture/overview": [
@@ -329,6 +351,10 @@
       {
         "id": "connect",
         "title": "Connect in three steps"
+      },
+      {
+        "id": "hosted-acp",
+        "title": "Hosted gateway ACP"
       },
       {
         "id": "transports",
