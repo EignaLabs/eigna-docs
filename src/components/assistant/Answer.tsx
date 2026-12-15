@@ -8,7 +8,7 @@ import { findPage } from "@/lib/routes";
 const LINK = /\[([^\]\n]{1,140})\]\(([^)\s]{1,220})\)/g;
 const ITEM = /^(?:[-*•]|\d+[.)])\s+(.*)$/;
 const ONLY_LINKS = /^(?:[-*•]\s+)?(?:\[[^\]\n]{1,140}\]\([^)\s]{1,220}\)[\s,.]*)+$/;
-const ELSEWHERE = new Set(["https://www.eigna.ai", "https://bots.eigna.ai", "https://app.eigna.ai", "https://bots.eigna.ai/pricing", "https://github.com/EignaLabs/eigna-sdks"]);
+const ELSEWHERE = new Set(["https://www.eigna.ai", "https://bots.eigna.ai", "https://app.eigna.ai", "https://bots.eigna.ai/pricing"]);
 
 /** A link from an answer, or null: only pages of the docs, their contract files and Eigna's own addresses pass. */
 export function safeHref(raw: string): string | null {

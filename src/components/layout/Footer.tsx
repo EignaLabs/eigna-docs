@@ -10,6 +10,7 @@ const COLUMNS: { title: string; links: [label: string, href: string][] }[] = [
     title: "Guides",
     links: [
       ["Getting started", "/getting-started"],
+      ["Eigna CLI", "/cli"],
       ["System architecture", "/architecture/overview"],
       ["Bots and ACP", "/architecture/acp"],
       ["Bots and MCP plugins", "/architecture/plugins-mcp"],

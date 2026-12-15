@@ -74,6 +74,7 @@ export const GUIDES: SidebarGroup[] = [
     items: [
       { label: "Introduction", href: "/", icon: "document" },
       { label: "Getting started", href: "/getting-started", icon: "gate" },
+      { label: "Eigna CLI", href: "/cli", icon: "terminal" },
       { label: "System architecture", href: "/architecture/overview", icon: "network" },
     ],
   },
@@ -177,6 +178,10 @@ const PAGES: Record<string, PageMeta> = {
   "/getting-started": {
     title: "Getting started",
     description: "Create your workspace on app.eigna.ai, install Eigna Bots on desktop and phone, pick a template and connect your first plugins.",
+  },
+  "/cli": {
+    title: "Eigna CLI",
+    description: "Install the Rust Eigna CLI, sign in with browser PKCE, mint one-time post-quantum API keys and call REST, MCP and ACP.",
   },
   "/architecture/overview": {
     title: "System architecture",

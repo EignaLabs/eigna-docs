@@ -1,5 +1,4 @@
 import { Callout, PageHead, Points, Section, Term } from "@/components/docs/blocks";
-import { GitHubMark } from "@/components/icons/Icon";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Link } from "@/lib/router";
 import { outline } from "@/lib/outline";
@@ -13,7 +12,8 @@ use eigna_sdk::{
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Authenticate with your organization API key over TLS 1.3
+    // Pass your one-time eigna_pq1_... key; eigna-sdk signs replay-safe
+    // post-quantum proof-of-possession requests automatically over TLS 1.3
     let client = EignaClient::new(EignaClientConfig {
         bearer_token: Some(std::env::var("EIGNA_API_KEY")?),
         ..Default::default()
@@ -26,7 +26,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .await?;
     println!("Models: {models}");
 
-    // 2. Zero-copy Protobuf v3 decoding with buffa MessageView
+    // 2. Call hosted MCP and hosted ACP with the same eigna_pq1_... key
+    let tools = client.mcp_list_tools().await?;
+    let acp = client.acp_status().await?;
+    println!("MCP tools: {tools}\\nACP status: {acp}");
+
+    // 3. Zero-copy Protobuf v3 decoding with buffa MessageView
     let req = proto::CreateChatCompletionRequest {
         model: "eigna://org/acme_01/model/coding-v1".into(),
         messages: vec![proto::ChatMessage {
@@ -40,7 +45,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let view = proto::__buffa::view::CreateChatCompletionRequestView::decode_view(&wire)?;
     assert_eq!(view.model, "eigna://org/acme_01/model/coding-v1");
 
-    // 3. Subscribe to realtime organization events over wss://api.eigna.ai/v1/ws
+    // 4. Subscribe to realtime organization events over wss://api.eigna.ai/v1/ws
     let mut realtime = client.connect_realtime().await?;
     realtime
         .subscribe_channel(AsyncApiChannel::OrganizationEventsToken, None)
@@ -135,14 +140,24 @@ export function SdksPage() {
         <Points
           columns={3}
           items={[
-            { icon: "key", title: "Signs in", body: <>It sends <Term>Authorization: Bearer EIGNA_API_KEY</Term> over TLS 1.3 and checks request integrity.</> },
+            {
+              icon: "key",
+              title: "Signs in",
+              body: (
+                <>
+                  Pass a one-time <Term>eigna_pq1_...</Term> key from <Term>app.eigna.ai</Term> or{" "}
+                  <Term>eigna auth token</Term>. The Rust SDK signs replay-safe post-quantum proof-of-possession
+                  requests over TLS 1.3 automatically.
+                </>
+              ),
+            },
             { icon: "loop", title: "Retries safely", body: <>Calls that change something carry a UUID v4 <Term>Idempotency-Key</Term>, and 429 and 5xx errors are tried again.</> },
             { icon: "schema", title: "Reads without copies", body: <>The Rust SDK compiles all {outline.stats.protoFiles} <Term>.proto</Term> files with buffa, so frames on <Term>/v1/ws</Term> are read in place.</> },
           ]}
         />
       </Section>
 
-      <Section id="rust" title="Rust" lead="REST, Protobuf views without copies, and realtime events.">
+      <Section id="rust" title="Rust" lead="REST, hosted MCP and ACP, automatic post-quantum signing, Protobuf views and realtime events.">
         <div className="mt-8 grid gap-4">
           <CodeBlock title="Install" language="bash" code={RUST_INSTALL} />
           <CodeBlock title="First calls in Rust" language="rust" code={RUST_QUICKSTART} maxHeight={640} />
@@ -164,17 +179,24 @@ export function SdksPage() {
       </Section>
 
       <Callout
-        icon="code"
-        title="The source is open to read"
+        icon="terminal"
+        title="Ready-to-run terminal client on eigna-sdk"
         action={
-          <a href="https://github.com/EignaLabs/eigna-sdks" target="_blank" rel="noopener" className="btn btn-sm btn-quiet">
-            <GitHubMark size={16} />
-            <span className="cap">eigna-sdks</span>
-          </a>
+          <Link href="/cli" className="btn btn-sm btn-quiet">
+            <span className="cap">Read the CLI guide</span>
+          </Link>
         }
       >
-        Issues, releases and every generated client are in one repository. For the endpoints behind the methods, see the{" "}
-        <Link href="/api-reference" className="link-text">REST API reference</Link>.
+        The <Link href="/cli" className="link-text">Eigna CLI</Link> is built on the Rust SDK. Install it with{" "}
+        <Term>cargo install eigna-cli</Term> or <Term>brew install eigna/tap/eigna</Term> for browser PKCE login,
+        one-time key minting, local stdio MCP and ACP bridges, and the Rust agent harness.
+      </Callout>
+
+      <Callout icon="package" title="Published packages and contracts">
+        Install the official packages directly with <Term>cargo add eigna-sdk</Term>, <Term>pnpm add @eigna/sdk</Term> or{" "}
+        <Term>uv add eigna-sdk</Term>. For the endpoints and schemas behind every method, see the{" "}
+        <Link href="/api-reference" className="link-text">REST API reference</Link> and{" "}
+        <Link href="/protobuf" className="link-text">Protobuf contracts</Link>.
       </Callout>
     </>
   );

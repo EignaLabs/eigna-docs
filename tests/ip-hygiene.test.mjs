@@ -156,6 +156,7 @@ test("Platform guides, safety ablation, and /rest route alias are wired in route
 
   const expectedRoutes = [
     "/getting-started",
+    "/cli",
     "/architecture/specialist-models",
     "/architecture/cloud-bots",
     "/architecture/plans",
@@ -166,6 +167,10 @@ test("Platform guides, safety ablation, and /rest route alias are wired in route
   }
   assert.ok(routesSrc.includes('p === "/rest"'), "Missing /rest route alias in src/lib/routes.ts");
   assert.ok(appSrc.includes("PlatformGuidesPage"), "App.tsx must render PlatformGuidesPage");
+  assert.ok(appSrc.includes("CliPage"), "App.tsx must render CliPage");
+  const cliSrc = readFileSync(join(ROOT, "src", "pages", "CliPage.tsx"), "utf8");
+  assert.ok(cliSrc.includes("eigna auth token"), "CliPage.tsx must document eigna auth token");
+  assert.ok(cliSrc.includes("https://api.eigna.ai/acp"), "CliPage.tsx must document hosted ACP");
   assert.ok(platformSrc.includes("X-Eigna-Direct-Specialist: 1"), "Specialist guide must document X-Eigna-Direct-Specialist: 1");
   assert.ok(platformSrc.includes("Orchestrator Bot"), "Getting Started guide must document Orchestrator Bot");
   assert.ok(securitySrc.includes('"/security/safety-ablation"'), "SecurityPage.tsx must render /security/safety-ablation");
@@ -208,7 +213,7 @@ test("Interference v1.0 brand tokens, sentence-case navigation, and Bots ACP/MCP
     assert.ok(archSrc.includes(token), `ArchitecturePage.tsx must document ${token}`);
   }
   assert.ok(restSrc.includes("/v1/meetings/notes"), "RestApiPage.tsx must document /v1/meetings/notes");
-  assert.ok(sdksSrc.includes("client.operations"), "SdksPage.tsx must match real EignaLabs/eigna-sdks client.operations API");
+  assert.ok(sdksSrc.includes("client.operations"), "SdksPage.tsx must match the published SDK client.operations API");
 });
 
 test("Public security posture: zero wire-level cryptographic schematics or non-public auth headers", () => {
@@ -232,6 +237,30 @@ test("Public security posture: zero wire-level cryptographic schematics or non-p
   assert.deepEqual(hits, [], `Security posture leaks found:\n${hits.join("\n")}`);
 });
 
+test("Private repository hygiene: zero links or references to private EignaLabs/eigna-sdks or EignaLabs/eigna-cli repositories", () => {
+  const forbidden = [
+    { label: "private SDK repo URL", re: /github\.com\/EignaLabs\/eigna-sdks/i },
+    { label: "private SDK repo slug", re: /\bEignaLabs\/eigna-sdks\b/i },
+    { label: "private SDK repo name", re: /\beigna-sdks\b/i },
+    { label: "private CLI repo URL", re: /(?:github\.com|raw\.githubusercontent\.com)\/EignaLabs\/eigna-cli/i },
+    { label: "private CLI repo slug", re: /\bEignaLabs\/eigna-cli\b/i },
+  ];
+  const distDir = join(ROOT, "dist");
+  const distFiles = existsSync(distDir) ? collectFiles(distDir) : [];
+  const hits = [];
+  for (const file of [...files, ...distFiles]) {
+    const rel = relative(ROOT, file);
+    const content = readFileSync(file, "utf8");
+    for (const rule of forbidden) {
+      const m = content.match(rule.re);
+      if (m) {
+        hits.push(`${rel}: [${rule.label}] matched "${m[0]}"`);
+      }
+    }
+  }
+  assert.deepEqual(hits, [], `Private repository references found:\n${hits.join("\n")}`);
+});
+
 test("Brand: one typeface, no interface monospace, no dot separators, no icon packages", () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   const packages = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
@@ -252,7 +281,7 @@ test("Brand: one typeface, no interface monospace, no dot separators, no icon pa
 test("Every page has a title and a description that fit a search result", () => {
   const outline = JSON.parse(readFileSync(join(ROOT, "src", "generated", "outline.json"), "utf8"));
   const pages = Object.keys(outline.toc);
-  assert.equal(pages.length, 16 + outline.operations.length + outline.channels.length + outline.protos.length);
+  assert.equal(pages.length, 17 + outline.operations.length + outline.channels.length + outline.protos.length);
   const routes = readFileSync(join(ROOT, "src", "lib", "routes.ts"), "utf8");
   for (const [, text] of routes.matchAll(/^\s+description: "([^"]+)"/gm)) assert.ok(text.length <= 165, `Too long for a search result: ${text}`);
 });

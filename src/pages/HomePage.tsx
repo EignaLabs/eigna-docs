@@ -85,6 +85,7 @@ export function HomePage() {
             {(
               [
                 ["Getting started", "/getting-started"],
+                ["Eigna CLI", "/cli"],
                 ["REST API", "/api-reference"],
                 ["SDKs", "/sdks"],
               ] as const
@@ -103,11 +104,14 @@ export function HomePage() {
         <Doors
           items={[
             { icon: "gate", title: "Set everything up", body: "Create a workspace, install Eigna Bots and pick a template.", href: "/getting-started" },
-            { icon: "bot", title: "Talk to your Bots from code", body: "Connect scripts, local AI apps or your phone over ACP.", href: "/architecture/acp" },
+            { icon: "terminal", title: "Work from the terminal", body: "Install the Rust CLI, mint a one-time post-quantum key and call REST, MCP or ACP.", href: "/cli" },
+            { icon: "package", title: "Build with an SDK", body: "Typed clients in Rust, TypeScript and Python built from the Protobuf contracts.", href: "/sdks" },
+            { icon: "bot", title: "Talk to your Bots from code", body: "Connect scripts, local AI apps, the CLI or your phone over ACP.", href: "/architecture/acp" },
             { icon: "plugin", title: "Connect your tools", body: "OAuth apps, QR channels, 1Password and your own MCP servers.", href: "/architecture/plugins-mcp" },
-            { icon: "expert", title: "Use specialist models", body: "How Eigna Base routes the work, live voice and meeting notes.", href: "/architecture/specialist-models" },
             { icon: "cloud", title: "Run Bots in the cloud", body: "One microVM for each Bot, and control of your own screen.", href: "/architecture/cloud-bots" },
+            { icon: "expert", title: "Use specialist models", body: "How Eigna Base routes the work, live voice and meeting notes.", href: "/architecture/specialist-models" },
             { icon: "gpu", title: "Choose your compute", body: "Flat plans, dedicated GPUs and no price per token on Eigna models.", href: "/architecture/plans" },
+            { icon: "server", title: "Browse the REST API", body: "Every public endpoint on api.eigna.ai with schemas, status codes and examples.", href: "/api-reference" },
           ]}
         />
       </HomeSection>

@@ -9,7 +9,7 @@ const PATTERNS = [
   // email; the example addresses of the docs end in .test and pass
   [String.raw`[^\s@<>()[\]]+@(?![^\s@]*\.test\b)[^\s@<>()[\]]+\.[a-z]{2,}`, true],
   // an access key or token, by its usual prefix
-  [String.raw`\b(?:sk|pk|rk|ghp|gho|ghs|eigna_live|eigna_test|xox[abprs])[-_][A-Za-z0-9_-]{12,}`, false],
+  [String.raw`\b(?:sk|pk|rk|ghp|gho|ghs|eigna_pq1|eigna_live|eigna_test|xox[abprs])[-_][A-Za-z0-9_-]{12,}`, false],
   // a bearer token that is not a placeholder
   [String.raw`\bBearer\s+(?!EIGNA_|\$|YOUR|TOKEN)[A-Za-z0-9._-]{16,}`, false],
   // an account on an EVM chain

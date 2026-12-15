@@ -196,7 +196,7 @@ function GettingStartedPage() {
         <p>Models, team and billing live in app.eigna.ai. Bots, Factory graphs, voice, meeting notes and plugins live in Eigna Bots.</p>
       </PageHead>
 
-      <Section id="set-up" title="Set up in four steps">
+      <Section id="set-up" title="Set up in five steps">
         <Steps
           columns={1}
           steps={[
@@ -218,6 +218,17 @@ function GettingStartedPage() {
               title: "Connect plugins",
               body: "In Settings, open Plugins to link Google Workspace, GitHub, Slack, Linear, Stripe, 1Password with Touch ID, a QR channel or your own MCP server.",
             },
+            {
+              title: "Create a one-time post-quantum API key",
+              body: (
+                <>
+                  For scripts, editors or SDKs, open Settings and then API keys on app.eigna.ai or in Eigna Bots to
+                  create a one-time <Term>eigna_pq1_...</Term> key, or run <Term>eigna auth token</Term> from the{" "}
+                  <Link href="/cli" className="link-text">Eigna CLI</Link>. The same key works for REST, MCP and ACP.
+                </>
+              ),
+              action: { label: "Read the CLI guide", href: "/cli" },
+            },
           ]}
         />
       </Section>
@@ -227,15 +238,17 @@ function GettingStartedPage() {
           widths="24% 22% auto"
           columns={["Place", "Address", "What you do there"]}
           rows={[
-            ["Control plane", <Link key="a" href="https://app.eigna.ai" className="link-text">app.eigna.ai</Link>, "Onboarding, models, auto-learning, team invites, plugins, billing"],
+            ["Control plane", <Link key="a" href="https://app.eigna.ai" className="link-text">app.eigna.ai</Link>, "Onboarding, models, auto-learning, team invites, API keys, plugins, billing"],
             ["Eigna Bots", <Link key="a" href="https://bots.eigna.ai" className="link-text">bots.eigna.ai</Link>, "Bots on desktop and phone, Factory, live voice, meeting notes, cloud VMs"],
-            ["Gateway API", "api.eigna.ai", "REST endpoints, meeting notes, streams on /v1/ws, and POST /mcp"],
-            ["Docs and contracts", "docs.eigna.ai", "Guides, ACP and MCP, OpenAPI, AsyncAPI and .proto downloads"],
+            ["Eigna CLI", <Link key="a" href="/cli" className="link-text">eigna</Link>, "Browser PKCE login, one-time post-quantum keys, REST, MCP, ACP and Rust harness"],
+            ["Gateway API", "api.eigna.ai", "REST endpoints, meeting notes, streams on /v1/ws, POST /mcp and POST /acp"],
+            ["Docs and contracts", "docs.eigna.ai", "Guides, CLI, ACP and MCP, OpenAPI, AsyncAPI and .proto downloads"],
           ]}
         />
       </Section>
 
       <Onward>
+        <OnwardLink href="/cli">Install the Eigna CLI</OnwardLink>
         <OnwardLink href="/architecture/acp">Connect a script to a Bot</OnwardLink>
         <OnwardLink href="/architecture/plugins-mcp">Connect plugins</OnwardLink>
         <OnwardLink href="/sdks">Call the API with an SDK</OnwardLink>

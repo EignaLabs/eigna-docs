@@ -9,7 +9,7 @@
   "path": "/#start",
   "page": "Build on Eigna",
   "title": "Where do you want to start?",
-  "text": "Set everything up. Create a workspace, install Eigna Bots and pick a template. Talk to your Bots from code. Connect scripts, local AI apps or your phone over ACP. Connect your tools. OAuth apps, QR channels, 1Password and your own MCP servers. Use specialist models. How Eigna Base routes the work, live voice and meeting notes. Run Bots in the cloud. One microVM for each Bot, and control of your own screen. Choose your compute. Flat plans, dedicated GPUs and no price per token on Eigna models."
+  "text": "Set everything up. Create a workspace, install Eigna Bots and pick a template. Work from the terminal. Install the Rust CLI, mint a one-time post-quantum key and call REST, MCP or ACP. Build with an SDK. Typed clients in Rust, TypeScript and Python built from the Protobuf contracts. Talk to your Bots from code. Connect scripts, local AI apps, the CLI or your phone over ACP. Connect your tools. OAuth apps, QR channels, 1Password and your own MCP servers. Run Bots in the cloud. One microVM for each Bot, and control of your own screen. Use specialist models. How Eigna Base routes the work, live voice and meeting notes. Choose your compute. Flat plans, dedicated GPUs and no price per token on Eigna models. Browse the REST API. Every public endpoint on api.eigna.ai with schemas, status codes and examples."
  },
  {
   "path": "/#first-call",
@@ -73,14 +73,106 @@
  {
   "path": "/getting-started#set-up",
   "page": "Getting started",
-  "title": "Set up in four steps",
-  "text": "Create your workspace on app.eigna.ai. Sign in and go through the three screens (Scan, Models, Create) to choose specialist models, invite your team and set up billing. Open app.eigna.ai. Install Eigna Bots on desktop and phone. Download the app for macOS, Windows, Linux, iOS or Android and sign in with the same account. Download Eigna Bots. Pick a template or open your Orchestrator Bot. In Settings, open Templates for the Founder Contacts CRM or the Student Study Board. Or create your own orchestrator, or open the Factory tab of a Bot. Connect plugins. In Settings, open Plugins to link Google Workspace, GitHub, Slack, Linear, Stripe, 1Password with Touch ID, a QR channel or your own MCP server."
+  "title": "Set up in five steps",
+  "text": "Create your workspace on app.eigna.ai. Sign in and go through the three screens (Scan, Models, Create) to choose specialist models, invite your team and set up billing. Open app.eigna.ai. Install Eigna Bots on desktop and phone. Download the app for macOS, Windows, Linux, iOS or Android and sign in with the same account. Download Eigna Bots. Pick a template or open your Orchestrator Bot. In Settings, open Templates for the Founder Contacts CRM or the Student Study Board. Or create your own orchestrator, or open the Factory tab of a Bot. Connect plugins. In Settings, open Plugins to link Google Workspace, GitHub, Slack, Linear, Stripe, 1Password with Touch ID, a QR channel or your own MCP server. Create a one-time post-quantum API key. For scripts, editors or SDKs, open Settings and then API keys on app.eigna.ai or in Eigna Bots to create a one-time eigna_pq1_. key, or run eigna auth token from the Eigna CLI. The same key works for REST, MCP and ACP. Read the CLI guide."
  },
  {
   "path": "/getting-started#where",
   "page": "Getting started",
   "title": "Where everything lives",
-  "text": "Control plane: app.eigna.ai, Onboarding, models, auto-learning, team invites, plugins, billing. Eigna Bots: bots.eigna.ai, Bots on desktop and phone, Factory, live voice, meeting notes, cloud VMs. Gateway API: api.eigna.ai, REST endpoints, meeting notes, streams on /v1/ws, and POST /mcp. Docs and contracts: docs.eigna.ai, Guides, ACP and MCP, OpenAPI, AsyncAPI and.proto downloads."
+  "text": "Control plane: app.eigna.ai, Onboarding, models, auto-learning, team invites, API keys, plugins, billing. Eigna Bots: bots.eigna.ai, Bots on desktop and phone, Factory, live voice, meeting notes, cloud VMs. Eigna CLI: eigna, Browser PKCE login, one-time post-quantum keys, REST, MCP, ACP and Rust harness. Gateway API: api.eigna.ai, REST endpoints, meeting notes, streams on /v1/ws, POST /mcp and POST /acp. Docs and contracts: docs.eigna.ai, Guides, CLI, ACP and MCP, OpenAPI, AsyncAPI and.proto downloads."
+ },
+ {
+  "path": "/cli",
+  "page": "Eigna CLI",
+  "title": "Eigna CLI",
+  "text": "Install one Rust binary to sign in from your browser, mint one-time post-quantum API keys, and call REST, hosted MCP and hosted ACP from your terminal. Binary: eigna (Rust). Key prefix: eigna_pq1_. Covers: REST, MCP and ACP."
+ },
+ {
+  "path": "/cli#install",
+  "page": "Eigna CLI",
+  "title": "Install",
+  "text": "eigna is built on eigna-sdk and the Eigna post-quantum protocol. Install a release binary with the shell script, Homebrew or Cargo. Run eigna --version to confirm the install. Saved credentials stay in ~/.eigna/credentials.json with 0600 permissions.",
+  "codes": [
+   {
+    "title": "Shell installer",
+    "lang": "bash",
+    "text": "curl -fsSL https://eigna.ai/install.sh | sh"
+   },
+   {
+    "title": "Homebrew",
+    "lang": "bash",
+    "text": "brew install eigna/tap/eigna"
+   },
+   {
+    "title": "Cargo",
+    "lang": "bash",
+    "text": "cargo install eigna-cli"
+   }
+  ]
+ },
+ {
+  "path": "/cli#api-keys",
+  "page": "Eigna CLI",
+  "title": "One-time post-quantum API keys",
+  "text": "Create a key in Settings and then API keys on app.eigna.ai, in Eigna Bots Settings, or directly from the terminal with eigna auth token. Shown once, never stored. Every eigna_pq1_. secret is shown one time. Eigna keeps only a SHA-256 digest and the public verification record, and never reads the secret again. Signed per request. Keys use hybrid classical and NIST-standardized post-quantum cryptography. eigna and eigna-sdk send replay-safe proof-of-possession signatures so the secret stays off the wire. One key for three rails. The same key authenticates REST on https://api.eigna.ai/v1, MCP on https://api.eigna.ai/mcp and ACP on https://api.eigna.ai/acp."
+ },
+ {
+  "path": "/cli#sign-in",
+  "page": "Eigna CLI",
+  "title": "Sign in with browser PKCE",
+  "text": "Run eigna auth login or eigna auth token to authorize through https://app.eigna.ai/oauth/authorize without copying keys by hand. Start from the terminal. Run eigna auth login or eigna auth token. The CLI opens the authorization page on app.eigna.ai. Choose a plan if needed. Sign in to your workspace. If your account has no active plan yet, pick one and the browser returns to the approval step on its own. Mint the one-time key. Approve access to mint eigna_pq1_. auth login saves it to ~/.eigna/credentials.json (0600); auth token writes it to stdout. In CI or on a server without a browser, create a one-time key in Settings and then API keys on app.eigna.ai and export it as EIGNA_API_KEY.",
+  "codes": [
+   {
+    "title": "Browser PKCE",
+    "lang": "bash",
+    "text": "# Open https://app.eigna.ai/oauth/authorize and save your one-time key in ~/.eigna/credentials.json (0600)\neigna auth login\n\n# Check the signed-in account, workspace and key state\neigna auth status\n\n# Print a fresh one-time eigna_pq1_... key for the current shell\nexport EIGNA_API_KEY=\"$(eigna auth token)\""
+   },
+   {
+    "title": "Headless or SSH",
+    "lang": "bash",
+    "text": "# Print the browser URL over SSH or on a headless machine\neigna auth login --no-browser\n\n# Mint a one-time key without launching a local browser\nexport EIGNA_API_KEY=\"$(eigna auth token --no-browser)\"\n\n# Remove stored credentials from this machine\neigna auth logout"
+   }
+  ]
+ },
+ {
+  "path": "/cli#commands",
+  "page": "Eigna CLI",
+  "title": "Command reference",
+  "text": "eigna auth login: Start the browser PKCE flow and save a one-time key to ~/.eigna/credentials.json (0600). Add --no-browser over SSH. eigna auth token: Complete the browser flow and print the one-time eigna_pq1_. key to standard output. eigna auth status: Show the signed-in account, active organization and local key status. eigna auth logout: Delete the saved key from ~/.eigna/credentials.json. eigna models: List ready models in your organization. eigna api METHOD PATH: Call any public REST endpoint on https://api.eigna.ai, for example eigna api GET /v1/models. eigna mcp list-tools: List the tools available on https://api.eigna.ai/mcp. eigna mcp call TOOL: Run a hosted MCP tool such as list_models or chat. eigna mcp serve: Start a local stdio MCP bridge that signs upstream requests to https://api.eigna.ai/mcp. eigna acp status: Inspect hosted ACP status, active organization and capabilities on https://api.eigna.ai/acp. eigna acp models: List the models reachable through hosted ACP. eigna acp prompt \".\": Send a prompt over hosted ACP and stream the reply. eigna acp serve: Run a local stdio ACP bridge connected to https://api.eigna.ai/acp. eigna run \".\": Start an interactive or single-shot session with the Eigna Rust harness on eigna-sdk."
+ },
+ {
+  "path": "/cli#examples",
+  "page": "Eigna CLI",
+  "title": "Call REST, MCP, ACP and the harness",
+  "text": "Every command reads EIGNA_API_KEY first, then ~/.eigna/credentials.json, and signs requests with post-quantum proof of possession over TLS 1.3. Point any stdio MCP editor or agent at eigna mcp serve. The local bridge connects to https://api.eigna.ai/mcp with replay-safe post-quantum signing and no extra configuration.",
+  "codes": [
+   {
+    "title": "REST API",
+    "lang": "bash",
+    "text": "# List the ready models in your organization\neigna models\n\n# Send a signed REST request to api.eigna.ai\neigna api GET /v1/models"
+   },
+   {
+    "title": "MCP",
+    "lang": "bash",
+    "text": "# List tools from https://api.eigna.ai/mcp\neigna mcp list-tools\n\n# Call a hosted MCP tool directly\neigna mcp call list_models\n\n# Run a local stdio MCP bridge for editors and agents\neigna mcp serve"
+   },
+   {
+    "title": "ACP",
+    "lang": "bash",
+    "text": "# Check hosted ACP connectivity and list models\neigna acp status\neigna acp models\n\n# Send a prompt to https://api.eigna.ai/acp\neigna acp prompt \"Summarize the latest deployment checklist.\"\n\n# Expose a local stdio ACP bridge backed by api.eigna.ai/acp\neigna acp serve"
+   },
+   {
+    "title": "Run harness",
+    "lang": "bash",
+    "text": "# Single-shot run through the Eigna Rust harness\neigna run \"Review the open changes and list the highest risks.\"\n\n# Interactive session in the current working folder\neigna run"
+   },
+   {
+    "title": "Editor stdio MCP bridge",
+    "lang": "json",
+    "text": "{\n  \"mcpServers\": {\n    \"eigna\": {\n      \"command\": \"eigna\",\n      \"args\": [\"mcp\", \"serve\"]\n    }\n  }\n}"
+   }
+  ]
  },
  {
   "path": "/architecture/overview",
@@ -117,7 +209,7 @@
   "path": "/architecture/acp",
   "page": "Bots and ACP",
   "title": "Bots and ACP",
-  "text": "Connect scripts, local AI apps or Eigna Bots on your phone to your Bots. Protocol: ACP v1. Encoding: JSON-RPC 2.0. Reach: Local socket or your private network."
+  "text": "Connect scripts, local AI apps, the Eigna CLI or Eigna Bots on your phone to your Bots and hosted models. Protocol: ACP v1. Encoding: JSON-RPC 2.0. Endpoints: Local socket, LAN or https://api.eigna.ai/acp."
  },
  {
   "path": "/architecture/acp#directions",
@@ -154,10 +246,28 @@
   ]
  },
  {
+  "path": "/architecture/acp#hosted-acp",
+  "page": "Bots and ACP",
+  "title": "Hosted gateway ACP",
+  "text": "POST https://api.eigna.ai/acp runs ACP over HTTPS for remote scripts, CI jobs and the Eigna CLI. It uses the same one-time eigna_pq1_. API key as REST and MCP, signed per request with post-quantum proof of possession in eigna and eigna-sdk, or sent as a Bearer token over TLS 1.3. Run eigna auth login once and eigna acp signs every request without putting your secret key on the wire. See the Eigna CLI guide for setup.",
+  "codes": [
+   {
+    "title": "Eigna CLI",
+    "lang": "bash",
+    "text": "# Check hosted ACP status and list ready models\neigna acp status\neigna acp models\n\n# Send a prompt to https://api.eigna.ai/acp\neigna acp prompt \"Prepare a Factory plan for payment retries.\"\n\n# Run a local stdio ACP bridge backed by the hosted gateway\neigna acp serve"
+   },
+   {
+    "title": "cURL",
+    "lang": "bash",
+    "text": "# 1. Initialize hosted ACP v1 with your eigna_pq1_... API key\ncurl -sS -X POST https://api.eigna.ai/acp \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":1}}'\n\n# 2. Send a prompt over hosted ACP\ncurl -sS -X POST https://api.eigna.ai/acp \\\n  -H \"Authorization: Bearer $EIGNA_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 2,\n    \"method\": \"session/prompt\",\n    \"params\": {\n      \"model\": \"eigna://org/ORG_ID/model/MODEL_SLUG\",\n      \"prompt\": [{ \"type\": \"text\", \"text\": \"Prepare a Factory plan for payment retries.\" }]\n    }\n  }'"
+   }
+  ]
+ },
+ {
   "path": "/architecture/acp#transports",
   "page": "Bots and ACP",
   "title": "Transports",
-  "text": "macOS and Linux: ~/.eigna-bots/acp.sock, Unix socket for its owner only, plus the session token. Windows: 127.0.0.1:PORT, Loopback TCP, plus the session token. Without a window: eigna-bots-desktop --acp, One JSON-RPC message per line over stdio. From your phone: PRIVATE_LAN_HOST:17945, Off until you allow it, then a session token by QR code."
+  "text": "Hosted gateway: POST https://api.eigna.ai/acp, One-time eigna_pq1_. key, signed by eigna or eigna-sdk, or Bearer over TLS 1.3. macOS and Linux: ~/.eigna-bots/acp.sock, Unix socket for its owner only, plus the session token. Windows: 127.0.0.1:PORT, Loopback TCP, plus the session token. Without a window: eigna-bots-desktop --acp, One JSON-RPC message per line over stdio. From your phone: PRIVATE_LAN_HOST:17945, Off until you allow it, then a session token by QR code."
  },
  {
   "path": "/architecture/acp#methods",
@@ -200,12 +310,17 @@
   "path": "/architecture/plugins-mcp#hosted-server",
   "page": "Bots and MCP plugins",
   "title": "Call the hosted MCP server",
-  "text": "POST https://api.eigna.ai/mcp speaks stateless Streamable HTTP ( 2025-06-18 and 2025-03-26) and answers with Cache-Control: no-store. It offers two tools: list_models (McpListModels) and chat (McpChat). Replace EIGNA_API_KEY, ORG_ID and MODEL_SLUG with your own values. The last two come from list_models.",
+  "text": "POST https://api.eigna.ai/mcp speaks stateless Streamable HTTP ( 2025-06-18 and 2025-03-26) and answers with Cache-Control: no-store. It offers two tools: list_models (McpListModels) and chat (McpChat). Replace EIGNA_API_KEY, ORG_ID and MODEL_SLUG with your own values. The last two come from list_models. One key for REST, MCP and ACP, plus a stdio bridge. The same one-time eigna_pq1_. key authenticates REST, https://api.eigna.ai/mcp and https://api.eigna.ai/acp. If your editor expects a local stdio MCP server, run eigna mcp serve so the Eigna CLI handles post-quantum request signing for you.",
   "codes": [
    {
     "title": "Client configuration",
     "lang": "json",
     "text": "{\n  \"mcpServers\": {\n    \"eigna\": {\n      \"type\": \"http\",\n      \"url\": \"https://api.eigna.ai/mcp\",\n      \"headers\": {\n        \"Authorization\": \"Bearer EIGNA_API_KEY\"\n      }\n    }\n  }\n}"
+   },
+   {
+    "title": "Eigna CLI bridge",
+    "lang": "bash",
+    "text": "# List tools and call list_models with post-quantum request signing\neigna mcp list-tools\neigna mcp call list_models\n\n# Expose a local stdio MCP server for editors and agents\neigna mcp serve"
    },
    {
     "title": "List models and chat",
@@ -1448,13 +1563,13 @@
   "path": "/sdks#built-in",
   "page": "Official SDKs",
   "title": "What every SDK does for you",
-  "text": "Signs in. It sends Authorization: Bearer EIGNA_API_KEY over TLS 1.3 and checks request integrity. Retries safely. Calls that change something carry a UUID v4 Idempotency-Key, and 429 and 5xx errors are tried again. Reads without copies. The Rust SDK compiles all 7.proto files with buffa, so frames on /v1/ws are read in place."
+  "text": "Signs in. Pass a one-time eigna_pq1_. key from app.eigna.ai or eigna auth token. The Rust SDK signs replay-safe post-quantum proof-of-possession requests over TLS 1.3 automatically. Retries safely. Calls that change something carry a UUID v4 Idempotency-Key, and 429 and 5xx errors are tried again. Reads without copies. The Rust SDK compiles all 7.proto files with buffa, so frames on /v1/ws are read in place."
  },
  {
   "path": "/sdks#rust",
   "page": "Official SDKs",
   "title": "Rust",
-  "text": "REST, Protobuf views without copies, and realtime events.",
+  "text": "REST, hosted MCP and ACP, automatic post-quantum signing, Protobuf views and realtime events.",
   "codes": [
    {
     "title": "Install",
@@ -1464,7 +1579,7 @@
    {
     "title": "First calls in Rust",
     "lang": "rust",
-    "text": "use buffa::{Message, MessageView};\nuse eigna_sdk::{\n    AsyncApiChannel, EignaClient, EignaClientConfig, OperationCallParams, proto,\n};\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    // Authenticate with your organization API key over TLS 1.3\n    let client = EignaClient::new(EignaClientConfig {\n        bearer_token: Some(std::env::var(\"EIGNA_API_KEY\")?),\n        ..Default::default()\n    });\n\n    // 1. Call any public REST operation on api.eigna.ai\n    let models = client\n        .operations()\n        .list_models(OperationCallParams::default())\n        .await?;\n    println!(\"Models: {models}\");\n\n    // 2. Zero-copy Protobuf v3 decoding with buffa MessageView\n    let req = proto::CreateChatCompletionRequest {\n        model: \"eigna://org/acme_01/model/coding-v1\".into(),\n        messages: vec![proto::ChatMessage {\n            role: \"user\".into(),\n            content: \"Summarize the latest deployment checklist.\".into(),\n            ..Default::default()\n        }],\n        ..Default::default()\n    };\n    let wire = req.encode_to_vec();\n    let view = proto::__buffa::view::CreateChatCompletionRequestView::decode_view(&wire)?;\n    assert_eq!(view.model, \"eigna://org/acme_01/model/coding-v1\");\n\n    // 3. Subscribe to realtime organization events over wss://api.eigna.ai/v1/ws\n    let mut realtime = client.connect_realtime().await?;\n    realtime\n        .subscribe_channel(AsyncApiChannel::OrganizationEventsToken, None)\n        .await?;\n    Ok(())\n}"
+    "text": "use buffa::{Message, MessageView};\nuse eigna_sdk::{\n    AsyncApiChannel, EignaClient, EignaClientConfig, OperationCallParams, proto,\n};\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    // Pass your one-time eigna_pq1_... key; eigna-sdk signs replay-safe\n    // post-quantum proof-of-possession requests automatically over TLS 1.3\n    let client = EignaClient::new(EignaClientConfig {\n        bearer_token: Some(std::env::var(\"EIGNA_API_KEY\")?),\n        ..Default::default()\n    });\n\n    // 1. Call any public REST operation on api.eigna.ai\n    let models = client\n        .operations()\n        .list_models(OperationCallParams::default())\n        .await?;\n    println!(\"Models: {models}\");\n\n    // 2. Call hosted MCP and hosted ACP with the same eigna_pq1_... key\n    let tools = client.mcp_list_tools().await?;\n    let acp = client.acp_status().await?;\n    println!(\"MCP tools: {tools}\\nACP status: {acp}\");\n\n    // 3. Zero-copy Protobuf v3 decoding with buffa MessageView\n    let req = proto::CreateChatCompletionRequest {\n        model: \"eigna://org/acme_01/model/coding-v1\".into(),\n        messages: vec![proto::ChatMessage {\n            role: \"user\".into(),\n            content: \"Summarize the latest deployment checklist.\".into(),\n            ..Default::default()\n        }],\n        ..Default::default()\n    };\n    let wire = req.encode_to_vec();\n    let view = proto::__buffa::view::CreateChatCompletionRequestView::decode_view(&wire)?;\n    assert_eq!(view.model, \"eigna://org/acme_01/model/coding-v1\");\n\n    // 4. Subscribe to realtime organization events over wss://api.eigna.ai/v1/ws\n    let mut realtime = client.connect_realtime().await?;\n    realtime\n        .subscribe_channel(AsyncApiChannel::OrganizationEventsToken, None)\n        .await?;\n    Ok(())\n}"
    }
   ]
  },
