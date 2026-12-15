@@ -158,40 +158,6 @@ html.mode-turn::view-transition-new(root) {
   }
 }
 
-/* the Figure in the footer: the light runs through its crossings from the top */
-.footer-figure path {
-  fill: color-mix(in srgb, var(--ink) 12%, transparent);
-  transition:
-    fill 900ms var(--ease-out),
-    transform 900ms var(--ease-out);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.footer-figure.is-lit path {
-  fill: var(--ink);
-}
-.footer-figure path:nth-child(2) {
-  transition-delay: 70ms;
-}
-.footer-figure path:nth-child(3) {
-  transition-delay: 140ms;
-}
-.footer-figure path:nth-child(4) {
-  transition-delay: 210ms;
-}
-.footer-figure path:nth-child(5) {
-  transition-delay: 280ms;
-}
-.footer-figure path:nth-child(6) {
-  transition-delay: 350ms;
-}
-.footer-figure path:nth-child(7) {
-  transition-delay: 420ms;
-}
-.footer-figure:hover path {
-  transform: scaleX(1.12);
-}
-
 /* the phone menu: the sheet fades in, its rows follow */
 .menu-sheet[open] {
   animation: fade 320ms var(--ease-out) both;

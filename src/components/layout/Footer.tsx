@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { DocsBrand, Figure } from "@/components/brand/Brand";
+import { DocsBrand } from "@/components/brand/Brand";
 import { GitHubMark } from "@/components/icons/Icon";
 import { ThemeSegment } from "@/components/layout/ThemeSwitch";
 import { Link } from "@/lib/router";
@@ -54,39 +53,18 @@ const LEGAL: [label: string, href: string][] = [
   ["Cookies", "https://www.eigna.ai/legal/cookies"],
 ];
 
-/** The Figure at the foot of the page: it lights up crossing by crossing once it is seen, and again on hover. */
-function FooterFigure() {
-  const host = useRef<HTMLDivElement>(null);
-  const [lit, setLit] = useState(false);
-  useEffect(() => {
-    const el = host.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setLit(entry.isIntersecting), { threshold: 0.5 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div ref={host} className={cn("footer-figure hidden sm:block", lit && "is-lit")} aria-hidden="true">
-      <Figure className="h-[clamp(108px,11vw,168px)] w-auto" />
-    </div>
-  );
-}
-
 /** One rounded sheet, as on the Eigna sites: the closing line, every section, then the last line with the mode. */
 export function Footer({ className }: { className?: string }) {
   return (
     <footer className={cn("shell pb-5 sm:pb-8", className)} data-index="skip">
       <div className="overflow-hidden rounded-[28px] border border-line bg-raised px-[clamp(22px,3.6vw,60px)] pt-[clamp(32px,4.2vw,64px)] light:bg-raised-2 light:border-transparent">
-        <div className="flex items-end justify-between gap-8">
-          <div className="grid gap-7">
-            <DocsBrand large />
-            <p className="t-h1 max-w-[12em]">
-              Always learning.
-              <br />
-              Yours for good.
-            </p>
-          </div>
-          <FooterFigure />
+        <div className="grid gap-7">
+          <DocsBrand large />
+          <p className="t-h1 max-w-[12em]">
+            Always learning.
+            <br />
+            Yours for good.
+          </p>
         </div>
 
         <nav aria-label="All sections" className="mt-[clamp(44px,5.4vw,84px)] grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
