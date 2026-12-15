@@ -116,12 +116,18 @@ test("Deployment config and brand assets are present and valid", () => {
   assert.equal(deployConfig.buildCommand, "pnpm run build");
   assert.equal(deployConfig.outputDirectory, "dist");
   assert.equal(deployConfig.cleanUrls, true);
-  assert.ok(Array.isArray(deployConfig.rewrites) && deployConfig.rewrites.length >= 1, "SPA rewrite required");
-  assert.equal(
-    deployConfig.rewrites[0].destination,
-    "/",
-    'With cleanUrls: true, SPA rewrite destination must be "/" so deep client routes return HTTP 200',
+  // Every page is prerendered, so an address that is not a page must answer 404 with the 404 page, never the start page.
+  assert.ok(
+    !(deployConfig.rewrites ?? []).some((r) => r.destination === "/"),
+    "No catch-all rewrite to /: unknown addresses must return 404, not the start page with 200",
   );
+  assert.ok(readFileSync(join(ROOT, "scripts", "prerender.mjs"), "utf8").includes('"404.html"'), "The prerenderer must write dist/404.html");
+  for (const source of ["/rest", "/rest/:path*"]) {
+    assert.ok(
+      (deployConfig.redirects ?? []).some((r) => r.source === source && r.destination.startsWith("/api-reference") && r.permanent),
+      `Permanent redirect required for the /rest alias: ${source}`,
+    );
+  }
   assert.ok(
     deployConfig.headers.some((h) => h.source === "/contracts/:path*"),
     "Cache-Control header for /contracts/:path* required",
