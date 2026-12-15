@@ -1,0 +1,14 @@
+{
+  "name": "Eigna Docs",
+  "short_name": "Eigna Docs",
+  "description": "Guides, the full API reference and SDKs for your own models and Bots.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#0d0e10",
+  "theme_color": "#0d0e10",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

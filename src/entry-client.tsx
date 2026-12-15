@@ -13,7 +13,7 @@ if (root) {
       </RouterProvider>
     </StrictMode>
   );
-  // Every page is prerendered. An address that is not a page gets the start page from the host, so it starts fresh.
+  // Every page is prerendered. An address that is not a page gets the 404 page from the host, so it starts fresh.
   if (root.dataset.path === window.location.pathname.replace(/(.)\/+$/, "$1")) hydrateRoot(root, app);
   else createRoot(root).render(app);
 }

@@ -1,7 +1,7 @@
 /**
  * Writes every page of the docs as finished HTML, so that it is there before any script runs, for readers, search
  * engines and assistants alike. Runs after the client and the server build, as part of `pnpm run build`.
- * Also writes sitemap.xml and llms.txt from the same list of pages.
+ * Also writes the share image of every page, the 404 page, sitemap.xml and llms.txt from the same list of pages.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,7 +12,8 @@ const DIST = join(ROOT, "dist");
 const SERVER = join(ROOT, "node_modules", ".docs-server");
 const ORIGIN = "https://docs.eigna.ai";
 
-const { renderApp, PAGE_ORDER, pageMeta, documentTitle } = await import(pathToFileURL(join(SERVER, "entry-server.js")).href);
+const { renderApp, PAGE_ORDER, pageMeta, documentTitle, ogCard, OG_LOCKUP } = await import(pathToFileURL(join(SERVER, "entry-server.js")).href);
+const { renderOg } = await import(pathToFileURL(join(ROOT, "scripts", "og.mjs")).href);
 const template = readFileSync(join(DIST, "index.html"), "utf8");
 const manifest = JSON.parse(readFileSync(join(DIST, ".vite", "manifest.json"), "utf8"));
 
@@ -52,6 +53,40 @@ const breadcrumbs = (path) => {
   return parts.map(([name, href], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${ORIGIN}${href}` }));
 };
 
+/** Where the share image of a page is served. */
+const ogPath = (path) => `/og${path === "/" ? "/index" : path}.png`;
+
+for (const path of PAGE_ORDER) {
+  const png = await renderOg(ogCard(path), path, OG_LOCKUP);
+  const ogFile = join(DIST, ogPath(path).slice(1));
+  mkdirSync(dirname(ogFile), { recursive: true });
+  writeFileSync(ogFile, png);
+}
+
+/** The head of a page for sharing: what it is, where it lives and the image that shows it. */
+const shareHead = (path, title, description) => {
+  const image = `${ORIGIN}${ogPath(path)}`;
+  const alt = escape(path === "/" ? "Eigna Docs: Build on Eigna" : `${pageMeta(path).title}, in the Eigna Docs`);
+  return [
+    `<meta property="og:type" content="${path === "/" ? "website" : "article"}" />`,
+    `<meta property="og:site_name" content="Eigna Docs" />`,
+    `<meta property="og:locale" content="en_US" />`,
+    `<meta property="og:title" content="${escape(title)}" />`,
+    `<meta property="og:description" content="${escape(description)}" />`,
+    `<meta property="og:url" content="${ORIGIN}${path}" />`,
+    `<meta property="og:image" content="${image}" />`,
+    `<meta property="og:image:type" content="image/png" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${alt}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escape(title)}" />`,
+    `<meta name="twitter:description" content="${escape(description)}" />`,
+    `<meta name="twitter:image" content="${image}" />`,
+    `<meta name="twitter:image:alt" content="${alt}" />`,
+  ];
+};
+
 for (const path of PAGE_ORDER) {
   const body = await renderApp(path);
   const { description } = pageMeta(path);
@@ -61,24 +96,24 @@ for (const path of PAGE_ORDER) {
     "@context": "https://schema.org",
     "@graph": [
       path === "/"
-        ? { "@type": "WebSite", name: "Eigna Docs", url, description, publisher: { "@type": "Organization", name: "Eigna Labs, Inc.", url: "https://www.eigna.ai" } }
-        : { "@type": "TechArticle", headline: pageMeta(path).title, description, url, inLanguage: "en", publisher: { "@type": "Organization", name: "Eigna Labs, Inc.", url: "https://www.eigna.ai" } },
+        ? { "@type": "WebSite", name: "Eigna Docs", url, description, inLanguage: "en", image: `${ORIGIN}${ogPath(path)}`, publisher: { "@type": "Organization", name: "Eigna Labs, Inc.", url: "https://www.eigna.ai", logo: `${ORIGIN}/brand/icon-512.png` } }
+        : {
+            "@type": "TechArticle",
+            headline: pageMeta(path).title,
+            description,
+            url,
+            image: `${ORIGIN}${ogPath(path)}`,
+            inLanguage: "en",
+            isPartOf: { "@type": "WebSite", name: "Eigna Docs", url: ORIGIN },
+            publisher: { "@type": "Organization", name: "Eigna Labs, Inc.", url: "https://www.eigna.ai", logo: `${ORIGIN}/brand/icon-512.png` },
+          },
       { "@type": "BreadcrumbList", itemListElement: breadcrumbs(path) },
     ],
   };
   const head = [
     ...(font ? [`<link rel="preload" as="font" type="font/woff2" crossorigin href="/${font}" />`] : []),
     ...preloads(path),
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="Eigna Docs" />`,
-    `<meta property="og:title" content="${escape(title)}" />`,
-    `<meta property="og:description" content="${escape(description)}" />`,
-    `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${ORIGIN}/brand/share.png" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Eigna Docs: Build on Eigna" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
+    ...shareHead(path, title, description),
     `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`,
   ].join("\n    ");
   const html = template
@@ -92,6 +127,22 @@ for (const path of PAGE_ORDER) {
   writeFileSync(file, html);
 }
 
+// The page for an address that is not here: served by Vercel with status 404, never indexed.
+{
+  const body = await renderApp("/404");
+  const title = "Eigna Docs: This page is not here";
+  const description = "The address may be old or mistyped. The search finds every page, endpoint and message of the Eigna Docs.";
+  const head = [...(font ? [`<link rel="preload" as="font" type="font/woff2" crossorigin href="/${font}" />`] : []), ...shareHead("/", title, description)];
+  const html = template
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
+    .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${escape(description)}" />`)
+    .replace(/<meta name="robots"[^>]*>/, () => `<meta name="robots" content="noindex" />`)
+    .replace(/<link rel="canonical"[^>]*>\s*/, () => "")
+    .replace("<!--head-->", () => head.join("\n    "))
+    .replace('<div id="root"></div>', () => `<div id="root" data-path="/404">${body}</div>`);
+  writeFileSync(join(DIST, "404.html"), html);
+}
+
 writeFileSync(
   join(DIST, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGE_ORDER.map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`).join("\n")}\n</urlset>\n`,
@@ -102,4 +153,4 @@ writeFileSync(
 );
 rmSync(join(DIST, ".vite"), { recursive: true, force: true });
 rmSync(SERVER, { recursive: true, force: true });
-console.log(`Prerendered ${PAGE_ORDER.length} pages.`);
+console.log(`Prerendered ${PAGE_ORDER.length} pages, their share images and the 404 page.`);

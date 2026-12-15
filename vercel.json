@@ -41,6 +41,15 @@
       ]
     },
     {
+      "source": "/og/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/brand/:path*",
       "headers": [
         {
@@ -59,16 +68,22 @@
       ]
     }
   ],
-  "rewrites": [
-    {
-      "source": "/((?!api/|assets/|brand/|contracts/|logo/|favicon\\.svg|robots\\.txt|sitemap\\.xml|llms\\.txt).*)",
-      "destination": "/"
-    }
-  ],
   "functions": {
     "api/assistant.js": {
       "maxDuration": 60,
       "includeFiles": "src/generated/{docs-index,outline}.json"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/rest",
+      "destination": "/api-reference",
+      "permanent": true
+    },
+    {
+      "source": "/rest/:path*",
+      "destination": "/api-reference/:path*",
+      "permanent": true
+    }
+  ]
 }
