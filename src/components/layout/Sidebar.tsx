@@ -56,7 +56,7 @@ function Row({ item, chosen, nested, onPick }: { item: SidebarLink; chosen: stri
             isCount(item.hint) ? (
               <span className="cap text-[12.5px] tabular-nums text-faint">{item.hint}</span>
             ) : (
-              <Method name={item.hint} className="text-[11.5px]" />
+              <Method name={item.hint} className="text-[12px]" />
             )
           ) : null}
         </span>

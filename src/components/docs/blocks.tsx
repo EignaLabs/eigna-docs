@@ -66,7 +66,7 @@ export function Section({ id, title, lead, children, className, toc = true }: { 
               void navigator.clipboard?.writeText(window.location.href);
               scrollToId(id);
             }}
-            className="ml-2.5 inline-flex translate-x-[-6px] align-middle text-faint opacity-0 transition-[opacity,transform,color] duration-400 ease-out group-hover:translate-x-0 group-hover:opacity-100 hover:text-ink focus-visible:translate-x-0 focus-visible:opacity-100"
+            className="ml-2.5 inline-flex translate-x-[-6px] align-middle text-faint opacity-0 pointer-coarse:hidden transition-[opacity,transform,color] duration-400 ease-out group-hover:translate-x-0 group-hover:opacity-100 hover:text-ink focus-visible:translate-x-0 focus-visible:opacity-100"
           >
             <Icon name="link" size={18} />
           </a>

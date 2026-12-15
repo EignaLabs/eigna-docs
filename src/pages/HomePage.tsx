@@ -89,7 +89,7 @@ export function HomePage() {
                 ["SDKs", "/sdks"],
               ] as const
             ).map(([label, href]) => (
-              <Link key={href} href={href} className="group inline-flex items-center gap-2.5 text-soft transition-colors duration-200 hover:text-ink">
+              <Link key={href} href={href} className="group relative inline-flex items-center gap-2.5 text-soft transition-colors duration-200 after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-ink">
                 <span className="cap">{label}</span>
                 <Arrow />
               </Link>
