@@ -64,7 +64,7 @@ function Row({ name, required, node: raw, schemas, depth, seen }: RowProps) {
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
             data-index="skip"
-            className="mt-2.5 inline-flex items-center gap-2 border-0 bg-transparent p-0 text-[13.5px] text-faint transition-colors duration-200 hover:text-ink"
+            className="relative mt-2.5 inline-flex items-center gap-2 border-0 bg-transparent p-0 text-[13.5px] text-faint transition-colors duration-200 after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-ink"
           >
             <Icon name="chevron-down" size={15} className={cn("transition-transform duration-500 ease-out", !open && "-rotate-90")} />
             <span className="cap">

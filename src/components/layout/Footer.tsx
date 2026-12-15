@@ -76,10 +76,10 @@ export function Footer({ className }: { className?: string }) {
             {COLUMNS.map((column) => (
               <div key={column.title}>
                 <p className="mb-4 text-[13px] text-faint">{column.title}</p>
-                <ul className="m-0 grid list-none gap-2.5 p-0">
+                <ul className="m-0 grid list-none gap-[18px] p-0 sm:gap-2.5">
                   {column.links.map(([label, href]) => (
                     <li key={href}>
-                      <Link href={href} className="link-line pb-0.5 text-[15px] text-soft hover:text-ink">
+                      <Link href={href} className="link-line relative pb-0.5 text-[15px] text-soft after:absolute after:-inset-x-2 after:-inset-y-[9px] hover:text-ink">
                         {label}
                       </Link>
                     </li>
