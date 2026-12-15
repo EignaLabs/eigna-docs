@@ -15,7 +15,7 @@ export function PageActions() {
         className="inline-flex h-9 items-center gap-2 rounded-[10px] border-0 bg-transparent px-2.5 text-[14px] text-faint transition-colors duration-200 hover:bg-fill-2 hover:text-ink xl:hidden"
       >
         <Icon name="ask" size={16} />
-        Ask about it
+        <span className="cap">Ask about it</span>
       </button>
     </div>
   );

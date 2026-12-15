@@ -16,10 +16,10 @@ export function NotFoundPage() {
       <div className="appear mt-9 flex flex-wrap justify-center gap-3" style={{ ["--d" as string]: "320ms" }}>
         <button type="button" onClick={openSearch} className="btn btn-solid">
           <Icon name="search" size={18} />
-          Search the docs
+          <span className="cap">Search the docs</span>
         </button>
         <Link href="/" className="btn btn-quiet">
-          Back to the start
+          <span className="cap">Back to the start</span>
         </Link>
       </div>
     </div>

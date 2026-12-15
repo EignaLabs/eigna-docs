@@ -88,12 +88,12 @@ export function CodeBlock({ code = "", language = "text", title, tabs, languages
                   i === at ? "text-ink" : "text-faint hover:text-ink",
                 )}
               >
-                {tab.label}
+                <span className="cap block">{tab.label}</span>
               </button>
             ))}
           </div>
         ) : (
-          <p className="min-w-0 truncate py-1.5 pl-3.5 text-[13.5px] text-soft">{title}</p>
+          <p className="cap-line flex-1 pl-3.5 text-[13.5px] text-soft">{title}</p>
         )}
         <CopyButton text={shown.code} className="max-xs:[&>span]:sr-only" />
       </div>

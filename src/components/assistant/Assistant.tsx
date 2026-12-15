@@ -149,7 +149,7 @@ function Panel({ id, chat, wide, onWide, onClose }: { id: string; chat: ReturnTy
           <span className="mr-2.5 grid place-items-center" data-state={activity}>
             <Spark className="h-[22px]" />
           </span>
-          <h2 id={titleId} className="min-w-0 flex-1 text-[16px] font-[400] tracking-[-0.008em]">
+          <h2 id={titleId} className="cap min-w-0 flex-1 text-[16px] font-[400] tracking-[-0.008em]">
             Ask the docs
           </h2>
           {messages.length ? (
@@ -211,7 +211,7 @@ function Panel({ id, chat, wide, onWide, onClose }: { id: string; chat: ReturnTy
               <div key={`${pathname}${messages.length}`} className="da-rise mt-1 grid">
                 {suggestions.map((q) => (
                   <button key={q} type="button" onClick={() => ask(q)} className="group flex min-h-[48px] items-center justify-between gap-4 border-0 border-t border-solid border-line bg-transparent px-0.5 py-2.5 text-left text-[14.5px] leading-[1.35] text-soft transition-colors duration-200 last:border-b hover:text-ink">
-                    {q}
+                    <span className="cap">{q}</span>
                     <Arrow />
                   </button>
                 ))}

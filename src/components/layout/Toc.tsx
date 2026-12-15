@@ -108,7 +108,7 @@ export function Toc({ onAsk }: { onAsk: () => void }) {
           )}
         >
           <Icon name="ask" size={16} />
-          Ask about this page
+          <span className="cap">Ask about this page</span>
         </button>
       </div>
     </aside>

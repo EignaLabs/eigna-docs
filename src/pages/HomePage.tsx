@@ -69,7 +69,7 @@ export function HomePage() {
     <div className="shell">
       <header data-page-head="" className="flex flex-col items-center text-center">
         <FigureStage className="h-[clamp(270px,43vh,480px)] w-full max-w-[920px]" />
-        <RisingTitle text={"AI of your own,\nBots of your own."} delay={380} className="t-display mt-2" />
+        <RisingTitle text="AI of your own." delay={380} className="t-display mt-2" />
         <p className="appear t-lead mt-7 max-w-[31em]" style={{ ["--d" as string]: "820ms" }}>
           Everything you need to build on Eigna: your own models, Bots that work for you, and one API for both.
         </p>
@@ -80,8 +80,8 @@ export function HomePage() {
             className="group flex h-16 w-full items-center gap-4 rounded-[20px] border-0 bg-fill-2 pr-4 pl-6 text-left text-[17px] font-light text-soft transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--ink)_12%,transparent)] hover:text-ink"
           >
             <Icon name="search" size={21} />
-            <span className="flex-1 truncate">Search, or ask a question</span>
-            <span className="text-[13px] text-faint max-sm:hidden pointer-coarse:hidden">{shortcut}</span>
+            <span className="cap-line flex-1">Search, or ask a question</span>
+            <span className="cap text-[13px] text-faint max-sm:hidden pointer-coarse:hidden">{shortcut}</span>
           </button>
         </div>
         <nav aria-label="Quick ways in" data-index="skip" className="appear mt-7 flex flex-wrap justify-center gap-x-6 gap-y-3 text-[15.5px] sm:gap-x-9" style={{ ["--d" as string]: "1020ms" }}>
@@ -93,7 +93,7 @@ export function HomePage() {
             ] as const
           ).map(([label, href]) => (
             <Link key={href} href={href} className="group inline-flex items-center gap-2.5 text-soft transition-colors duration-200 hover:text-ink">
-              {label}
+              <span className="cap">{label}</span>
               <Arrow />
             </Link>
           ))}

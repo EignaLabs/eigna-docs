@@ -161,7 +161,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
                 }}
                 className={cn("relative h-8 shrink-0 rounded-[10px] border-0 bg-transparent px-3 text-[13.5px] whitespace-nowrap transition-colors duration-200", tab === id ? "text-ink" : "text-faint hover:text-ink")}
               >
-                {label}
+                <span className="cap block">{label}</span>
               </button>
             ))}
           </div>
@@ -178,9 +178,9 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
               <div onClick={() => pick(row)} onPointerMove={() => setAt(i)} className={cn("group flex min-h-[60px] cursor-pointer items-center gap-4 rounded-[14px] px-4 py-2.5 transition-colors duration-200", i === at && "bg-fill-2")}>
                 <span className={cn("grid w-5 place-items-center transition-colors duration-200", i === at ? "text-ink" : "text-faint")}>{row.kind === "ask" ? <Spark className="h-5" /> : <Icon name={row.icon} size={20} />}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline gap-2.5 text-[16px] leading-snug tracking-[-0.006em]">
+                  <span className={cn("flex items-baseline gap-2.5 text-[16px] leading-snug tracking-[-0.006em]", !row.text && "cap")}>
                     {row.method ? <Method name={row.method} /> : null}
-                    <span className="truncate text-ink">{row.kind === "ask" ? <>Ask the assistant: “{row.name}”</> : row.name}</span>
+                    <span className={cn("text-ink", row.text ? "truncate" : "cap-line")}>{row.kind === "ask" ? <>Ask the assistant: “{row.name}”</> : row.name}</span>
                   </span>
                   {row.text ? (
                     <span className="mt-0.5 block truncate text-[13.5px] text-faint">
@@ -188,7 +188,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
                     </span>
                   ) : null}
                 </span>
-                {row.group ? <span className="text-[12.5px] whitespace-nowrap text-faint max-sm:hidden">{row.group}</span> : null}
+                {row.group ? <span className="cap text-[12.5px] whitespace-nowrap text-faint max-sm:hidden">{row.group}</span> : null}
                 <Arrow className={cn("text-ink transition-[opacity,translate] duration-400 ease-out", i === at ? "opacity-100" : "-translate-x-1 opacity-0")} />
               </div>
             </li>

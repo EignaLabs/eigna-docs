@@ -23,7 +23,7 @@ export function CopyButton({ text, label = "Copy", className }: { text: string |
       className={cn("inline-flex h-9 items-center gap-2 rounded-[10px] border-0 bg-transparent px-2.5 text-[13px] text-faint transition-colors duration-200 hover:bg-fill-2 hover:text-ink", className)}
     >
       <CopyGlyph copied={copied} />
-      <span aria-live="polite">{copied ? "Copied" : label}</span>
+      <span aria-live="polite" className="cap">{copied ? "Copied" : label}</span>
     </button>
   );
 }

@@ -169,7 +169,7 @@ export function SdksPage() {
         action={
           <a href="https://github.com/EignaLabs/eigna-sdks" target="_blank" rel="noopener" className="btn btn-sm btn-quiet">
             <GitHubMark size={16} />
-            eigna-sdks
+            <span className="cap">eigna-sdks</span>
           </a>
         }
       >

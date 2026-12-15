@@ -1,19 +1,19 @@
 [
  {
   "path": "/",
-  "page": "AI of your own, Bots of your own",
-  "title": "AI of your own, Bots of your own",
+  "page": "AI of your own",
+  "title": "AI of your own",
   "text": "Everything you need to build on Eigna: your own models, Bots that work for you, and one API for both."
  },
  {
   "path": "/#start",
-  "page": "AI of your own, Bots of your own",
+  "page": "AI of your own",
   "title": "Where do you want to start?",
   "text": "Set everything up. Create a workspace, install Eigna Bots and pick a template. Talk to your Bots from code. Connect scripts, local AI apps or your phone over ACP. Connect your tools. OAuth apps, QR channels, 1Password and your own MCP servers. Use specialist models. How Eigna Base routes the work, live voice and meeting notes. Run Bots in the cloud. One microVM for each Bot, and control of your own screen. Choose your compute. Flat plans, dedicated GPUs and no price per token on Eigna models."
  },
  {
   "path": "/#first-call",
-  "page": "AI of your own, Bots of your own",
+  "page": "AI of your own",
   "title": "Your first call",
   "text": "List the models of your organization. The language you pick stays with you through the docs.",
   "codes": [
@@ -41,7 +41,7 @@
  },
  {
   "path": "/#architecture",
-  "page": "AI of your own, Bots of your own",
+  "page": "AI of your own",
   "title": "Three rails, kept apart",
   "text": "Models, Bots and outside plugins each have a way of their own. Keys never cross. Eigna Bots On your device Your models Sealed for you Your Bots A disk each Plugins Behind the line A private request on eigna://. Prompts travel encrypted from end to end, straight into the models of your organization. No other organization can see them.",
   "codes": [
@@ -54,13 +54,13 @@
  },
  {
   "path": "/#security",
-  "page": "AI of your own, Bots of your own",
+  "page": "AI of your own",
   "title": "Private by construction",
   "text": "Post-quantum security. Two kinds of cryptography on every session, so one can fall and the other still holds. Zero-knowledge vaults. Your device holds the keys behind a passkey. Eigna stores ciphertext only. Privacy firewall. Secrets are masked before a turn leaves for an outside app. Safety ablation. Dangerous capabilities are removed from the weights, not only forbidden."
  },
  {
   "path": "/#contracts",
-  "page": "AI of your own, Bots of your own",
+  "page": "AI of your own",
   "title": "Every contract, as a file",
   "text": "The reference is built from these files. So can yours be. OpenAPI 3.1: 20 endpoints, 62 schemas, Download. AsyncAPI 3.0: 8 realtime channels, Download. Protobuf, compiled: 79 messages in 7 files, Download. Digests of all files are in manifest.json."
  },

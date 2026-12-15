@@ -18,8 +18,10 @@ export function Address({ method, path, full }: { method: string; path: string; 
       aria-label={`Copy ${full}`}
       className="group inline-flex min-h-12 max-w-full items-center gap-3.5 rounded-[14px] border-0 bg-fill px-4 py-2.5 text-left transition-colors duration-200 hover:bg-fill-2"
     >
-      <Method name={method} className="text-[13.5px]" />
-      <span className="min-w-0 text-[16px] leading-snug [overflow-wrap:anywhere] text-ink">{path}</span>
+      <span className="flex min-w-0 items-baseline gap-3">
+        <Method name={method} className="text-[14px]" />
+        <span className="cap min-w-0 text-[16px] leading-snug [overflow-wrap:anywhere] text-ink">{path}</span>
+      </span>
       <span className="text-faint transition-colors duration-200 group-hover:text-ink">
         <CopyGlyph copied={copied} />
       </span>
@@ -75,11 +77,11 @@ export function ReferencePage({ title, lead, address, facts, aside, children }: 
 export function ReferenceRow({ href, method, name, text, meta }: { href: string; method?: string; name: string; text: string; meta?: ReactNode }) {
   return (
     <li>
-      <Link href={href} className="door group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 py-[18px] sm:grid-cols-[68px_minmax(0,1.1fr)_minmax(0,1fr)_16px]">
+      <Link href={href} className="door group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-5 gap-y-1 py-[18px] sm:grid-cols-[68px_minmax(0,1.1fr)_minmax(0,1fr)_16px]">
         {method ? <Method name={method} className="text-[13px] max-sm:col-span-2 max-sm:row-start-1" /> : null}
         <span className={cn("text-[16px] leading-snug [overflow-wrap:anywhere] text-ink", !method && "sm:col-span-2")}>{name}</span>
         <span className="text-[15px] leading-snug text-soft transition-colors duration-200 group-hover:text-ink max-sm:col-start-1">{text}</span>
-        <Arrow className="translate-x-[-6px] text-ink opacity-0 transition-[opacity,transform] duration-500 ease-out group-hover:translate-x-0 group-hover:opacity-100 max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-2 max-sm:translate-x-0 max-sm:opacity-50" />
+        <Arrow className="translate-x-[-6px] self-center text-ink opacity-0 transition-[opacity,transform] duration-500 ease-out group-hover:translate-x-0 group-hover:opacity-100 max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-2 max-sm:translate-x-0 max-sm:opacity-50" />
         {meta}
       </Link>
     </li>

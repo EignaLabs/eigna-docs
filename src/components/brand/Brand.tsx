@@ -1,4 +1,7 @@
-import { LOCKUP_MARK, LOCKUP_VIEWBOX, LOCKUP_WORD } from "./lockup-paths";
+import { LOCKUP_MARK, LOCKUP_WORD } from "./lockup-paths";
+
+/** The height of the symbol. The descender of the g hangs below it, so the middle of the box is the middle of the word. */
+const LOCKUP = "0 0 3327.57 1095.85";
 
 /** The seven crossings of the Eigna symbol, from the master file. Top to bottom. */
 export const CROSSINGS = [
@@ -27,8 +30,8 @@ export function DocsBrand({ large = false }: { large?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5 text-ink sm:gap-3">
       <svg
-        viewBox={LOCKUP_VIEWBOX}
-        className={large ? "h-[34px] w-auto" : "h-[25px] w-auto sm:h-7"}
+        viewBox={LOCKUP}
+        className={large ? "h-[33px] w-auto overflow-visible" : "h-6 w-auto overflow-visible sm:h-[27px]"}
         fill="currentColor"
         role="img"
         aria-label="Eigna"
@@ -39,11 +42,11 @@ export function DocsBrand({ large = false }: { large?: boolean }) {
       <span
         className={
           large
-            ? "inline-flex h-7 translate-y-px items-center rounded-full px-3 text-[14px] leading-none inset-ring inset-ring-line-strong"
-            : "inline-flex h-6 translate-y-px items-center rounded-full px-[9px] text-[13px] leading-none inset-ring inset-ring-line-strong sm:h-[26px] sm:px-[11px] sm:text-[14px]"
+            ? "inline-flex h-7 items-center rounded-full px-3 text-[14px] leading-none inset-ring inset-ring-line-strong"
+            : "inline-flex h-6 items-center rounded-full px-[9px] text-[13px] leading-none inset-ring inset-ring-line-strong sm:h-[26px] sm:px-[11px] sm:text-[14px]"
         }
       >
-        Docs
+        <span className="cap">Docs</span>
       </span>
     </span>
   );

@@ -20,9 +20,9 @@ export function PageNav() {
               i === 1 && !previous && "sm:col-start-2",
             )}
           >
-            <span className="text-[13px] text-faint">{i === 0 ? "Previous" : "Next"}</span>
+            <span className="mb-1 text-[13px] text-faint">{i === 0 ? "Previous" : "Next"}</span>
             <span className={cn("inline-flex items-center gap-3 text-[19px] leading-snug font-light tracking-[-0.014em] text-soft transition-colors duration-200 group-hover:text-ink", i === 0 && "flex-row-reverse justify-end")}>
-              {pageLabel(href)}
+              <span className="cap">{pageLabel(href)}</span>
               <Arrow className={i === 0 ? "rotate-180 transition-transform duration-400 group-hover:-translate-x-1" : "arrow-in"} />
             </span>
           </Link>

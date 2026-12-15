@@ -19,20 +19,22 @@ function Row({ item, current, nested, onPick }: { item: SidebarLink; current: st
         data-on={on ? "" : undefined}
         aria-current={on ? "page" : undefined}
         className={cn(
-          "group relative flex min-h-[38px] items-center gap-3 rounded-[10px] px-3 py-[7px] text-[14.5px] leading-[1.35] transition-colors duration-200",
+          "group relative flex min-h-[38px] items-center gap-3 rounded-[10px] px-3 py-[12px] text-[14.5px] leading-[1.35] transition-colors duration-200",
           nested && "pl-[42px] text-[14px]",
           on ? "text-ink" : "text-soft hover:text-ink",
         )}
       >
         {item.icon ? <Icon name={item.icon} size={18} className={cn("transition-colors duration-200", on ? "text-ink" : "text-faint group-hover:text-ink")} /> : null}
-        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.label}</span>
-        {item.hint ? (
-          isCount(item.hint) ? (
-            <span className="text-[12.5px] tabular-nums text-faint">{item.hint}</span>
-          ) : (
-            <Method name={item.hint} className="text-[11.5px]" />
-          )
-        ) : null}
+        <span className="flex min-w-0 flex-1 items-baseline gap-3">
+          <span className="cap min-w-0 flex-1 [overflow-wrap:anywhere]">{item.label}</span>
+          {item.hint ? (
+            isCount(item.hint) ? (
+              <span className="cap text-[12.5px] tabular-nums text-faint">{item.hint}</span>
+            ) : (
+              <Method name={item.hint} className="text-[11.5px]" />
+            )
+          ) : null}
+        </span>
       </Link>
     </li>
   );
@@ -54,12 +56,12 @@ function FoldingGroup({ group, current, onPick }: { group: SidebarGroup; current
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "group flex min-h-[38px] w-full items-center gap-3 rounded-[10px] border-0 bg-transparent px-3 py-[7px] text-left text-[14.5px] leading-[1.35] transition-colors duration-200",
+          "group flex min-h-[38px] w-full items-center gap-3 rounded-[10px] border-0 bg-transparent px-3 py-[12px] text-left text-[14.5px] leading-[1.35] transition-colors duration-200",
           holds ? "text-ink" : "text-soft hover:text-ink",
         )}
       >
         {group.icon ? <Icon name={group.icon} size={18} className={cn("transition-colors duration-200", holds ? "text-ink" : "text-faint group-hover:text-ink")} /> : null}
-        <span className="flex-1">{group.title}</span>
+        <span className="cap flex-1">{group.title}</span>
         <Icon name="chevron-down" size={16} className={cn("text-faint transition-transform duration-500 ease-out", !open && "-rotate-90")} />
       </button>
       <div id={id} className="fold" data-open={open ? "" : undefined}>

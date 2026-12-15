@@ -166,8 +166,8 @@ export function Answer({ text, streaming, children }: { text: string; streaming:
         <ul className="m-0 mt-1 grid list-none border-t border-line p-0">
           {links.map((l) => (
             <li key={l.href} className="da-rise border-b border-line">
-              <Link href={l.href} className="group flex items-center justify-between gap-4 py-3 text-[14.5px] text-soft transition-colors duration-200 hover:text-ink">
-                <span className="min-w-0">{l.label}</span>
+              <Link href={l.href} className="group flex items-center justify-between gap-4 py-[18px] text-[14.5px] text-soft transition-colors duration-200 hover:text-ink">
+                <span className="cap min-w-0">{l.label}</span>
                 <Arrow />
               </Link>
             </li>

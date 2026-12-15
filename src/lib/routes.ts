@@ -89,7 +89,7 @@ export const GUIDES: SidebarGroup[] = [
     title: "Models and plans",
     items: [
       { label: "Specialist models and voice", href: "/architecture/specialist-models", icon: "expert" },
-      { label: "Plans and dedicated compute", href: "/architecture/plans", icon: "gpu" },
+      { label: "Plans and compute", href: "/architecture/plans", icon: "gpu" },
     ],
   },
 ];
@@ -139,7 +139,7 @@ export function getSidebarForTab(tab: TopTabId): SidebarGroup[] {
 
   if (tab === "protobuf") {
     return [
-      { title: "Contracts", items: [{ label: "Downloads and code generation", href: "/protobuf", icon: "import" }] },
+      { title: "Contracts", items: [{ label: "Download and generate", href: "/protobuf", icon: "import" }] },
       {
         title: "Files in eigna.v1",
         items: outline.protos.map((f) => ({ label: f.name, href: `/protobuf/${f.id}`, icon: "file" as const, hint: String(f.messages) })),
@@ -171,7 +171,7 @@ export interface PageMeta {
 
 const PAGES: Record<string, PageMeta> = {
   "/": {
-    title: "AI of your own, Bots of your own",
+    title: "AI of your own",
     description: "The documentation of Eigna: private models, Eigna Bots, ACP, MCP plugins, security, REST API, WebSockets, Protobuf contracts and SDKs.",
   },
   "/getting-started": {

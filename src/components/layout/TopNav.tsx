@@ -52,7 +52,7 @@ export function TopNav({ onOpenSearch, onOpenMenu, menuOpen }: { onOpenSearch: (
                 )}
               >
                 <Icon name={tab.icon} size={17} className="hidden transition-transform duration-500 ease-out group-hover:-translate-y-px xl:block" />
-                {tab.label}
+                <span className="cap">{tab.label}</span>
               </Link>
             );
           })}
@@ -66,15 +66,15 @@ export function TopNav({ onOpenSearch, onOpenMenu, menuOpen }: { onOpenSearch: (
             className="group hidden h-10 w-[176px] items-center gap-2.5 rounded-[12px] border-0 bg-fill px-3 text-left text-[14px] text-faint transition-colors duration-200 hover:bg-fill-2 hover:text-ink 2xl:flex"
           >
             <Icon name="search" size={17} />
-            <span className="flex-1">Search</span>
-            <span className="text-[12.5px]">{shortcut}</span>
+            <span className="cap flex-1">Search</span>
+            <span className="cap text-[12.5px]">{shortcut}</span>
           </button>
           <button type="button" onClick={onOpenSearch} aria-label="Search the docs" className="icon-btn 2xl:hidden">
             <Icon name="search" size={19} />
           </button>
           <ThemeToggle />
           <a href="https://app.eigna.ai" target="_blank" rel="noopener" className="btn btn-sm btn-solid ml-1.5 hidden sm:inline-flex">
-            Open the app
+            <span className="cap">Open the app</span>
           </a>
           <button type="button" onClick={onOpenMenu} aria-label="Open the menu" aria-expanded={menuOpen} className="icon-btn lg:hidden">
             <Icon name="menu" size={20} />
