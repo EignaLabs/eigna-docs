@@ -15,7 +15,7 @@ const whenQuiet = () =>
     else window.addEventListener("load", idle, { once: true });
   });
 
-/** The Figure in three dimensions. Without WebGL the flat one stands in. */
+/** The docs figure in three dimensions: the symbol made of pages. Without WebGL the flat symbol stands in. */
 export function FigureStage({ className }: { className?: string }) {
   const host = useRef<HTMLDivElement>(null);
   const figure = useRef<ReturnType<Awaited<ReturnType<typeof loadFigure>>["mountFigure"]> | null>(null);
