@@ -9,7 +9,7 @@ const KEYWORDS: Record<string, Set<string>> = {
   ts: words("import from export const let async await for of if return new true false null function type interface"),
   rust: words("use pub async fn let mut if return await Ok Err Some None Result true false struct impl match mod crate"),
   python: words("import from async def with as for in if await return None True False not and or class"),
-  bash: words("curl shasum buf pnpm cargo uv jq nc printf export eigna sh"),
+  bash: words("curl shasum buf pnpm cargo uv brew jq nc printf export eigna sh"),
   json: words("true false null"),
 };
 

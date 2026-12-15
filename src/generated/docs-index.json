@@ -92,17 +92,22 @@
   "path": "/cli#install",
   "page": "Eigna CLI",
   "title": "Install",
-  "text": "eigna is built on eigna-sdk and the Eigna post-quantum protocol. Install a release binary with the shell script, or build it from source with Cargo. Run eigna --version to confirm the install. Saved credentials stay in ~/.eigna/credentials.json with 0600 permissions.",
+  "text": "eigna is built on eigna-sdk and the Eigna post-quantum protocol. Install a release binary with the shell script, Homebrew or Cargo. Run eigna --version to confirm the install. Saved credentials stay in ~/.eigna/credentials.json with 0600 permissions.",
   "codes": [
    {
     "title": "Shell installer",
     "lang": "bash",
-    "text": "curl -fsSL https://raw.githubusercontent.com/EignaLabs/eigna-cli/main/install.sh | sh"
+    "text": "curl -fsSL https://eigna.ai/install.sh | sh"
+   },
+   {
+    "title": "Homebrew",
+    "lang": "bash",
+    "text": "brew install eigna/tap/eigna"
    },
    {
     "title": "Cargo",
     "lang": "bash",
-    "text": "cargo install --git https://github.com/EignaLabs/eigna-cli eigna-cli"
+    "text": "cargo install eigna-cli"
    }
   ]
  },

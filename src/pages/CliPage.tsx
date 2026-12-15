@@ -1,11 +1,12 @@
 import { Block, Callout, Note, Onward, OnwardLink, PageHead, Points, Section, Steps, Table, Term } from "@/components/docs/blocks";
-import { GitHubMark } from "@/components/icons/Icon";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Link } from "@/lib/router";
 
-const INSTALL_SHELL = `curl -fsSL https://raw.githubusercontent.com/EignaLabs/eigna-cli/main/install.sh | sh`;
+const INSTALL_SHELL = `curl -fsSL https://eigna.ai/install.sh | sh`;
 
-const INSTALL_CARGO = `cargo install --git https://github.com/EignaLabs/eigna-cli eigna-cli`;
+const INSTALL_BREW = `brew install eigna/tap/eigna`;
+
+const INSTALL_CARGO = `cargo install eigna-cli`;
 
 const AUTH_BROWSER = `# Open https://app.eigna.ai/oauth/authorize and save your one-time key in ~/.eigna/credentials.json (0600)
 eigna auth login
@@ -105,7 +106,7 @@ export function CliPage() {
         lead={
           <p>
             <Term>eigna</Term> is built on <Term>eigna-sdk</Term> and the Eigna post-quantum protocol. Install a release
-            binary with the shell script, or build it from source with Cargo.
+            binary with the shell script, Homebrew or Cargo.
           </p>
         }
       >
@@ -114,6 +115,7 @@ export function CliPage() {
             title="Install Eigna CLI"
             tabs={[
               { id: "shell", label: "Shell installer", language: "bash", code: INSTALL_SHELL },
+              { id: "brew", label: "Homebrew", language: "bash", code: INSTALL_BREW },
               { id: "cargo", label: "Cargo", language: "bash", code: INSTALL_CARGO },
             ]}
           />
@@ -259,18 +261,9 @@ export function CliPage() {
         </Block>
       </Section>
 
-      <Callout
-        icon="code"
-        title="Built on eigna-sdk in Rust"
-        action={
-          <a href="https://github.com/EignaLabs/eigna-cli" target="_blank" rel="noopener" className="btn btn-sm btn-quiet">
-            <GitHubMark size={16} />
-            <span className="cap">eigna-cli</span>
-          </a>
-        }
-      >
-        The CLI and Rust harness live in <Term>EignaLabs/eigna-cli</Term> and share the same client, retries and
-        post-quantum signing as the Rust SDK. To embed Eigna in your own service, see the{" "}
+      <Callout icon="code" title="Built on eigna-sdk in Rust">
+        The CLI and Rust harness are built on the published <Term>eigna-sdk</Term> crate and share its client, retries
+        and post-quantum signing. To embed Eigna in your own service, see the{" "}
         <Link href="/sdks" className="link-text">Official SDKs</Link>.
       </Callout>
 

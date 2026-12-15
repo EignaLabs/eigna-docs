@@ -213,7 +213,7 @@ test("Interference v1.0 brand tokens, sentence-case navigation, and Bots ACP/MCP
     assert.ok(archSrc.includes(token), `ArchitecturePage.tsx must document ${token}`);
   }
   assert.ok(restSrc.includes("/v1/meetings/notes"), "RestApiPage.tsx must document /v1/meetings/notes");
-  assert.ok(sdksSrc.includes("client.operations"), "SdksPage.tsx must match real EignaLabs/eigna-sdks client.operations API");
+  assert.ok(sdksSrc.includes("client.operations"), "SdksPage.tsx must match the published SDK client.operations API");
 });
 
 test("Public security posture: zero wire-level cryptographic schematics or non-public auth headers", () => {
@@ -235,6 +235,30 @@ test("Public security posture: zero wire-level cryptographic schematics or non-p
     }
   }
   assert.deepEqual(hits, [], `Security posture leaks found:\n${hits.join("\n")}`);
+});
+
+test("Private repository hygiene: zero links or references to private EignaLabs/eigna-sdks or EignaLabs/eigna-cli repositories", () => {
+  const forbidden = [
+    { label: "private SDK repo URL", re: /github\.com\/EignaLabs\/eigna-sdks/i },
+    { label: "private SDK repo slug", re: /\bEignaLabs\/eigna-sdks\b/i },
+    { label: "private SDK repo name", re: /\beigna-sdks\b/i },
+    { label: "private CLI repo URL", re: /(?:github\.com|raw\.githubusercontent\.com)\/EignaLabs\/eigna-cli/i },
+    { label: "private CLI repo slug", re: /\bEignaLabs\/eigna-cli\b/i },
+  ];
+  const distDir = join(ROOT, "dist");
+  const distFiles = existsSync(distDir) ? collectFiles(distDir) : [];
+  const hits = [];
+  for (const file of [...files, ...distFiles]) {
+    const rel = relative(ROOT, file);
+    const content = readFileSync(file, "utf8");
+    for (const rule of forbidden) {
+      const m = content.match(rule.re);
+      if (m) {
+        hits.push(`${rel}: [${rule.label}] matched "${m[0]}"`);
+      }
+    }
+  }
+  assert.deepEqual(hits, [], `Private repository references found:\n${hits.join("\n")}`);
 });
 
 test("Brand: one typeface, no interface monospace, no dot separators, no icon packages", () => {

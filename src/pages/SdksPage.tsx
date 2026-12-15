@@ -1,5 +1,4 @@
 import { Callout, PageHead, Points, Section, Term } from "@/components/docs/blocks";
-import { GitHubMark } from "@/components/icons/Icon";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Link } from "@/lib/router";
 import { outline } from "@/lib/outline";
@@ -183,28 +182,21 @@ export function SdksPage() {
         icon="terminal"
         title="Ready-to-run terminal client on eigna-sdk"
         action={
-          <a href="https://github.com/EignaLabs/eigna-cli" target="_blank" rel="noopener" className="btn btn-sm btn-quiet">
-            <GitHubMark size={16} />
-            <span className="cap">eigna-cli</span>
-          </a>
+          <Link href="/cli" className="btn btn-sm btn-quiet">
+            <span className="cap">Read the CLI guide</span>
+          </Link>
         }
       >
-        The <Link href="/cli" className="link-text">Eigna CLI</Link> is built directly on the Rust SDK. Use it for
-        browser PKCE login, one-time key minting, local stdio MCP and ACP bridges, and the Rust agent harness.
+        The <Link href="/cli" className="link-text">Eigna CLI</Link> is built on the Rust SDK. Install it with{" "}
+        <Term>cargo install eigna-cli</Term> or <Term>brew install eigna/tap/eigna</Term> for browser PKCE login,
+        one-time key minting, local stdio MCP and ACP bridges, and the Rust agent harness.
       </Callout>
 
-      <Callout
-        icon="code"
-        title="The source is open to read"
-        action={
-          <a href="https://github.com/EignaLabs/eigna-sdks" target="_blank" rel="noopener" className="btn btn-sm btn-quiet">
-            <GitHubMark size={16} />
-            <span className="cap">eigna-sdks</span>
-          </a>
-        }
-      >
-        Issues, releases and every generated client are in one repository. For the endpoints behind the methods, see the{" "}
-        <Link href="/api-reference" className="link-text">REST API reference</Link>.
+      <Callout icon="package" title="Published packages and contracts">
+        Install the official packages directly with <Term>cargo add eigna-sdk</Term>, <Term>pnpm add @eigna/sdk</Term> or{" "}
+        <Term>uv add eigna-sdk</Term>. For the endpoints and schemas behind every method, see the{" "}
+        <Link href="/api-reference" className="link-text">REST API reference</Link> and{" "}
+        <Link href="/protobuf" className="link-text">Protobuf contracts</Link>.
       </Callout>
     </>
   );
