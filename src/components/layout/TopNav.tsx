@@ -2,19 +2,11 @@ import { useEffect, useState } from "react";
 import { DocsBrand } from "@/components/brand/Brand";
 import { Icon } from "@/components/icons/Icon";
 import { ThemeToggle } from "@/components/layout/ThemeSwitch";
+import { Kbd, useShortcut } from "@/components/ui/Kbd";
 import { SlidingThumb } from "@/components/ui/SlidingThumb";
 import { Link, useRoute } from "@/lib/router";
 import { findPage, resolveTopTab, TOP_TABS } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-
-/** The shortcut as this device writes it. */
-export function useShortcut(key: string): string {
-  const [label, setLabel] = useState(`⌘${key}`);
-  useEffect(() => {
-    if (!/mac|iphone|ipad/i.test(navigator.platform)) setLabel(`Ctrl ${key}`);
-  }, [key]);
-  return label;
-}
 
 export function TopNav({ onOpenSearch, onOpenMenu, menuOpen }: { onOpenSearch: () => void; onOpenMenu: () => void; menuOpen: boolean }) {
   const { pathname, pending } = useRoute();
@@ -67,7 +59,7 @@ export function TopNav({ onOpenSearch, onOpenMenu, menuOpen }: { onOpenSearch: (
           >
             <Icon name="search" size={17} />
             <span className="cap flex-1">Search</span>
-            <span className="cap text-[12.5px]">{shortcut}</span>
+            <Kbd className="-mr-1">{shortcut}</Kbd>
           </button>
           <button type="button" onClick={onOpenSearch} aria-label="Search the docs" className="icon-btn 2xl:hidden">
             <Icon name="search" size={19} />

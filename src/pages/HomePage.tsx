@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { Doors, RisingTitle, Table, Term } from "@/components/docs/blocks";
 import { FigureArchitecture } from "@/components/figures/FigureArchitecture";
-import { Arrow, Icon } from "@/components/icons/Icon";
-import { useOpenSearch } from "@/components/layout/search-context";
-import { useShortcut } from "@/components/layout/TopNav";
+import { Arrow } from "@/components/icons/Icon";
+import { HeroSearch } from "@/components/layout/HeroSearch";
 import { FigureStage } from "@/components/three/FigureStage";
 import { CodeBlock } from "@/components/ui/code-block";
 import { outline } from "@/lib/outline";
@@ -50,9 +49,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }`,
 };
 
-function HomeSection({ id, title, lead, children, narrow }: { id: string; title: string; lead?: ReactNode; children: ReactNode; narrow?: boolean }) {
+function HomeSection({ id, title, lead, children, narrow, first }: { id: string; title: string; lead?: ReactNode; children: ReactNode; narrow?: boolean; first?: boolean }) {
   return (
-    <section id={id} data-section={title} className="mt-[clamp(96px,10.5vw,176px)]">
+    <section
+      id={id}
+      data-section={title}
+      // the first one sits as far under the start as the start sits under the bar, so the start is in the middle
+      className={first ? "mt-[clamp(72px,9vw,112px)] lg:mt-[clamp(36px,4vw,64px)]" : "mt-[clamp(96px,10.5vw,176px)]"}
+    >
       <div className="mx-auto max-w-[44em] text-center" data-reveal="">
         <h2 className="t-h1">{title}</h2>
         {lead ? <p className="t-lead mx-auto mt-5 max-w-[34em]">{lead}</p> : null}
@@ -63,29 +67,19 @@ function HomeSection({ id, title, lead, children, narrow }: { id: string; title:
 }
 
 export function HomePage() {
-  const openSearch = useOpenSearch();
-  const shortcut = useShortcut("K");
   return (
     <div className="shell">
       <header
         data-page-head=""
-        className="mx-auto grid max-w-[1240px] items-center gap-y-2 pt-[clamp(4px,1.6vw,24px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-x-[clamp(40px,5vw,88px)]"
+        className="mx-auto grid max-w-[1240px] items-center gap-y-2 pt-[clamp(4px,1.6vw,24px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-x-[clamp(40px,5vw,88px)] lg:pt-[clamp(56px,6.5vw,104px)]"
       >
         <div>
           <RisingTitle text="Build on Eigna." delay={160} className="t-display" />
           <p className="appear t-lead mt-6 max-w-[29em]" style={{ ["--d" as string]: "460ms" }}>
             Guides, the full API reference and SDKs for your own models and Bots, in Rust, TypeScript and Python.
           </p>
-          <div className="appear mt-9 w-full max-w-[560px]" style={{ ["--d" as string]: "560ms" }}>
-            <button
-              type="button"
-              onClick={openSearch}
-              className="group flex h-16 w-full items-center gap-4 rounded-[20px] border-0 bg-fill-2 pr-4 pl-6 text-left text-[17px] font-light text-soft transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--ink)_12%,transparent)] hover:text-ink"
-            >
-              <Icon name="search" size={21} />
-              <span className="cap-line flex-1">Search, or ask a question</span>
-              <span className="cap text-[13px] text-faint max-sm:hidden pointer-coarse:hidden">{shortcut}</span>
-            </button>
+          <div className="appear relative z-30 mt-9 w-full max-w-[560px]" style={{ ["--d" as string]: "560ms" }}>
+            <HeroSearch />
           </div>
           <nav aria-label="Quick ways in" data-index="skip" className="appear mt-7 flex flex-wrap gap-x-4 gap-y-3 text-[15px] sm:gap-x-9 sm:text-[15.5px]" style={{ ["--d" as string]: "660ms" }}>
             {(
@@ -105,7 +99,7 @@ export function HomePage() {
         <FigureStage className="h-[clamp(220px,30vh,300px)] w-full max-lg:order-first lg:h-[clamp(380px,52vh,540px)]" />
       </header>
 
-      <HomeSection id="start" title="Where do you want to start?">
+      <HomeSection id="start" title="Where do you want to start?" first>
         <Doors
           items={[
             { icon: "gate", title: "Set everything up", body: "Create a workspace, install Eigna Bots and pick a template.", href: "/getting-started" },

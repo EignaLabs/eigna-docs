@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { PageBar } from "@/components/layout/PageBar";
 import { PageNav } from "@/components/layout/PageNav";
-import { SearchContext } from "@/components/layout/search-context";
+import { focusInlineSearch, SearchContext } from "@/components/layout/search-context";
 import { SearchPalette } from "@/components/layout/SearchPalette";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Toc } from "@/components/layout/Toc";
@@ -121,13 +121,13 @@ export function App() {
       const typing = event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName));
       if ((event.metaKey || event.ctrlKey) && key === "k") {
         event.preventDefault();
-        setSearching((v) => !v);
+        setSearching((v) => (v ? false : !focusInlineSearch()));
       } else if ((event.metaKey || event.ctrlKey) && key === "i" && !event.shiftKey && !typing) {
         event.preventDefault();
         ask();
       } else if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey) {
         event.preventDefault();
-        openSearch();
+        if (!focusInlineSearch()) openSearch();
       }
     };
     window.addEventListener("keydown", onKey);
