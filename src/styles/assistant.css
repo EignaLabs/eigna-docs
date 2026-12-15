@@ -114,7 +114,20 @@
 .da-thinking .spark path {
   fill: var(--spark-light);
 }
+/* While the answer is written, the spark breathes. */
+@keyframes spark-breathe {
+  50% {
+    transform: scale(0.82);
+    opacity: 0.7;
+  }
+}
+[data-state="answering"] > .spark path {
+  fill: var(--spark-light);
+}
 @media (prefers-reduced-motion: no-preference) {
+  [data-state="answering"] > .spark path {
+    animation: spark-breathe 1.6s var(--ease-io) infinite;
+  }
   [data-state="idle"] > .spark path {
     animation: spark-glint 5.2s var(--ease-io) infinite;
   }
@@ -215,8 +228,20 @@
   min-height: 28px;
   color: var(--soft);
 }
+/* While it reads, a band of light runs through the words, as on the line of the search. */
 .da-thinking span {
-  animation: da-up 500ms var(--ease-out) both;
+  background: linear-gradient(90deg, var(--soft) 0%, var(--soft) 38%, var(--ink) 50%, var(--soft) 62%, var(--soft) 100%) 100% 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    da-up 500ms var(--ease-out) both,
+    da-shimmer 2.2s linear 300ms infinite;
+}
+@keyframes da-shimmer {
+  to {
+    background-position: 0 0;
+  }
 }
 @keyframes da-blink {
   50% {
