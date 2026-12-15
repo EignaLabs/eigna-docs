@@ -272,3 +272,73 @@ html:has(.search[open]) {
     padding: 12px;
   }
 }
+
+/* ------------------------------------------------------------------ keys and the start page search
+   A key on a quiet keycap: a tint of the ink, a hairline and a slightly firmer lower edge. */
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ink) 5.5%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--faint);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 450;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  font-feature-settings: "tnum";
+}
+
+/* The field on the start page: a soft fill at rest, a sheet with a hairline once it has the focus. */
+.hero-search-field {
+  cursor: text;
+  background: var(--fill-2);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background-color 320ms var(--ease-out),
+    box-shadow 320ms var(--ease-out);
+}
+.hero-search-field:hover {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+.hero-search-field:focus-within {
+  background: var(--bg-1);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 30px 70px -40px rgba(0, 0, 0, 0.45);
+}
+.hero-search-input::-webkit-search-cancel-button,
+.hero-search-input::-webkit-search-decoration {
+  appearance: none;
+}
+
+/* Its results open under it, as a sheet that settles from a little above; the rows follow one after another. */
+.hero-search-panel {
+  position: absolute;
+  inset: calc(100% + 10px) 0 auto;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--bg-1);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 50px 110px -44px rgba(0, 0, 0, 0.55);
+  transform-origin: 50% 0;
+  animation: hero-search-in 420ms var(--ease-out) both;
+}
+@keyframes hero-search-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+}
+.hero-search-panel .search-item {
+  animation: appear 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 20ms + 40ms);
+}
