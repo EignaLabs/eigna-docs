@@ -49,7 +49,7 @@ function Digest({ sha256 }: { sha256: string }) {
       onClick={() => copy(sha256)}
       title={sha256}
       aria-label={`Copy the SHA-256 digest ${sha256}`}
-      className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-[14px] tabular-nums text-soft transition-colors duration-200 hover:text-ink"
+      className="relative inline-flex items-center gap-2 border-0 bg-transparent p-0 text-[14px] tabular-nums text-soft transition-colors duration-200 after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-ink"
     >
       <span className="cap">{sha256.slice(0, 12)}</span>
       <CopyGlyph copied={copied} size={15} />
