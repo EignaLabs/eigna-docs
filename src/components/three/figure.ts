@@ -138,8 +138,8 @@ export function mountFigure(host: HTMLElement, options: { theme: DocsTheme; ligh
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = environment;
+  // The reflections, the pages and their shaders are made one after another, each in a task of its own (see build below).
+  let environment: THREE.Texture | null = null;
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
   const key = new THREE.DirectionalLight(0xffffff, 1);
   key.position.set(5, 4, 7);
@@ -151,14 +151,15 @@ export function mountFigure(host: HTMLElement, options: { theme: DocsTheme; ligh
   scene.add(key, rim, fill, group);
 
   const text = etching();
-  const lenses = ROWS.map(([hw], i) => {
-    const w = hw * S;
+  const lenses: { mesh: THREE.Mesh; material: THREE.MeshPhysicalMaterial; y: number; yaw: number; pitch: number; z: number }[] = [];
+  const addPage = (i: number) => {
+    const w = ROWS[i][0] * S;
     const geometry = pageGeometry(w, w * PAGE, THICKNESS, options.light);
     const material = new THREE.MeshPhysicalMaterial({ clearcoat: 0.7, roughnessMap: text, clearcoatMap: text });
     const mesh = new THREE.Mesh(geometry, material);
     group.add(mesh);
-    return { mesh, material, y: (MID - i) * STEP, yaw: 0, pitch: 0, z: 0 };
-  });
+    lenses.push({ mesh, material, y: (MID - i) * STEP, yaw: 0, pitch: 0, z: 0 });
+  };
 
   const exposure = () => (theme === "dark" ? 1.05 : 1.12);
   const applyTheme = () => {
@@ -179,14 +180,18 @@ export function mountFigure(host: HTMLElement, options: { theme: DocsTheme; ligh
 
   const pointer = { x: 0, y: 0, tx: 0, ty: 0, over: 0, overT: 0, row: MID, moved: -10 };
   const ice = new THREE.Color(0x9db6cc);
-  const born = performance.now();
+  let born = performance.now();
   let last = born;
+  /** Nothing is drawn until every part is made; the arrival starts from that moment. */
+  let ready = false;
+  let gone = false;
   let clock = 0;
   let greeted = -10;
   let visible = true;
   let frame = 0;
 
   function draw(now: number) {
+    if (!ready) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     clock = (now - born) / 1000;
@@ -239,7 +244,7 @@ export function mountFigure(host: HTMLElement, options: { theme: DocsTheme; ligh
     frame = visible && !document.hidden ? requestAnimationFrame(loop) : 0;
   };
   const start = () => {
-    if (frame || still || !visible || document.hidden) return;
+    if (frame || still || !ready || !visible || document.hidden) return;
     last = performance.now();
     frame = requestAnimationFrame(loop);
   };
@@ -282,7 +287,33 @@ export function mountFigure(host: HTMLElement, options: { theme: DocsTheme; ligh
   }
   document.addEventListener("visibilitychange", start);
   resize();
-  start();
+
+  /**
+   * The parts in turn, with the browser free between them, so the page never waits on one long task: the room the
+   * chrome reflects, then each page, then the shaders, compiled in the background where the browser can.
+   */
+  const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const build = async () => {
+    await pause();
+    if (gone) return;
+    environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = environment;
+    for (let i = 0; i < ROWS.length; i += 1) {
+      await pause();
+      if (gone) return;
+      addPage(i);
+    }
+    applyTheme();
+    await pause();
+    if (gone) return;
+    await renderer.compileAsync(scene, camera).catch(() => {});
+    if (gone) return;
+    ready = true;
+    born = performance.now();
+    resize();
+    start();
+  };
+  void build();
 
   return {
     setTheme(next) {
@@ -303,7 +334,8 @@ export function mountFigure(host: HTMLElement, options: { theme: DocsTheme; ligh
         material.dispose();
       }
       text.dispose();
-      environment.dispose();
+      gone = true;
+      environment?.dispose();
       pmrem.dispose();
       renderer.dispose();
       renderer.domElement.remove();

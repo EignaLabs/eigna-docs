@@ -14,7 +14,17 @@ const ORIGIN = "https://docs.eigna.ai";
 
 const { renderApp, PAGE_ORDER, pageMeta, documentTitle, ogCard, OG_LOCKUP } = await import(pathToFileURL(join(SERVER, "entry-server.js")).href);
 const { renderOg } = await import(pathToFileURL(join(ROOT, "scripts", "og.mjs")).href);
-const template = readFileSync(join(DIST, "index.html"), "utf8");
+/**
+ * The styles go into every page itself instead of a file of their own: the first screen then paints without waiting for
+ * a second request, and as the site turns into an app after that, no later page needs the file either.
+ */
+const inlineStyles = (html) => {
+  const link = html.match(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/);
+  if (!link) return html;
+  const css = readFileSync(join(DIST, link[1]), "utf8").replace(/<\/style/gi, "<\\/style");
+  return html.replace(link[0], () => `<style>${css}</style>`);
+};
+const template = inlineStyles(readFileSync(join(DIST, "index.html"), "utf8"));
 const manifest = JSON.parse(readFileSync(join(DIST, ".vite", "manifest.json"), "utf8"));
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
