@@ -55,7 +55,7 @@ export function ThemeSegment() {
           )}
         >
           <Icon name={icon} size={15} />
-          {label}
+          <span className="cap">{label}</span>
         </button>
       ))}
     </fieldset>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { outline, type TocEntry } from "@/lib/outline";
 import { scrollToId, useRoute } from "@/lib/router";
+import { choose, useChosenSection } from "@/lib/section";
 import { cn } from "@/lib/utils";
 
 /** The headings of the open page, and the one being read. */
@@ -9,8 +10,12 @@ export function useToc(): { entries: TocEntry[]; active: string | null } {
   const { pathname } = useRoute();
   const [entries, setEntries] = useState<TocEntry[]>(outline.toc[pathname] ?? []);
   const [active, setActive] = useState<string | null>(null);
+  const chosen = useChosenSection();
 
   useEffect(() => {
+    // a link straight to a section: that one is being read, even if the page ends before it reaches the top
+    const named = decodeURIComponent(window.location.hash.slice(1));
+    choose(named && document.getElementById(named)?.dataset.section !== undefined ? named : null);
     const read = () =>
       Array.from(document.querySelectorAll<HTMLElement>("#main-content [data-section]:not([data-toc='skip'])"), (el) => ({
         id: el.id,
@@ -43,11 +48,12 @@ export function useToc(): { entries: TocEntry[]; active: string | null } {
     };
   }, [pathname]);
 
-  return { entries, active };
+  return { entries, active: chosen && entries.some((e) => e.id === chosen) ? chosen : active };
 }
 
 export function go(id: string) {
   window.history.replaceState(null, "", `#${id}`);
+  choose(id);
   scrollToId(id);
 }
 
@@ -108,7 +114,7 @@ export function Toc({ onAsk }: { onAsk: () => void }) {
           )}
         >
           <Icon name="ask" size={16} />
-          Ask about this page
+          <span className="cap">Ask about this page</span>
         </button>
       </div>
     </aside>

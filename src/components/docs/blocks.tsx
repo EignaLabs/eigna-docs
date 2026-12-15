@@ -4,20 +4,15 @@ import { PageActions } from "@/components/docs/PageActions";
 import { Link, scrollToId } from "@/lib/router";
 import { cn } from "@/lib/utils";
 
-/** A title whose words rise one after another as the page opens. A line break in the text is one on the page. */
+/** A title whose words rise one after another as the page opens. */
 export function RisingTitle({ text, className, delay = 0 }: { text: string; className?: string; delay?: number }) {
-  let at = 0;
   return (
     <h1 className={className} style={delay ? { ["--d" as string]: `${delay}ms` } : undefined}>
-      {text.split("\n").map((line) => (
-        <span key={line} className="block">
-          {line.split(" ").map((word) => (
-            <span key={`${at}-${word}`}>
-              <span className="word">
-                <span style={{ ["--i" as string]: at++ }}>{word}</span>
-              </span>{" "}
-            </span>
-          ))}
+      {text.split(" ").map((word, i) => (
+        <span key={i}>
+          <span className="word">
+            <span style={{ ["--i" as string]: i }}>{word}</span>
+          </span>{" "}
         </span>
       ))}
     </h1>
@@ -154,7 +149,7 @@ export function Steps({ steps, columns = 3 }: { steps: { title: string; body: Re
             <div className="t-small mt-2 max-w-[40em]">{step.body}</div>
             {step.action ? (
               <Link href={step.action.href} className="btn btn-sm btn-quiet mt-5">
-                {step.action.label}
+                <span className="cap">{step.action.label}</span>
                 <Arrow />
               </Link>
             ) : null}
@@ -227,7 +222,7 @@ export function Onward({ children }: { children: ReactNode }) {
 export function OnwardLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link href={href} className="group inline-flex items-center gap-2.5 text-[15.5px] text-ink">
-      <span className="link-line pb-0.5">{children}</span>
+      <span className="onward">{children}</span>
       <Arrow />
     </Link>
   );
@@ -238,7 +233,7 @@ export function DownloadLink({ href, children, className }: { href: string; chil
   return (
     <a href={href} download className={cn("btn btn-sm btn-quiet", className)}>
       <Icon name="import" size={17} />
-      {children}
+      <span className="cap">{children}</span>
     </a>
   );
 }

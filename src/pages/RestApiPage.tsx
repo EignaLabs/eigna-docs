@@ -157,7 +157,7 @@ function EndpointsPage() {
                   onClick={() => setTag(name)}
                   className={cn("relative h-9 shrink-0 rounded-[10px] border-0 bg-transparent px-3 text-[14px] whitespace-nowrap transition-colors duration-200", tag === name ? "text-ink" : "text-faint hover:text-ink")}
                 >
-                  {name === "all" ? "All" : tagLabel(name)}
+                  <span className="cap block">{name === "all" ? "All" : tagLabel(name)}</span>
                 </button>
               ))}
             </div>
@@ -170,7 +170,7 @@ function EndpointsPage() {
             <div key={group.name} className="mt-9">
               <h3 className="mb-3 flex items-center gap-3 text-[15px] text-soft">
                 <Icon name={tagIcon(group.name)} size={19} />
-                {tagLabel(group.name)}
+                <span className="cap">{tagLabel(group.name)}</span>
               </h3>
               <ul className="m-0 list-none border-b border-line p-0" data-reveal="rows">
                 {group.operations.map((op) => (

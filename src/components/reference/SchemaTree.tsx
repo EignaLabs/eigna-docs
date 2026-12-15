@@ -67,7 +67,9 @@ function Row({ name, required, node: raw, schemas, depth, seen }: RowProps) {
             className="mt-2.5 inline-flex items-center gap-2 border-0 bg-transparent p-0 text-[13.5px] text-faint transition-colors duration-200 hover:text-ink"
           >
             <Icon name="chevron-down" size={15} className={cn("transition-transform duration-500 ease-out", !open && "-rotate-90")} />
-            {open ? "Hide" : "Show"} {children.length ? `${children.length} ${children.length === 1 ? "field" : "fields"}` : `${variants.length} variants`}
+            <span className="cap">
+              {open ? "Hide" : "Show"} {children.length ? `${children.length} ${children.length === 1 ? "field" : "fields"}` : `${variants.length} variants`}
+            </span>
           </button>
         ) : null}
       </div>

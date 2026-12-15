@@ -49,7 +49,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
                   className="flex min-h-[68px] w-full items-center gap-4 border-0 bg-transparent p-0 text-left"
                 >
                   <Icon name={tab.icon} size={22} className={cn("transition-colors duration-300", on ? "text-ink" : "text-faint")} />
-                  <span className="flex-1 text-[22px] leading-tight font-light tracking-[-0.02em]">{tab.label}</span>
+                  <span className="cap flex-1 text-[22px] leading-tight font-light tracking-[-0.02em]">{tab.label}</span>
                   <Icon name="chevron-down" size={20} className={cn("text-faint transition-transform duration-500 ease-out", on && "rotate-180")} />
                 </button>
                 <div className="fold" data-open={on ? "" : undefined}>
@@ -63,7 +63,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
           <div className="menu-row mt-8 flex flex-wrap items-center justify-between gap-4" style={{ ["--i" as string]: TOP_TABS.length }}>
             <ThemeSegment />
             <a href="https://app.eigna.ai" target="_blank" rel="noopener" className="btn btn-sm btn-solid">
-              Open the app
+              <span className="cap">Open the app</span>
             </a>
           </div>
           <div className="menu-row mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[15px] text-soft" style={{ ["--i" as string]: TOP_TABS.length + 1 }}>

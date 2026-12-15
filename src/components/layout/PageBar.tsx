@@ -31,7 +31,7 @@ export function PageBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       <div className="shell flex h-12 items-center justify-between gap-4 lg:justify-end">
         <button type="button" onClick={onOpenMenu} className="-ml-1 inline-flex h-11 items-center gap-2.5 border-0 bg-transparent p-1 text-[14px] text-soft lg:hidden">
           <Icon name="outline" size={18} />
-          Pages
+          <span className="cap">Pages</span>
         </button>
         {entries.length > 1 ? (
           <button
@@ -40,7 +40,7 @@ export function PageBar({ onOpenMenu }: { onOpenMenu: () => void }) {
             onClick={() => setOpen((v) => !v)}
             className="-mr-1 inline-flex h-11 min-w-0 items-center gap-2 border-0 bg-transparent p-1 text-[14px] text-ink"
           >
-            <span className="truncate">{title}</span>
+            <span className="cap-line">{title}</span>
             <Icon name="chevron-down" size={16} className={cn("text-faint transition-transform duration-500 ease-out", open && "rotate-180")} />
           </button>
         ) : null}

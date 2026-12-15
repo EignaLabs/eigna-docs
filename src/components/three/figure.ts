@@ -4,10 +4,11 @@ import { approach, clamp } from "@/components/three/engine";
 import type { DocsTheme } from "@/lib/theme";
 
 /**
- * The Eigna symbol in three dimensions, as on bots.eigna.ai: its seven crossings are seven solid lenses. It opens from
- * the middle crossing, turns towards the cursor with the middle first and the ends a beat later, and breathes at rest.
- * The crossing level with the cursor steps forward. A press sends a turn and a band of light through it. All motion
- * runs on elapsed time; reduced motion draws one still picture.
+ * The docs figure: the Eigna symbol as on bots.eigna.ai, with its seven crossings as seven pages. Each page is as wide
+ * as its crossing in the master, so seen level the stack is the symbol. It opens from the middle page, turns towards the
+ * cursor with the middle first and the ends a beat later, and breathes at rest. The page level with the cursor lifts
+ * towards it. A press riffles through the pages with a band of light. All motion runs on elapsed time; reduced motion
+ * draws one still picture.
  */
 
 /** Half width and half height of each crossing in the master (433.01 x 651.8), top to bottom. */
@@ -24,6 +25,97 @@ const HEIGHT = 4.2;
 const S = HEIGHT / 651.8;
 const STEP = 100 * S;
 const MID = 3;
+
+/** A page is this deep for its width, a little less than a sheet of paper on its side. */
+const PAGE = 0.62;
+/** Half the thickness of a page; its edge is round with this radius. */
+const THICKNESS = 0.016;
+/** How far the long edges of a page lift, as a share of its half width. */
+const CURL = 0.12;
+/** The rounding of the corners: higher is squarer. */
+const CORNER = 9;
+/** Each page turns a little further than the one above it, as in a stack that has been leafed through. */
+const FAN = 0.07;
+/** Where the text is etched the chrome is this much rougher, and its clear coat this much thinner. */
+const ETCH = 0.38;
+/** The figure is seen from a little above, so the pages show their faces. */
+const VIEW = 0.46;
+
+/**
+ * One page: a thin sheet with a round edge and rounded corners whose long edges lift a little, as paper does. Built from
+ * rings around its middle, closer together towards the edge so the edge stays round.
+ */
+function pageGeometry(hw: number, hd: number, half: number, light: boolean): THREE.BufferGeometry {
+  const segments = light ? 112 : 192;
+  const rings = light ? 22 : 30;
+  const outline = (a: number) => 1 / ((Math.abs(Math.cos(a)) / hw) ** CORNER + (Math.abs(Math.sin(a)) / hd) ** CORNER) ** (1 / CORNER);
+  const at = (k: number) => 1 - (1 - k / rings) ** 3;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const put = (s: number, a: number, side: 1 | -1) => {
+    const r = outline(a);
+    const x = r * s * Math.cos(a);
+    const z = r * s * Math.sin(a);
+    const d = r * (1 - s);
+    const thick = d >= half ? half : Math.sqrt(Math.max(0, half * half - (half - d) ** 2));
+    positions.push(x, CURL * hw * (x / hw) ** 2 + side * thick, z);
+    uvs.push(x / (2 * hw) + 0.5, z / (2 * hd) + 0.5);
+  };
+  const angle = (j: number) => (j / segments) * Math.PI * 2;
+  // the top: its middle, then every ring out to the edge
+  put(0, 0, 1);
+  for (let k = 1; k <= rings; k += 1) for (let j = 0; j < segments; j += 1) put(at(k), angle(j), 1);
+  // the underside: its middle, then every ring but the edge, which it shares with the top
+  const under = positions.length / 3;
+  put(0, 0, -1);
+  for (let k = 1; k < rings; k += 1) for (let j = 0; j < segments; j += 1) put(at(k), angle(j), -1);
+
+  const top = (k: number, j: number) => (k === 0 ? 0 : 1 + (k - 1) * segments + (j % segments));
+  const bottom = (k: number, j: number) => (k === 0 ? under : k === rings ? top(k, j) : under + 1 + (k - 1) * segments + (j % segments));
+  const index: number[] = [];
+  for (let j = 0; j < segments; j += 1) {
+    index.push(0, top(1, j + 1), top(1, j));
+    index.push(under, bottom(1, j), bottom(1, j + 1));
+    for (let k = 1; k < rings; k += 1) {
+      index.push(top(k, j), top(k, j + 1), top(k + 1, j), top(k, j + 1), top(k + 1, j + 1), top(k + 1, j));
+      index.push(bottom(k, j), bottom(k + 1, j), bottom(k, j + 1), bottom(k, j + 1), bottom(k + 1, j), bottom(k + 1, j + 1));
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/**
+ * What is etched into every page: a heading and two paragraphs. Red holds the clear coat, green the roughness; the
+ * text is rough and uncoated, the rest a polished mirror.
+ */
+function etching(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 640;
+  const g = canvas.getContext("2d");
+  if (g) {
+    g.fillStyle = `rgb(255 ${Math.round(255 * ETCH)} 0)`;
+    g.fillRect(0, 0, 1024, 640);
+    g.fillStyle = "rgb(60 255 0)";
+    const line = (y: number, length: number, height: number) => {
+      g.beginPath();
+      g.roundRect(118, y * 640, length * 788, height * 640, (height * 640) / 2);
+      g.fill();
+    };
+    line(0.17, 0.5, 0.06);
+    [0.98, 0.93, 0.97, 0.58].forEach((length, k) => line(0.36 + k * 0.085, length, 0.03));
+    [0.95, 0.9, 0.42].forEach((length, k) => line(0.74 + k * 0.085, length, 0.03));
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.flipY = false;
+  texture.anisotropy = 8;
+  return texture;
+}
 
 const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
@@ -58,19 +150,11 @@ export function mountFigure(host: HTMLElement, options: { theme: DocsTheme; ligh
   const group = new THREE.Group();
   scene.add(key, rim, fill, group);
 
-  const lenses = ROWS.map(([hw, hh], i) => {
+  const text = etching();
+  const lenses = ROWS.map(([hw], i) => {
     const w = hw * S;
-    const h = hh * S * 1.45;
-    const k = 0.07;
-    const points: THREE.Vector2[] = [];
-    for (let j = 0; j <= 48; j += 1) {
-      const t = -1 + (2 * j) / 48;
-      points.push(new THREE.Vector2(Math.max(0.0001, w * (1 - (Math.sqrt(t * t + k * k) - k) / (Math.sqrt(1 + k * k) - k))), t * h));
-    }
-    const geometry = new THREE.LatheGeometry(points, options.light ? 96 : 160);
-    geometry.scale(1, 1, 0.62);
-    geometry.computeVertexNormals();
-    const material = new THREE.MeshPhysicalMaterial({ clearcoat: 1 });
+    const geometry = pageGeometry(w, w * PAGE, THICKNESS, options.light);
+    const material = new THREE.MeshPhysicalMaterial({ clearcoat: 0.7, roughnessMap: text, clearcoatMap: text });
     const mesh = new THREE.Mesh(geometry, material);
     group.add(mesh);
     return { mesh, material, y: (MID - i) * STEP, yaw: 0, pitch: 0, z: 0 };
@@ -86,7 +170,7 @@ export function mountFigure(host: HTMLElement, options: { theme: DocsTheme; ligh
     for (const { material } of lenses) {
       material.color.set(dark ? 0x1b1d21 : 0x2a2d33);
       material.metalness = dark ? 0.88 : 0.82;
-      material.roughness = dark ? 0.3 : 0.26;
+      material.roughness = (dark ? 0.3 : 0.26) / ETCH;
       material.clearcoatRoughness = dark ? 0.16 : 0.12;
       material.envMapIntensity = dark ? 1.05 : 1.35;
     }
@@ -141,11 +225,11 @@ export function mountFigure(host: HTMLElement, options: { theme: DocsTheme; ligh
         lens.z,
       );
       lens.mesh.scale.setScalar((0.12 + 0.88 * (still ? 1 : easeOutExpo(opened))) * (1 + near * 0.07));
-      lens.mesh.rotation.set(lens.pitch, lens.yaw + spin + unwind, bend);
+      lens.mesh.rotation.set(lens.pitch + spin, lens.yaw + unwind + (i - MID) * FAN, bend);
       lens.material.emissive.copy(ice).multiplyScalar((Math.max(hello, reveal) * 0.9 + near * 0.2) * (theme === "dark" ? 0.55 : 0.4));
     });
     group.position.z = -(1 - arrive) * 9;
-    group.rotation.set((1 - arrive) * -1.1, 0, Math.sin(t * 0.17) * 0.015 - pointer.x * 0.07 * follow);
+    group.rotation.set(VIEW + (1 - arrive) * -1.1, 0, Math.sin(t * 0.17) * 0.015 - pointer.x * 0.07 * follow);
     renderer.toneMappingExposure = exposure() * (0.04 + 0.96 * rise);
     renderer.render(scene, camera);
   }
@@ -218,6 +302,7 @@ export function mountFigure(host: HTMLElement, options: { theme: DocsTheme; ligh
         mesh.geometry.dispose();
         material.dispose();
       }
+      text.dispose();
       environment.dispose();
       pmrem.dispose();
       renderer.dispose();

@@ -116,7 +116,7 @@ export function SceneFigure({ name, description, modes, labels, load, initial = 
             onKeyDown={onKeyDown}
             className={cn("relative h-10 shrink-0 rounded-[11px] border-0 bg-transparent px-4 text-[14.5px] whitespace-nowrap transition-colors duration-200 max-sm:px-3.5 max-sm:text-[14px]", i === at ? "text-ink" : "text-faint hover:text-ink")}
           >
-            {m.label}
+            <span className="cap block">{m.label}</span>
           </button>
         ))}
       </div>
