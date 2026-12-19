@@ -22,12 +22,55 @@ const MEETING_NOTE_CURL = `curl -X POST https://api.eigna.ai/v1/meetings/notes \
   }'`;
 
 const PLANS: [tier: string, price: string, tokens: string, compute: string, includes: string][] = [
-  ["Free Local", "€0 a month", "Local AI apps", "Your machine, no Cloud Bots", "Eigna Bots with your local AI apps. Hosted Eigna models need a paid plan."],
-  ["Pro", "€50 a month", "€0.00 per token", "A cloud workspace of your own", "Hosted Eigna models, Cloud Bots, live voice, meeting notes, Factory, sync between desktop and phone."],
-  ["Enterprise S", "€350 a month", "€0.00 per token", "Dedicated, for one organization", "Single sign-on for teams, invites, plugins and your own specialist models."],
-  ["Enterprise M", "€1,050 a month", "€0.00 per token", "Dedicated, for a team", "More room for specialists, Cloud Bot microVMs and policies for several workspaces."],
-  ["Enterprise L", "€2,590 a month", "€0.00 per token", "Dedicated, at scale", "Many specialist requests at once and versioned auto-learning."],
-  ["Enterprise XL Dedicated", "On request", "€0.00 per token", "A GPU cluster of your own", "Hardware for one organization only, for regulated work or high throughput."],
+  [
+    "Free Local",
+    "€0 a month",
+    "eigna-personal-local",
+    "Your hardware, 0 Cloud VMs",
+    "Free downloadable local model (unlimited local usage), local harnesses, local-sub-switcher, plugins, PQ Vault, Remote Computer, plus starter cloud hours (1 h/mo Transcript, 15 min/mo Stream, 100 msg/mo Chat).",
+  ],
+  [
+    "Starter",
+    "€15 a month",
+    "€0.00 per token",
+    "1 Cloud Bot VM, 2 h GPU",
+    "30 h/mo Transcript, 6 h/mo Stream and Live Voice, 4,000 msg/mo Chat, Apps, Terminal, Factory, Screen, and specialist models.",
+  ],
+  [
+    "Pro",
+    "€50 a month",
+    "€0.00 per token",
+    "2 Cloud Bot VMs, 8 h GPU",
+    "100 h/mo Transcript, 25 h/mo Stream and Live Voice, 20,000 msg/mo Chat, encrypted sync across desktop and mobile.",
+  ],
+  [
+    "Max",
+    "€100 a month",
+    "€0.00 per token",
+    "3 Cloud Bot VMs, 16 h GPU",
+    "250 h/mo Transcript, 60 h/mo Stream and Live Voice, 50,000 msg/mo Chat, higher media and multi-Bot cloud quotas.",
+  ],
+  [
+    "AI-Native Build",
+    "€199 a month + PAYG",
+    "MAESTRO + v1 weights",
+    "25 h/mo dedicated 1:1 GPU, 5 Cloud VMs",
+    "1 own specialist model via MAESTRO, v1 weight downloads unlocked (2x training + 2x each improvement run), 300 h/mo Transcript, 60 h/mo Stream, 120,000 msg/mo Chat.",
+  ],
+  [
+    "AI-Native Studio",
+    "€599 a month + PAYG",
+    "MAESTRO + v1 weights",
+    "80 h/mo dedicated 1:1 GPU + local workstation runtime, 10 Cloud VMs",
+    "Up to 5 own specialist models via MAESTRO, v1 weight downloads unlocked (2x training + 2x each improvement run), 1,000 h/mo Transcript, 180 h/mo Stream, 300,000 msg/mo Chat, continuous auto-learning and sealed evals.",
+  ],
+  [
+    "Enterprise S/M/L/XL",
+    "€2,000 to €25,000+ a month",
+    "MAESTRO + on-prem weights",
+    "24/7 dedicated 1:1 GPU clusters",
+    "Unlimited specialist models, verified regulated verticals, custom SLA, and full on-prem or air-gapped weight ownership.",
+  ],
 ];
 
 export const PLATFORM_GUIDE_PATHS = new Set([
@@ -163,7 +206,7 @@ function PlansPage() {
   return (
     <>
       <PageHead title="Plans and dedicated compute">
-        <p>Flat plans in EUR, with no price per token on Eigna models. You manage your plan under Billing in Eigna Bots, or on app.eigna.ai.</p>
+        <p>Own-weight specialist AI models for AI-native companies, specialized by MAESTRO, alongside Personal Eigna Bots plans in EUR excl. VAT. Manage billing in Eigna Bots or on app.eigna.ai.</p>
       </PageHead>
 
       <Section id="compare" title="Compare the plans">
@@ -180,8 +223,8 @@ function PlansPage() {
           items={[
             { icon: "gpu", title: "GPUs for one organization", body: "A dedicated machine belongs to one organization and is never shared with another." },
             { icon: "cloud", title: "Serverless only if you say so", body: "Serverless GPU capacity runs only after you switch it on." },
-            { icon: "gate", title: "Three days free on Pro", body: "Your first Pro subscription starts with a three-day free trial. You need a card to begin." },
-            { icon: "import", title: "Taking the weights home", body: "Downloading model weights is experimental and open to Unlimited members only." },
+            { icon: "gate", title: "Direct plans, no self-serve trials", body: "Paid plans activate directly with server-metered monthly quotas and Pay as you go overflow (+30%). Free Local includes downloadable eigna-personal-local plus starter cloud hours." },
+            { icon: "import", title: "Model weight downloads from v1", body: "AI-Native Build, AI-Native Studio, and Enterprise S/M/L/XL unlock trained own-weight downloads (.safetensors and local runtime) from v1 at 2x training plus 2x each subsequent improvement run." },
           ]}
         />
       </Section>
@@ -201,14 +244,14 @@ function GettingStartedPage() {
           columns={1}
           steps={[
             {
-              title: "Create your workspace on app.eigna.ai",
-              body: "Sign in and go through the three screens (Scan, Models, Create) to choose specialist models, invite your team and set up billing.",
-              action: { label: "Open app.eigna.ai", href: "https://app.eigna.ai" },
+              title: "Install Eigna Bots on desktop and phone",
+              body: "Download the app for macOS, Windows, Linux, iOS or Android, sign in, and set up your company Business Scan or Personal AI Model inside Eigna Bots.",
+              action: { label: "Download Eigna Bots", href: "https://bots.eigna.ai" },
             },
             {
-              title: "Install Eigna Bots on desktop and phone",
-              body: "Download the app for macOS, Windows, Linux, iOS or Android and sign in with the same account.",
-              action: { label: "Download Eigna Bots", href: "https://bots.eigna.ai" },
+              title: "Review models, billing and usage on app.eigna.ai",
+              body: "Use app.eigna.ai as your informative control-plane dashboard to review models, manage billing and Pay as you go, check usage, and invite your team.",
+              action: { label: "Open app.eigna.ai", href: "https://app.eigna.ai" },
             },
             {
               title: "Pick a template or open your Orchestrator Bot",
