@@ -53,21 +53,21 @@ const PLANS: [tier: string, price: string, tokens: string, compute: string, incl
   [
     "AI-Native Build",
     "€199 a month + PAYG",
-    "MAESTRO + v1 weights",
+    "Own weights + v1 export",
     "25 h/mo dedicated 1:1 GPU, 5 Cloud VMs",
-    "1 own specialist model via MAESTRO, v1 weight downloads unlocked (2x training + 2x each improvement run), 300 h/mo Transcript, 60 h/mo Stream, 120,000 msg/mo Chat.",
+    "1 own-weight specialist model, v1 weight downloads unlocked (2x training + 2x each improvement run), 300 h/mo Transcript, 60 h/mo Stream, 120,000 msg/mo Chat.",
   ],
   [
     "AI-Native Studio",
     "€599 a month + PAYG",
-    "MAESTRO + v1 weights",
+    "Own weights + v1 export",
     "80 h/mo dedicated 1:1 GPU + local workstation runtime, 10 Cloud VMs",
-    "Up to 5 own specialist models via MAESTRO, v1 weight downloads unlocked (2x training + 2x each improvement run), 1,000 h/mo Transcript, 180 h/mo Stream, 300,000 msg/mo Chat, continuous auto-learning and sealed evals.",
+    "Up to 5 own-weight specialist models, v1 weight downloads unlocked (2x training + 2x each improvement run), 1,000 h/mo Transcript, 180 h/mo Stream, 300,000 msg/mo Chat, continuous auto-learning and sealed evals.",
   ],
   [
     "Enterprise S/M/L/XL",
     "€2,000 to €25,000+ a month",
-    "MAESTRO + on-prem weights",
+    "On-prem weights",
     "24/7 dedicated 1:1 GPU clusters",
     "Unlimited specialist models, verified regulated verticals, custom SLA, and full on-prem or air-gapped weight ownership.",
   ],
@@ -206,7 +206,7 @@ function PlansPage() {
   return (
     <>
       <PageHead title="Plans and dedicated compute">
-        <p>Own-weight specialist AI models for AI-native companies, specialized by MAESTRO, alongside Personal Eigna Bots plans in EUR excl. VAT. Manage billing in Eigna Bots or on app.eigna.ai.</p>
+        <p>Own-weight specialist AI models for operating businesses of every size, alongside Personal Eigna Bots plans in EUR excl. VAT. Manage billing in Eigna Bots or on app.eigna.ai.</p>
       </PageHead>
 
       <Section id="compare" title="Compare the plans">
